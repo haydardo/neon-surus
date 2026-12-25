@@ -42,6 +42,12 @@ window.CONFIG = {
   cam_height: { value: 3.1, min: 1.5, max: 9, step: 0.1 },      // m
   fov: { value: 62, min: 45, max: 90, step: 1 },                // degrees at rest
   fov_speed: { value: 24, min: 0, max: 45, step: 1 },           // degrees added at nitro speed
+  // Graphics levels: how many million pixels each draws at most
+  pixels_low: { value: 0.55, min: 0.2, max: 2, step: 0.05 },
+  pixels_mid: { value: 0.95, min: 0.3, max: 3, step: 0.05 },
+  pixels_high: { value: 1.6, min: 0.5, max: 4, step: 0.1 },
+  pixels_max: { value: 2.9, min: 1, max: 8, step: 0.1 },
+  slow_frame: { value: 20.5, min: 12, max: 50, step: 0.5 },     // ms a frame; slower than this steps a level down
   // Light and sound
   bloom: { value: 0.55, min: 0, max: 2, step: 0.05 },
   volume: { value: 0.35, min: 0, max: 1, step: 0.05 },          // engine and effects
