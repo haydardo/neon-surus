@@ -48,7 +48,7 @@ window.CONFIG = {
   pixels_mid: { value: 0.95, min: 0.3, max: 3, step: 0.05 },
   pixels_high: { value: 1.6, min: 0.5, max: 4, step: 0.1 },
   pixels_max: { value: 2.9, min: 1, max: 8, step: 0.1 },
-  pixels_touch: { value: 0.7, min: 0.3, max: 1.5, step: 0.05 }, // a phone's share of those
+  pixels_touch: { value: 1.1, min: 0.3, max: 1.5, step: 0.05 }, // a phone's share of those
   slow_frame: { value: 20.5, min: 12, max: 50, step: 0.5 },     // ms a frame; slower than this steps a level down
   // Light and sound
   bloom: { value: 0.55, min: 0, max: 2, step: 0.05 },

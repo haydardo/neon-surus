@@ -130,7 +130,7 @@ addEventListener('error', e => {
 });
 </script>
 <script src="vendor/three.js?v=e7a6387d"></script>
-<script src="config.js?v=eae09f7e"></script>
+<script src="config.js?v=64fc19d4"></script>
 <script>
 'use strict';
 // ---- Built to be checked ----------------------------------------------------------------
@@ -1187,7 +1187,7 @@ const STRONG = /apple m\d|rtx|gtx|radeon (rx|pro)|arc\W/i.test(gpuName);
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { /* private window */ } return null; };
 const asLevel = v => /^[0-3]$/.test(v || '') ? Number(v) : null;
 let fixed = asLevel(params.get('grafik') || store('neon-surus-grafik')); // the player's pick; null: automatic
-let auto = asLevel(store('neon-surus-oto2')) ?? (SOFT ? 0 : touch ? 1 : STRONG ? 3 : 2);
+let auto = asLevel(store('neon-surus-oto3')) ?? (SOFT ? 0 : STRONG && !touch ? 3 : 2);
 const quality = () => fixed ?? auto;
 const glow = () => touch && quality() < 2 ? 0 : LEVELS[quality()].bloom; // the glow is a phone's dearest effect: there it starts at Yüksek
 let composer = null, bloom = null;
@@ -1204,7 +1204,7 @@ function fit() {
   canvas.width = Math.round(W * r); canvas.height = Math.round(HH * r);
   canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(HH * s) + 'px';
   ctx.setTransform(r, 0, 0, r, 0, 0);
-  const ratio = CHEAP ? 0.5 : Math.min(devicePixelRatio || 1, 1.5 * (touch ? 1.4 : 1), Math.sqrt(q.pixels() * (touch ? tune.pixels_touch : 1) * 1e6 / (w * h)));
+  const ratio = CHEAP ? 0.5 : Math.min(devicePixelRatio || 1, touch ? 3 : 1.5, Math.sqrt(q.pixels() * (touch ? tune.pixels_touch : 1) * 1e6 / (w * h)));
   renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
   if (composer && glow()) { composer.setPixelRatio(ratio); composer.setSize(w, h); if (glow()) bloom.setSize(Math.max(64, w * ratio * glow()), Math.max(64, h * ratio * glow())); }
   mirror.visible = CHEAP || q.mirror;
@@ -1216,18 +1216,19 @@ function nextQuality() { // automatic, then each level
 }
 // Automatic: when frames come too slowly, step down a level. It never steps up mid-drive, so the picture does not flicker between two.
 const gauge = {
-  t: 0, n: 0, late: 0, skip: 1,
-  reset() { this.t = this.n = this.late = 0; this.skip = 1; },
+  t: 0, n: 0, late: 0, skip: 1, slow: 0,
+  reset() { this.t = this.n = this.late = this.slow = 0; this.skip = 1; },
   add(dt) {
     if (fixed !== null || CHEAP || scene !== 'play' || dt > 0.4) return;
     if (this.skip > 0) { this.skip -= dt; return; } // the first second after a change is not typical
     this.t += dt; this.n++; if (dt > 0.042) this.late++;
     if (this.t < 2) return;
-    const ms = this.t / this.n * 1000, late = this.late / this.n; this.reset(); this.skip = 0;
+    const ms = this.t / this.n * 1000, late = this.late / this.n; this.t = this.n = this.late = 0;
     const saver = ms > 31 && ms < 35.5 && late < 0.08; // an even 30 a second: the device holds it there, a plainer picture would not help
-    if (ms <= tune.slow_frame || saver || auto === 0) return;
+    if (ms <= tune.slow_frame || saver || auto === 0) { this.slow = 0; return; }
+    if (++this.slow < 2) return; // one slow moment is a hiccup, two in a row are not
     auto = Math.max(0, auto - (ms > 45 ? 2 : 1));
-    store('neon-surus-oto2', String(auto)); events.push('grafik ' + auto); fit(); this.reset();
+    store('neon-surus-oto3', String(auto)); events.push('grafik ' + auto); fit(); this.reset();
   },
 };
 addEventListener('resize', fit);
