@@ -74,7 +74,7 @@
   #touch #tpause { left: 14px; } #touch #treset { left: 104px; }
   #touch #trace { right: 270px; top: 28%; padding: 12px 24px; font-size: 21px; color: #14041a; background: var(--pink); border: 0; white-space: nowrap; }
   #touch #trace[hidden] { display: none; }
-  .touch #music { top: 6px; right: 6px; width: auto; display: flex; flex-direction: row-reverse; }
+  .touch #music { opacity: 1; top: 6px; right: 6px; width: auto; display: flex; flex-direction: row-reverse; }
   .touch #music.closed #ytbox, .touch #mute { display: none; }
   .touch #music { background: none; border: 0; overflow: visible; } .touch #ytbox { border-radius: 4px; overflow: hidden; }
   .touch #overlay .row { position: sticky; bottom: 0; z-index: 1; }
@@ -90,14 +90,14 @@
   }
   @media (max-width: 359px) and (orientation: portrait) { .touch #pads { grid-template-columns: 62px 78px !important; } .touch #steer { width: 40vw !important; } }
   @media (orientation: portrait) { /* a phone held upright: the player on top, the road below it, the buttons at the thumbs */
-    .touch #music { flex-direction: column; } .touch #mbar { flex-direction: row; } .touch #mbar button { flex: 1; width: auto; min-height: 36px; white-space: nowrap; }
+    .touch #music { flex-direction: column; } .touch #mbar { flex-direction: row; } .touch #mbar { padding: 4px 0; } .touch #mbar button { flex: none; margin-left: auto; width: auto; min-height: 30px; padding: 3px 12px; white-space: nowrap; }
     .touch #overlay { padding: 262px 20px 16px; justify-content: flex-start; background: linear-gradient(180deg, rgba(8,6,28,.35) 0, rgba(8,6,28,.94) 260px); }
     .touch h1 { font-size: 50px; } .touch .modes { flex-direction: column; margin: 12px 0; gap: 10px; } .touch .mode { flex: none; padding: 10px 14px; } .touch .mode span { font-size: 16px; } .touch p { font-size: 17px; }
     .touch .row { gap: 8px; } .touch .alt { font-size: 17px; padding: 12px 14px; }
-    #steer { width: min(43vw, 170px); height: 104px; bottom: 22px; left: 10px; } #touch #steer button { width: calc(50% - 4px); height: 104px; }
-    #pads { bottom: 22px; right: 10px; display: grid; grid-template-columns: 72px 92px; gap: 8px; } #touch #pads button { width: 100%; height: 66px; }
-    #touch #pads #tgas { width: 100%; height: 104px; } #touch #pads #tdrift { height: 104px; } #touch #pads #tbrake { width: 100%; height: 66px; } #touch .small { bottom: 210px; padding: 0 8px; } #touch #tpause { left: 10px; } #touch #treset { left: 92px; }
-    #touch #trace { right: auto; left: 50%; top: 47%; transform: translateX(-50%); }
+    #steer { width: min(40vw, 156px); height: 88px; bottom: 18px; left: 10px; } #touch #steer button { width: calc(50% - 4px); height: 88px; }
+    #pads { bottom: 18px; right: 10px; display: grid; grid-template-columns: 68px 86px; gap: 7px; } #touch #pads button { width: 100%; height: 52px; }
+    #touch #pads #tgas { width: 100%; height: 88px; } #touch #pads #tdrift { height: 88px; } #touch #pads #tbrake { width: 100%; height: 52px; } #touch .small { bottom: 116px; height: 32px; padding: 0 6px; font-size: 12px; } #touch #tpause { left: 10px; } #touch #treset { left: 77px; }
+    #touch #trace { right: auto; left: 50%; top: 44%; transform: translateX(-50%); }
   }
   @media (max-width: 359px), (max-height: 345px) and (max-width: 640px) { /* the smallest phones: short cards, one row of buttons */
     .touch .mode span { display: none; } .touch .mode b { font-size: 19px; margin: 0; } .touch .row { flex-wrap: nowrap; } .touch .go { padding: 10px 18px; font-size: 21px; } .touch .alt { padding: 8px 10px; font-size: 14px; }
@@ -128,7 +128,7 @@ addEventListener('error', e => {
 });
 </script>
 <script src="vendor/three.js?v=e7a6387d"></script>
-<script src="config.js?v=2baeb0e9"></script>
+<script src="config.js?v=eae09f7e"></script>
 <script>
 'use strict';
 // ---- Built to be checked ----------------------------------------------------------------
@@ -322,8 +322,10 @@ function tone(freq, dur, type = 'square', vol = 0.3, slide = 1) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
 }
+let soundAt = 0;
 function driveSound() {
-  if (!audio || !audio.engine) return;
+  if (!audio || !audio.engine || audio.ac.currentTime - soundAt < 0.05 && audio.ac.currentTime >= soundAt) return;
+  soundAt = audio.ac.currentTime;
   const e = audio.engine, t = audio.ac.currentTime, on = scene === 'play', p = state.p;
   const v = Math.abs(p.v), gear = clamp(Math.floor(v / 13), 0, 4), rev = clamp((v - gear * 13) / 13, 0, 1.2);
   const f = 46 + gear * 9 + rev * 62 + (p.boost ? 22 : 0) - (p.drifting ? 8 : 0);
@@ -801,6 +803,18 @@ class Geo { // merged quads: one draw call per material
     this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], col, [ou, v0, ou + d, v1]);
     if (top) this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], col.map(c => c * 0.4), [0.001, 0.001, 0.002, 0.002]);
   }
+  tiles(mat, size = 170) { // one mesh per patch of the city: only the patches in view are drawn
+    const cells = new Map();
+    for (let q = 0; q < this.p.length / 12; q++) {
+      const at = q * 12, x = (this.p[at] + this.p[at + 6]) / 2, z = (this.p[at + 2] + this.p[at + 8]) / 2, key = Math.floor(x / size + 0.5) + ',' + Math.floor(z / size + 0.5);
+      if (!cells.has(key)) cells.set(key, new Geo());
+      const g = cells.get(key), n = g.p.length / 3;
+      for (let k = 0; k < 12; k++) { g.p.push(this.p[at + k]); g.c.push(this.c[at + k]); }
+      for (let k = 0; k < 8; k++) g.u.push(this.u[q * 8 + k]);
+      g.i.push(n, n + 1, n + 2, n, n + 2, n + 3);
+    }
+    return [...cells.values()].map(g => { const m = g.mesh(mat); m.matrixAutoUpdate = false; return m; });
+  }
   mesh(mat) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2));
@@ -954,10 +968,10 @@ const signUV = k => { const c = k % 2, r = Math.floor(k / 2); return [c / 2, 1 -
     pools.flat(x, z, 24, 24, 0.05, lit(NEON.violet, 0.4)); pools.flat(line(3) + 50, line(0) + 50, 30, 30, 0.05, lit(NEON.cyan, 0.22));
   }
   const two = { side: THREE.DoubleSide };
-  const statics = [walls.mesh(basic({ map: windowsTex, ...two })), shops.mesh(basic({ map: shopsTex, ...two })), neon.mesh(basic(two)), signs.mesh(basic({ map: signsTex }))];
-  statics.forEach(m => { world.add(m); mirror.add(new THREE.Mesh(m.geometry, m.material)); });
-  world.add(walk.mesh(basic(two)), paint.mesh(basic(two)));
-  const pm = pools.mesh(basic({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); pm.renderOrder = 2; world.add(pm);
+  const statics = [...walls.tiles(basic({ map: windowsTex, ...two })), ...shops.tiles(basic({ map: shopsTex, ...two })), ...neon.tiles(basic(two)), ...signs.tiles(basic({ map: signsTex }))];
+  statics.forEach(m => { world.add(m); const t = new THREE.Mesh(m.geometry, m.material); t.matrixAutoUpdate = false; mirror.add(t); });
+  world.add(...walk.tiles(basic(two)), ...paint.tiles(basic(two)));
+  for (const m of pools.tiles(basic({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }))) { m.renderOrder = 2; world.add(m); }
   // Wet asphalt: see-through where the puddles lie, so the upside-down city shows in it.
   const wet = canvasTex(512, 512, (g, w) => {
     g.fillStyle = 'rgba(17,13,40,.9)'; g.fillRect(0, 0, w, w);
@@ -1022,6 +1036,22 @@ const headTex = canvasTex(128, 256, (g, w, h) => {
   g.filter = 'blur(7px)'; const q = g.createLinearGradient(0, h, 0, 0); q.addColorStop(0, 'rgba(255,255,255,.95)'); q.addColorStop(0.5, 'rgba(255,255,255,.3)'); q.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = q; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(w / 2 + s * 16 - 8, h - 14); g.lineTo(w / 2 + s * 16 + 8, h - 14); g.lineTo(w / 2 + s * 34 + 24, 12); g.lineTo(w / 2 + s * 34 - 24, 12); g.fill(); }
 });
+function bake(group) { // joins a group's parts by material: a car is a handful of draws, not thirty
+  const by = new Map();
+  for (const c of [...group.children]) {
+    c.updateMatrix(); const g = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone(); g.applyMatrix4(c.matrix);
+    if (!by.has(c.material)) by.set(c.material, []); by.get(c.material).push(g); group.remove(c);
+  }
+  for (const [mat, list] of by) {
+    const out = new THREE.BufferGeometry();
+    for (const name of ['position', 'normal']) {
+      const all = new Float32Array(list.reduce((n, g) => n + g.attributes[name].array.length, 0)); let at = 0;
+      for (const g of list) { all.set(g.attributes[name].array, at); at += g.attributes[name].array.length; }
+      out.setAttribute(name, new THREE.BufferAttribute(all, 3));
+    }
+    group.add(new THREE.Mesh(out, mat));
+  }
+}
 function makeCar(kind, color, bright) {
   const k = CARS[kind], g = new THREE.Group(), body = new THREE.Group(); g.add(body); g.rotation.order = 'YXZ';
   const paint = new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: bright ? 0.05 : 0.12, specular: 0xffffff, shininess: 90, flatShading: true });
@@ -1047,11 +1077,12 @@ function makeCar(kind, color, bright) {
     box(1.6, 0.08, 1.0, 0, 1.97, 0.25, paint); for (const s of [-1, 1]) { box(0.12, 0.36, 2.0, s * 0.96, 1.08, -1.45, paint); box(0.1, 0.95, 0.1, s * 0.74, 1.5, -0.65, dark); box(0.3, 0.24, 0.08, s * 0.78, 0.92, front + 0.07, head); box(0.18, 0.34, 0.07, s * 0.9, 0.95, back - 0.08, tail); box(0.24, 0.16, 0.12, s * 0.42, 2.04, -0.6, head); }
     box(2.1, 0.36, 0.1, 0, 1.08, back + 0.02, paint); box(1.58, 0.1, 0.1, 0, 1.96, -0.65, dark); box(2.1, 0.22, 0.2, 0, 0.62, front + 0.1, dark); box(1.0, 0.1, 0.06, 0, 1.0, front + 0.08, trim);
   }
+  bake(body);
   const wheels = [], tyre = new THREE.CylinderGeometry(k.wheel, k.wheel, 0.28, 18).rotateZ(Math.PI / 2), spoke = new THREE.BoxGeometry(0.31, k.wheel * 1.35, 0.07);
   for (const [zi, z] of k.ax.entries()) for (const s of [-1, 1]) {
     const pivot = new THREE.Group(), w = new THREE.Group(); pivot.position.set(s * (W2 - 0.1), k.wheel, z); pivot.add(w); g.add(pivot);
     w.add(new THREE.Mesh(tyre, dark)); for (const a of [0, 1.05, 2.1]) { const q = new THREE.Mesh(spoke, trim); q.rotation.x = a; w.add(q); }
-    wheels.push({ pivot, w, front: zi === 0 });
+    bake(w); wheels.push({ pivot, w, front: zi === 0 });
   }
   const add = (map, col, hx, hz, z, y) => { const c = new THREE.Color(col[0], col[1], col[2]), q = new THREE.Mesh(new THREE.PlaneGeometry(hx * 2, hz * 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map, color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); q.position.set(0, y, z); q.renderOrder = 3; g.add(q); return q; };
   const under = add(glowTex, lit(color, bright ? 0.6 : 0.6), 2.3, 3.6, 0, 0.09);
@@ -1122,6 +1153,13 @@ function drawEffects() {
 }
 
 // ---- Drawing ---------------------------------------------------------------------------------------------
+// The first drift, nitro or jump must not wait for the graphics card: every material and texture is prepared up front.
+function prepare() {
+  if (CHEAP) return;
+  world.traverse(o => { if (o.material && o.material.map) renderer.initTexture(o.material.map); });
+  for (const target of composer ? [composer.renderTarget1, null] : [null]) { renderer.setRenderTarget(target); renderer.compile(world, camera); }
+  renderer.setRenderTarget(null);
+}
 // Four levels. Each draws at most so many pixels, whatever the screen; the lowest also drops the glow and the reflections.
 const LEVELS = [
   { name: 'Düşük', pixels: () => tune.pixels_low, bloom: 0, mirror: false, hud: 1 },
@@ -1135,7 +1173,7 @@ const STRONG = /apple m\d|rtx|gtx|radeon (rx|pro)|arc\W/i.test(gpuName);
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { /* private window */ } return null; };
 const asLevel = v => /^[0-3]$/.test(v || '') ? Number(v) : null;
 let fixed = asLevel(params.get('grafik') || store('neon-surus-grafik')); // the player's pick; null: automatic
-let auto = asLevel(store('neon-surus-oto')) ?? (SOFT ? 0 : touch ? 1 : STRONG ? 3 : 2);
+let auto = asLevel(store('neon-surus-oto2')) ?? (SOFT ? 0 : touch ? 1 : STRONG ? 3 : 2);
 const quality = () => fixed ?? auto;
 let composer = null, bloom = null;
 if (!CHEAP) {
@@ -1150,7 +1188,7 @@ function fit() {
   canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
   canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
   ctx.setTransform(r, 0, 0, r, 0, 0);
-  const ratio = CHEAP ? 0.5 : Math.min(devicePixelRatio || 1, 1.5 * (touch ? 1.4 : 1), Math.sqrt(q.pixels() * 1e6 / (w * h)));
+  const ratio = CHEAP ? 0.5 : Math.min(devicePixelRatio || 1, 1.5 * (touch ? 1.4 : 1), Math.sqrt(q.pixels() * (touch ? tune.pixels_touch : 1) * 1e6 / (w * h)));
   renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
   if (composer) { composer.setPixelRatio(ratio); composer.setSize(w, h); if (q.bloom) bloom.setSize(Math.max(64, w * ratio * q.bloom), Math.max(64, h * ratio * q.bloom)); }
   mirror.visible = CHEAP || q.mirror;
@@ -1162,19 +1200,18 @@ function nextQuality() { // automatic, then each level
 }
 // Automatic: when frames come too slowly, step down a level. It never steps up mid-drive, so the picture does not flicker between two.
 const gauge = {
-  t: 0, n: 0, skip: 1, was: 0, from: -1, off: false,
-  reset() { this.t = this.n = 0; this.skip = 1; },
+  t: 0, n: 0, late: 0, skip: 1,
+  reset() { this.t = this.n = this.late = 0; this.skip = 1; },
   add(dt) {
-    if (fixed !== null || this.off || CHEAP || scene !== 'play' || dt > 0.4) return;
+    if (fixed !== null || CHEAP || scene !== 'play' || dt > 0.4) return;
     if (this.skip > 0) { this.skip -= dt; return; } // the first second after a change is not typical
-    this.t += dt; this.n++;
-    if (this.t < 1.5) return;
-    const ms = this.t / this.n * 1000; this.reset(); this.skip = 0;
-    if (this.from >= 0 && ms > this.was * 0.93 && ms > 30 && ms < 36) { auto = this.from; this.off = true; fit(); return; } // capped at 30 by the device (battery saver): the picture was not the cost
-    this.from = -1;
-    if (ms <= tune.slow_frame || auto === 0) return;
-    this.was = ms; this.from = auto; auto = Math.max(0, auto - (ms > 45 ? 2 : 1));
-    store('neon-surus-oto', String(auto)); events.push('grafik ' + auto); fit(); this.reset();
+    this.t += dt; this.n++; if (dt > 0.042) this.late++;
+    if (this.t < 2) return;
+    const ms = this.t / this.n * 1000, late = this.late / this.n; this.reset(); this.skip = 0;
+    const saver = ms > 31 && ms < 35.5 && late < 0.08; // an even 30 a second: the device holds it there, a plainer picture would not help
+    if (ms <= tune.slow_frame || saver || auto === 0) return;
+    auto = Math.max(0, auto - (ms > 45 ? 2 : 1));
+    store('neon-surus-oto2', String(auto)); events.push('grafik ' + auto); fit(); this.reset();
   },
 };
 addEventListener('resize', fit);
@@ -1195,7 +1232,7 @@ function drawOverlay() {
     <div class="modes"><button type="button" class="mode" data-k="Digit1" aria-pressed="${mode === 'race'}"><b>1. Şehir ve yarış</b><span>Gez, takın altına gel, üç rakiple üç tur at. Turlar gittikçe zorlaşır.</span></button>
     <button type="button" class="mode" data-k="Digit2" aria-pressed="${mode === 'free'}"><b>2. Serbest sürüş</b><span>Rakip yok, kaybetmek yok. Rampalar, drift puanı ve kendi rekorun.</span></button></div>
     <div class="row">${b('Enter', 'Başla', 'go')}${gfx}</div>${slow}${KEYS}`;
-  if (scene === 'pause') overlay.innerHTML = `<h2>Duraklatıldı</h2><div class="row">${b('Escape', 'Devam et', 'go')}${b('KeyQ', 'Menüye dön (Q)')}${gfx}</div>${KEYS}`;
+  if (scene === 'pause') overlay.innerHTML = `<h2>Duraklatıldı</h2><div class="row">${b('Escape', 'Devam et', 'go')}${b('KeyQ', touch ? 'Menüye dön' : 'Menüye dön (Q)')}${gfx}</div>${speedLine()}${KEYS}`;
   if (scene === 'results') overlay.innerHTML = `<h2 class="${state.place === 1 ? '' : 'lost'}">${state.gained}</h2>
     <table>${state.table.map((r, i) => `<tr class="${r.me ? 'me' : ''}"><td>${i + 1}.</td><td>${r.name}</td><td>${r.time ? clockText(r.time) : 'yolda'}</td></tr>`).join('')}</table>
     <p>En iyi turun ${clockText(state.bestLap)}, en iyi driftin ${state.best} puan.</p>
@@ -1205,49 +1242,64 @@ overlay.addEventListener('click', e => { const q = e.target.closest('[data-k]');
 
 const MAP = { x: 24, y: H - 214, s: 190 };
 const mapX = v => MAP.x + (v + HALF + 15) / (2 * HALF + 30) * MAP.s, mapY = v => MAP.y + (v + HALF + 15) / (2 * HALF + 30) * MAP.s;
+let mapPic = null, mapKey = '';
 function drawMap() {
-  if (tall) Object.assign(MAP, { x: W - 124, y: 292, s: 112 });
-  else if (touch) Object.assign(MAP, { x: 210, y: 20, s: 170 }); else Object.assign(MAP, { x: 24, y: H - 214, s: 190 }); // the thumbs need the corners
-  ctx.fillStyle = 'rgba(10,8,32,.78)'; ctx.fillRect(MAP.x - 6, MAP.y - 6, MAP.s + 12, MAP.s + 12);
-  ctx.lineCap = 'butt'; ctx.strokeStyle = '#4a4290'; ctx.lineWidth = 6; ctx.beginPath();
-  for (let i = 0; i < N; i++) { ctx.moveTo(mapX(line(i)), mapY(-HALF - 8)); ctx.lineTo(mapX(line(i)), mapY(HALF + 8)); ctx.moveTo(mapX(-HALF - 8), mapY(line(i))); ctx.lineTo(mapX(HALF + 8), mapY(line(i))); } ctx.stroke();
-  for (const b of blocks) if (b.open) { ctx.fillStyle = '#4a4290'; ctx.fillRect(mapX(b.x - 38), mapY(b.z - 38), 76 / 530 * MAP.s, 76 / 530 * MAP.s); }
-  for (const r of RAMPS) { ctx.fillStyle = '#ffb03d'; ctx.save(); ctx.translate(mapX(r.x), mapY(r.z)); ctx.rotate(Math.atan2(r.dz, r.dx)); ctx.fillRect(-4.5, -3, 9, 6); ctx.restore(); }
-  if (mode === 'race') {
-    ctx.strokeStyle = '#ff4fb4'; ctx.lineWidth = 3; ctx.beginPath(); for (let k = 0; k <= path.count; k += 4) { const q = path.pts[k % path.count]; ctx.lineTo(mapX(q.x), mapY(q.z)); } ctx.closePath(); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.fillRect(mapX(START.x) - 1.5, mapY(START.z) - 6, 3, 12);
-    for (const r of state.rivals) marker(r, RIVALS[r.id].css, 5);
+  if (tall) Object.assign(MAP, { x: 16, y: 160, s: 84 });
+  else if (touch) Object.assign(MAP, { x: 24, y: 92, s: 120 }); else Object.assign(MAP, { x: 24, y: H - 214, s: 190 }); // the thumbs need the corners
+  const k = canvas.width / W, key = [mode, MAP.x, MAP.s, k].join(), z = MAP.s / 190, side = MAP.s + 12;
+  if (key !== mapKey) { // the streets never change: drawn once, then copied
+    mapKey = key; mapPic = document.createElement('canvas'); mapPic.width = mapPic.height = Math.ceil(side * k);
+    const g = mapPic.getContext('2d'); g.setTransform(k, 0, 0, k, -(MAP.x - 6) * k, -(MAP.y - 6) * k);
+    g.fillStyle = 'rgba(10,8,32,.78)'; g.fillRect(MAP.x - 6, MAP.y - 6, side, side);
+    g.strokeStyle = '#4a4290'; g.lineWidth = 6 * z; g.beginPath();
+    for (let i = 0; i < N; i++) { g.moveTo(mapX(line(i)), mapY(-HALF - 8)); g.lineTo(mapX(line(i)), mapY(HALF + 8)); g.moveTo(mapX(-HALF - 8), mapY(line(i))); g.lineTo(mapX(HALF + 8), mapY(line(i))); } g.stroke();
+    for (const b of blocks) if (b.open) { g.fillStyle = '#4a4290'; g.fillRect(mapX(b.x - 38), mapY(b.z - 38), 76 / 530 * MAP.s, 76 / 530 * MAP.s); }
+    for (const q of RAMPS) { g.fillStyle = '#ffb03d'; g.save(); g.translate(mapX(q.x), mapY(q.z)); g.rotate(Math.atan2(q.dz, q.dx)); g.scale(z, z); g.fillRect(-4.5, -3, 9, 6); g.restore(); }
+    if (mode === 'race') {
+      g.strokeStyle = '#ff4fb4'; g.lineWidth = 3 * z; g.beginPath(); for (let n = 0; n <= path.count; n += 4) { const q = path.pts[n % path.count]; g.lineTo(mapX(q.x), mapY(q.z)); } g.closePath(); g.stroke();
+      g.fillStyle = '#fff'; g.fillRect(mapX(START.x) - 1.5 * z, mapY(START.z) - 6 * z, 3 * z, 12 * z);
+    }
   }
-  marker(state.p, '#ffffff', 7);
+  ctx.drawImage(mapPic, MAP.x - 6, MAP.y - 6, side, side);
+  const m = Math.max(0.65, z);
+  if (mode === 'race') for (const q of state.rivals) marker(q, RIVALS[q.id].css, 5 * m);
+  marker(state.p, '#ffffff', 7 * m);
 }
 function marker(c, col, s) { ctx.save(); ctx.translate(mapX(c.x), mapY(c.z)); ctx.rotate(Math.atan2(Math.cos(c.h), Math.sin(c.h))); ctx.fillStyle = col; ctx.strokeStyle = '#0a0820'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s, 0); ctx.lineTo(-s * 0.8, -s * 0.75); ctx.lineTo(-s * 0.4, 0); ctx.lineTo(-s * 0.8, s * 0.75); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }
 const fitSize = (s, size, edge = 24) => { ctx.font = `italic 800 ${size}px ${FONT}`; const w = ctx.measureText(s).width; return w > W - edge ? size * (W - edge) / w : size; };
 function drawHud() {
   const st = state, p = st.p;
+  ctx.save(); if (tall) { const k = Math.min(1, (W - 212 * H / innerHeight) / 190); ctx.scale(k, 1); } // upright: all of it stays in what the player leaves on the left, off the road
   drawMap();
-  ctx.save(); if (tall) { const k = Math.min(1, (W - 212 * H / innerHeight) / 190); ctx.scale(k, 1); } // upright: squeezed into what the player leaves on the left
   // speed and nitro
-  const kmh = String(Math.round(Math.abs(p.v) * 3.6)), mid = tall ? 106 : W * 0.44, free = touch && !tall ? (W - 275 * H / innerHeight) / 2 : W / 2; // the middle of what the player leaves free
-  if (tall) { text(kmh, 112, 196, 60, '#fff', 'right', 800, 'italic'); text('km/sa', 120, 206, 20, '#bdb6e4'); }
-  else if (touch) { text(kmh, mid + 20, 48, 72, '#fff', 'right', 800, 'italic'); text('km/sa', mid + 30, 58, 26, '#bdb6e4'); }
+  const kmh = String(Math.round(Math.abs(p.v) * 3.6)), mid = W * 0.44; // mid: the middle of what the player leaves free
+  if (tall) { text(kmh, 76, 104, 40, '#fff', 'right', 800, 'italic'); text('km/sa', 83, 110, 16, '#bdb6e4'); }
+  else if (touch) { text(kmh, mid + 14, 38, 52, '#fff', 'right', 800, 'italic'); text('km/sa', mid + 22, 45, 24, '#bdb6e4'); }
   else { text(kmh, W - 92, H - 88, 84, '#fff', 'right', 800, 'italic'); text('km/sa', W - 82, H - 76, 22, '#bdb6e4'); }
-  ctx.save(); if (tall) { ctx.translate(36, 246); ctx.scale(0.5, 0.8); }
-  const x = tall ? 0 : touch ? mid - 130 : W - 306, y = tall ? 0 : touch ? 108 : H - 38, w = 282, full = st.nitro;
+  ctx.save(); if (tall) { ctx.translate(16, 136); ctx.scale(0.42, 0.6); } else if (touch) { ctx.translate(mid - 90, 80); ctx.scale(0.72, 0.8); }
+  const x = touch ? 0 : W - 306, y = touch ? 0 : H - 38, w = 282, full = st.nitro;
   ctx.fillStyle = 'rgba(10,8,32,.85)'; ctx.beginPath(); ctx.moveTo(x + 8, y - 11); ctx.lineTo(x + w + 6, y - 11); ctx.lineTo(x + w - 6, y + 13); ctx.lineTo(x - 6, y + 13); ctx.fill();
   for (let k = 0; k < 12; k++) { const a = x + 6 + k * 23, on = full * 12 > k; ctx.fillStyle = on ? (p.boost ? '#fff' : '#35f0ff') : '#2a2460'; ctx.beginPath(); ctx.moveTo(a + 5, y - 7); ctx.lineTo(a + 23, y - 7); ctx.lineTo(a + 18, y + 9); ctx.lineTo(a, y + 9); ctx.fill(); }
   if (!tall) text('N', x - 24, y + 1, 26, full > 0.1 ? '#35f0ff' : '#8d86bb', 'center', 800);
   ctx.restore();
   // the race, or the score
   if (st.phase === 'race' || st.phase === 'count' || st.phase === 'done') {
-    text(st.place + '.', 24, 58, 80, st.place === 1 ? '#35f0ff' : '#fff', 'left', 800, 'italic'); text('/ 4', 104, 74, 28, '#bdb6e4');
-    text('Tur ' + st.lap + ' / ' + tune.laps, 24, 118, 28, '#fff'); text(clockText(st.raceT), 24, 150, 24, '#bdb6e4');
+    if (touch) {
+      const y = tall ? 34 : 40, z = tall ? 1 : 1.4;
+      text(st.place + '.', 16, y, 40 * z, st.place === 1 ? '#35f0ff' : '#fff', 'left', 800, 'italic'); text('/ 4', 16 + 38 * z, y + 7 * z, 17 * z, '#bdb6e4');
+      text('Tur ' + st.lap + '/' + tune.laps, 16 + 72 * z, y - 6 * z, 17 * z, '#fff'); text(clockText(st.raceT), 16 + 72 * z, y + 13 * z, 16 * z, '#bdb6e4');
+    } else { text(st.place + '.', 24, 58, 80, st.place === 1 ? '#35f0ff' : '#fff', 'left', 800, 'italic'); text('/ 4', 104, 74, 28, '#bdb6e4');
+    text('Tur ' + st.lap + ' / ' + tune.laps, 24, 118, 28, '#fff'); text(clockText(st.raceT), 24, 150, 24, '#bdb6e4'); }
+  } else if (touch) {
+    const z = tall ? 1 : 1.35;
+    text('Drift ' + Math.round(st.total), 16, 28 * z, 23 * z, '#fff', 'left', 800, 'italic'); text('Rekor ' + record, 16, 52 * z, 16 * z, '#bdb6e4');
   } else {
     text('Drift ' + Math.round(st.total), 24, 44, 36, '#fff', 'left', 800, 'italic'); text('Rekor ' + record, 24, 80, 24, '#bdb6e4');
   }
   ctx.restore();
-  if (st.chain > 30) { text(String(Math.round(st.chain)), tall ? 90 : W / 2, tall ? 300 : touch ? 178 : 128, 60, '#ff7cc8', 'center', 800, 'italic'); if (!touch) text('DRIFT', W / 2, 170, 22, '#fff', 'center'); }
-  if (st.msgT > 0) text(st.msg, tall ? W / 2 : free, tall ? 345 : touch ? 240 : 226, fitSize(st.msg, 36), '#fff', 'center', 800, 'italic');
-  if (st.phase === 'count') { const n = Math.ceil(st.count - 0.6); if (n > 0 && n < 4) text(String(n), W / 2, tall ? 390 : 270, tall ? 120 : 150, '#fff', 'center', 800, 'italic'); }
+  if (st.chain > 30) { text(String(Math.round(st.chain)), tall ? W / 2 : touch ? mid : W / 2, tall ? 296 : touch ? 124 : 128, tall ? 32 : touch ? 42 : 60, '#ff7cc8', 'center', 800, 'italic'); if (!touch) text('DRIFT', W / 2, 170, 22, '#fff', 'center'); }
+  if (st.msgT > 0) text(st.msg, tall ? W / 2 : touch ? mid : W / 2, tall ? 326 : touch ? 168 : 226, fitSize(st.msg, tall ? 21 : touch ? 28 : 36), '#fff', 'center', 800, 'italic');
+  if (st.phase === 'count') { const n = Math.ceil(st.count - 0.6); if (n > 0 && n < 4) text(String(n), W / 2, tall ? 360 : 270, tall ? 84 : touch ? 110 : 150, '#fff', 'center', 800, 'italic'); }
   document.getElementById('trace').hidden = !nearGate();
   // one line of help at a time, taught by doing
   let tip = '';
@@ -1260,12 +1312,13 @@ function drawHud() {
     else if (st.hint === 2) { tip = touch ? 'Şimdi NİTRO\'ya bas' : 'N: nitro'; if (p.boost) st.hint = 3; }
     else if (st.phase === 'roam') tip = 'Yarış için yoldaki okları izle, takın altına gel';
   }
-  if (tip) text(tip, tall ? (W - 130) / 2 : free, tall ? 380 : touch ? 290 : H - 60, fitSize(tip, touch && !tall ? 32 : 28, tall ? 142 : 24), '#fff', 'center', 600);
+  if (tip && !(touch && st.msgT > 0)) text(tip, tall ? W / 2 : touch ? mid : W / 2, tall ? 326 : touch ? 168 : H - 60, fitSize(tip, tall ? 18 : touch ? 26 : 28), '#fff', 'center', 600);
 }
-const _v = new THREE.Vector3();
+const _v = new THREE.Vector3(); let hudTurn = 0;
 function drawFrame() {
   const live = scene === 'play', k = live ? ALPHA : 1, st = state;
-  ctx.clearRect(0, 0, W, H);
+  const hud = !touch || !live || hudTurn++ % 2 === 0;
+  if (hud) ctx.clearRect(0, 0, W, H);
   const race = mode === 'race' || scene === 'figures'; raceSet.visible = race && scene !== 'figures';
   if (scene === 'figures') {
     const x0 = line(3), z0 = line(3) + 50; // four abreast on a street, three-quarter view
@@ -1289,7 +1342,7 @@ function drawFrame() {
   }
   if (camera.aspect < 1) camera.fov = Math.min(98, 2 * Math.atan(Math.tan(camera.fov * 0.42 * Math.PI / 180) / camera.aspect) * 180 / Math.PI); // upright: keep the road's width in view
   camera.updateProjectionMatrix(); drawEffects(); render3D();
-  if (live) drawHud();
+  if (live && hud) drawHud();
   drawOverlay(); driveSound();
 }
 function render3D() { if (composer && LEVELS[quality()].bloom) { bloom.strength = tune.bloom; composer.render(); } else renderer.render(world, camera); }
@@ -1300,10 +1353,16 @@ function step() {
   if (pressed('KeyM')) { setMuted(!muted); music.setMuted(muted); hit.delete('KeyM'); }
   scenes[scene].update(STEP); hit.clear();
 }
+const frames = new Float32Array(600); let frameAt = 0; // the last drive's frame times, shown on the pause screen
+function speedLine() {
+  const list = [...frames].filter(v => v > 0 && v < 3); if (list.length < 60) return '';
+  const all = list.reduce((a, b) => a + b, 0);
+  return `<p>Hız: ${Math.round(list.length / all)} FPS, en uzun takılma ${Math.round(Math.max(...list) * 1000)} ms, grafik ${LEVELS[quality()].name.toLowerCase()}</p>`;
+}
 let last, acc = 0, ALPHA = 1; // ALPHA: how far the frame is between the last two steps
 function tick() {
   const now = clock.now();
-  gauge.add(now - last);
+  gauge.add(now - last); if (scene === 'play') { frames[frameAt++ % frames.length] = now - last; }
   acc += Math.min(now - last, 0.25); last = now; // a stall never fast-forwards the game
   while (acc >= STEP) { step(); acc -= STEP; }
   ALPHA = acc / STEP; // draw between steps, so the view never judders
@@ -1330,7 +1389,7 @@ window.game = {
 if (params.get('mode') === 'free') mode = 'free';
 reset();
 scene = params.get('scene') || 'title';
-fit();
+fit(); prepare();
 last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
