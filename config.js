@@ -29,6 +29,7 @@ window.CONFIG = {
   nitro_regen: { value: 0.04, min: 0, max: 0.3, step: 0.01 },   // tank per second
   nitro_drift: { value: 0.3, min: 0, max: 1, step: 0.02 },      // tank per second of full slide
   gravity: { value: 24, min: 9, max: 50, step: 1 },             // m/s2
+  ramp_height: { value: 3.2, min: 1, max: 5, step: 0.1 },       // m; read when the city is built too
   // The rivals, by lap: easy, faster, hard with nitro
   laps: { value: 3, min: 1, max: 6, step: 1 },
   rival_speed_1: { value: 37, min: 20, max: 60, step: 0.5 },    // m/s on a straight
