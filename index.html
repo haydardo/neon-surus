@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Neon Sürüş</title>
+<title>Kebab Drift</title>
 <style>
   :root { --cyan: #35f0ff; --pink: #ff4fb4; --ink: #0a0820; --text: #f1eeff; --dim: #bdb6e4;
     --font: "Avenir Next Condensed", "DIN Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; }
@@ -43,18 +43,16 @@
   .keys b { color: var(--text); font-weight: 600; }
   table { border-collapse: collapse; font-size: 21px; margin: 0 0 16px; }
   td { padding: 5px 26px 5px 0; } tr.me td { color: var(--cyan); font-weight: 700; }
-  /* YouTube oynatıcısı: hep görünür, üstüne hiçbir şey gelmez */
-  #music { position: fixed; top: 16px; right: 16px; width: 256px; background: #100c2e; border: 1px solid #4b4296; border-radius: 4px; overflow: hidden;
-    opacity: .999; /* not fully opaque: the browser then draws the 3D canvas behind it, and leaves no black hole in it */ }
-  #ytbox { width: 256px; height: 200px; background: #07051a; }
-  #ytbox iframe { display: block; width: 256px; height: 200px; border: 0; }
-  #ytmsg { box-sizing: border-box; height: 200px; padding: 18px; display: flex; flex-direction: column; justify-content: center;
-    font-size: 17px; line-height: 1.35; color: var(--dim); }
-  #ytmsg a { color: var(--cyan); }
-  #mbar { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
-  #mbar button { padding: 6px 10px; font-size: 16px; background: #241c5c; border: 1px solid #5d52b4; border-radius: 3px; white-space: nowrap; }
-  #mbar input { flex: 1; min-width: 0; accent-color: var(--pink); }
+  .tracks { display: flex; gap: 8px; margin: 0 0 8px; } .tracks .alt { flex: 1; padding: 9px 8px; font-size: 18px; white-space: nowrap; } .tracks [aria-pressed=true] { border-color: var(--cyan); background: #14305a; } .tracks [disabled] { opacity: .55; cursor: default; }
+  .tracks svg { width: 13px; height: 15px; margin-right: 7px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 2.6; } .locked { font-size: 16px; margin: 0 0 10px; }
+  .touch .intro, .touch .locked { display: none; } .touch .tracks .alt { font-size: 15px; padding: 8px 4px; }
+  .cash { font-size: 21px; } .cash b, em { color: #7dffb0; font-style: normal; font-weight: 700; } .new { border-color: #7dffb0; }
+  .stats { display: grid; grid-template-columns: auto 190px; gap: 9px 16px; align-items: center; justify-content: start; font-size: 18px; color: var(--dim); margin: 0 0 14px; }
+  .stats i { display: block; height: 10px; background: #2a2460; } .stats u { display: block; height: 100%; background: var(--cyan); }
+  .arrow { width: 64px; height: 52px; padding: 0 !important; display: grid; place-items: center; } .arrow svg { width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .count { align-self: center; font-size: 19px; color: var(--text); }
   /* Telefon: dokunmatik düğmeler */
+  body { -webkit-user-select: none; user-select: none; }
   html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   .touch #game { top: 0; transform: translateX(-50%); }
   #touch, .ontouch { display: none; }
@@ -76,24 +74,19 @@
   #touch #tpause { left: 14px; } #touch #treset { left: 104px; }
   #touch #trace { right: 270px; top: 28%; padding: 12px 24px; font-size: 21px; color: #14041a; background: var(--pink); border: 0; white-space: nowrap; }
   #touch #trace[hidden] { display: none; }
-  .touch #music { opacity: 1; top: 6px; right: 6px; width: auto; display: flex; flex-direction: row-reverse; }
-  .touch #music.closed #ytbox, .touch #mute { display: none; }
-  .touch #music { background: none; border: 0; overflow: visible; } .touch #ytbox { border-radius: 4px; overflow: hidden; }
   .touch #overlay .row { position: sticky; bottom: 0; z-index: 1; }
-  .touch #ytbox, .touch #ytbox iframe, .touch #ytmsg { width: 200px; height: 200px; }
-  .touch #mbar { padding: 4px; gap: 6px; flex-direction: column; align-items: stretch; } .touch #mbar input { display: none; }
-  .touch #mbar button { width: 54px; min-height: 44px; padding: 3px; font-size: 14px; line-height: 1.1; white-space: normal; }
   @media (max-height: 560px) {
+    .intro, .locked { display: none; } .tracks { margin-bottom: 4px; } .tracks .alt { font-size: 15px; padding: 7px 6px; }
     .keys { font-size: 15px; gap: 2px 12px; } #overlay { padding-top: 10px; padding-bottom: 10px; }
     h1 { font-size: 42px; } h2 { font-size: 32px; margin-bottom: 6px; } p { font-size: 15px; margin: 2px 0; }
     .modes { margin: 8px 0; gap: 8px; } .mode { padding: 8px 10px; } .mode b { font-size: 18px; } .mode span { font-size: 14px; line-height: 1.2; }
     .row { margin: 4px 0 6px; gap: 8px; } .go { padding: 9px 26px; font-size: 21px; } .alt { padding: 9px 12px; font-size: 16px; }
-    table { font-size: 16px; margin-bottom: 4px; } td { padding: 2px 18px 2px 0; }
+    table { font-size: 16px; margin-bottom: 4px; } td { padding: 1px 18px 1px 0; } .cash { font-size: 16px; } .touch .row { flex-wrap: nowrap; } .touch .alt { white-space: nowrap; } .touch .ontouch { font-size: 14px; }
   }
   @media (max-width: 359px) and (orientation: portrait) { .touch #pads { grid-template-columns: 62px 78px !important; } .touch #steer { width: 40vw !important; } }
   @media (orientation: portrait) { /* a phone held upright: the player on top, the road below it, the buttons at the thumbs */
-    .touch #music { flex-direction: column; } .touch #mbar { flex-direction: row; } .touch #mbar { padding: 4px 0; } .touch #mbar button { flex: none; margin-left: auto; width: auto; min-height: 30px; padding: 3px 12px; white-space: nowrap; }
-    .touch #overlay { padding: 262px 20px 16px; justify-content: flex-start; background: linear-gradient(180deg, rgba(8,6,28,.35) 0, rgba(8,6,28,.94) 260px); }
+    .touch #overlay { padding: 56px 20px 16px; justify-content: flex-start; background: linear-gradient(180deg, rgba(8,6,28,.35) 0, rgba(8,6,28,.94) 260px); }
+    .touch #overlay.garage { justify-content: flex-end; padding-bottom: 28px; background: linear-gradient(180deg, rgba(8,6,28,0) 42%, rgba(8,6,28,.94) 62%); }
     .touch h1 { font-size: 50px; } .touch .modes { flex-direction: column; margin: 12px 0; gap: 10px; } .touch .mode { flex: none; padding: 10px 14px; } .touch .mode span { font-size: 16px; } .touch p { font-size: 17px; }
     .touch .row { gap: 8px; } .touch .alt { font-size: 17px; padding: 12px 14px; }
     #steer { width: min(40vw, 156px); height: 88px; bottom: 18px; left: 10px; } #touch #steer button { width: calc(50% - 4px); height: 88px; }
@@ -101,14 +94,47 @@
     #touch #pads #tgas { width: 100%; height: 88px; } #touch #pads #tdrift { height: 88px; } #touch #pads #tbrake { width: 100%; height: 52px; } #touch .small { bottom: 116px; height: 32px; padding: 0 6px; font-size: 12px; } #touch #tpause { left: 10px; } #touch #treset { left: 77px; }
     #touch #trace { right: auto; left: 50%; top: 44%; transform: translateX(-50%); }
   }
+  @media (max-height: 345px) and (max-width: 640px) { .touch #overlay .ontouch, .touch .laps { display: none; } .touch h1 { font-size: 34px; } .touch h2 { font-size: 26px; margin-bottom: 2px; } .touch .go { white-space: nowrap; font-size: 18px !important; } }
   @media (max-width: 359px), (max-height: 345px) and (max-width: 640px) { /* the smallest phones: short cards, one row of buttons */
     .touch .mode span { display: none; } .touch .mode b { font-size: 19px; margin: 0; } .touch .row { flex-wrap: nowrap; } .touch .go { padding: 10px 18px; font-size: 21px; } .touch .alt { padding: 8px 10px; font-size: 14px; }
   }
+  @media (max-height: 800px) { .intro, .locked { display: none; } } /* room for the difficulty row */
+  @media (max-width: 359px) { .touch #overlay .row { flex-wrap: wrap; } }
+  /* YouTube's player: always in sight, with nothing over it */
+  #music { position: fixed; z-index: 2; top: 16px; right: 16px; width: 256px; background: #100c2e; border: 1px solid #4b4296; border-radius: 4px; overflow: hidden;
+    opacity: .999; /* not fully opaque: the browser then draws the 3D canvas behind it, and leaves no black hole in it */ }
+  #ytbox, #ytbox iframe { display: block; width: 256px; height: 200px; border: 0; background: #07051a; }
+  #ytmsg { box-sizing: border-box; height: 200px; padding: 18px; display: flex; flex-direction: column; justify-content: center; font-size: 17px; line-height: 1.35; color: var(--dim); }
+  #ytmsg a { color: var(--cyan); }
+  #mbar { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+  #mbar button { padding: 6px 10px; font-size: 16px; background: #241c5c; border: 1px solid #5d52b4; border-radius: 3px; white-space: nowrap; } #mbar button.ontouch { display: none; }
+  #mbar input { flex: 1; min-width: 0; accent-color: var(--pink); }
+  .touch #music { opacity: 1; top: 6px; right: 6px; width: auto; display: flex; flex-direction: row-reverse; background: none; border: 0; overflow: visible; }
+  .touch #music.closed #ytbox, .touch #mute, .touch #mbar input { display: none; }
+  .touch #ytbox, .touch #ytbox iframe, .touch #ytmsg { width: 200px; height: 200px; } .touch #ytbox { border-radius: 4px; overflow: hidden; }
+  .touch #mbar { padding: 4px; } .touch #mbar button.ontouch { display: block; width: 54px; min-height: 44px; padding: 3px; font-size: 14px; line-height: 1.1; white-space: normal; }
+  @media (orientation: portrait) {
+    .touch #music { flex-direction: column; } .touch #mbar { padding: 4px 0; } .touch #mbar button.ontouch { margin-left: auto; width: auto; min-height: 30px; padding: 3px 12px; white-space: nowrap; }
+    .touch #overlay { padding-top: 252px; } .touch #overlay.garage { padding-top: 252px; }
+  }
+  /* Notches and round corners: in its phone app the game site sets how much of each edge they cover. Elsewhere it is 0. */
+  #safe { position: fixed; visibility: hidden; pointer-events: none; top: var(--safe-area-inset-top, 0px); right: var(--safe-area-inset-right, 0px); bottom: var(--safe-area-inset-bottom, 0px); left: var(--safe-area-inset-left, 0px); }
+  #overlay { border: 0 solid transparent; border-width: var(--safe-area-inset-top, 0px) 0 var(--safe-area-inset-bottom, 0px) var(--safe-area-inset-left, 0px); background-origin: border-box !important; }
+  .touch #game { top: var(--safe-area-inset-top, 0px); margin-left: calc((var(--safe-area-inset-left, 0px) - var(--safe-area-inset-right, 0px)) / 2); }
+  #steer, #touch .small { margin: 0 0 var(--safe-area-inset-bottom, 0px) var(--safe-area-inset-left, 0px); }
+  #pads { margin: 0 var(--safe-area-inset-right, 0px) var(--safe-area-inset-bottom, 0px) 0; }
+  @media (orientation: landscape) { #touch #trace { margin-right: var(--safe-area-inset-right, 0px); } }
+  @media (orientation: portrait) { #overlay { border-right-width: var(--safe-area-inset-right, 0px); } }
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
 <canvas id="game"></canvas>
+<div id="safe"></div>
+<div id="music">
+  <div id="ytbox"></div>
+  <div id="mbar"><button id="mute" type="button"></button><button id="mclose" class="ontouch" type="button"></button><input id="mvol" type="range" min="0" max="100" step="5" aria-label="Ses / Volume"></div>
+</div>
 <div id="overlay" hidden></div>
 <div id="touch">
   <div id="steer"><button type="button" tabindex="-1" aria-label="Sola dön"><svg viewBox="0 0 40 40"><path d="M25 7 12 20l13 13"/></svg></button><button type="button" tabindex="-1" aria-label="Sağa dön"><svg viewBox="0 0 40 40"><path d="m15 7 13 13-13 13"/></svg></button></div>
@@ -116,21 +142,16 @@
   <button type="button" id="tpause" class="small" data-tap="Escape">Duraklat</button><button type="button" id="treset" class="small" data-tap="KeyR">Yola dön</button>
   <button type="button" id="trace" data-tap="Enter" hidden>Yarışı başlat</button>
 </div>
-<div id="music">
-  <div id="ytbox"><div id="ytmsg">Şarkı yükleniyor…</div></div>
-  <div id="mbar"><button id="mute" type="button">Şarkıyı sustur</button><button id="mclose" class="ontouch" type="button">Şarkıyı kapat</button>
-    <input id="mvol" type="range" min="0" max="100" step="5" aria-label="Şarkının sesi"></div>
-</div>
 <script>
 // If the game cannot start, say so on the screen: a phone shows no console.
 addEventListener('error', e => {
   if (!e.message || window.game && window.game.scene) return;
-  const o = document.getElementById('overlay'); o.hidden = false; o.innerHTML = '<h2>Oyun açılamadı</h2><p>Sayfayı yenile. Yine olmazsa bu yazının ekran görüntüsünü gönder:</p><p></p>';
+  const o = document.getElementById('overlay'); o.hidden = false; o.innerHTML = '<h2>The game could not start</h2><p>Reload the page. / Sayfayı yenile.</p><p></p>';
   o.lastElementChild.textContent = e.message;
 });
 </script>
-<script src="vendor/three.js?v=e7a6387d"></script>
-<script src="config.js?v=64fc19d4"></script>
+<script src="vendor/three.js?v=05a2ff32"></script>
+<script src="config.js?v=31b67d7f"></script>
 <script>
 'use strict';
 // ---- Built to be checked ----------------------------------------------------------------
@@ -155,6 +176,21 @@ const mrng = makeRng(77);        // the map: the same city every time
 const frng = makeRng(5);         // sparks and smoke: never touches play
 const events = []; // window.game.events: anything the game wants a run to see
 
+const local = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { /* private window */ } return null; }; // this device's own settings
+let vault = null; // the game site's save store, once it is there
+const store = (k, v) => { if (!vault) return local(k, v); try { if (v === undefined) return vault.getItem(k); vault.setItem(k, v); } catch (_) { return local(k, v); } return null; };
+// Two languages: the player's pick, else the browser's. T(turkish, english) is read when a line is drawn, so a switch shows at once.
+let lang = 'en';
+function pickLang(locale) { const v = params.get('lang') || store('neon-surus-dil'); lang = v === 'tr' || v === 'en' ? v : /^tr/i.test(locale || '') ? 'tr' : 'en'; }
+pickLang(navigator.language);
+const T = (tr, en) => lang === 'tr' ? tr : en;
+function label() {
+  document.documentElement.lang = lang; document.title = 'Kebab Drift';
+  for (const [id, a, b] of [['tbrake', 'FREN', 'BRAKE'], ['tnitro', 'NİTRO', 'NITRO'], ['tgas', 'GAZ', 'GAS'], ['tpause', 'Duraklat', 'Pause'], ['treset', 'Yola dön', 'Reset'], ['trace', 'Yarışı başlat', 'Start race']]) document.getElementById(id).textContent = T(a, b);
+  const [l, q] = document.getElementById('steer').children; l.setAttribute('aria-label', T('Sola dön', 'Steer left')); q.setAttribute('aria-label', T('Sağa dön', 'Steer right'));
+}
+label();
+
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -176,7 +212,6 @@ const held = (...codes) => codes.some(c => down.has(c));
 addEventListener('keydown', e => {
   startAudio();
   const el = e.target instanceof Element ? e.target : document.body;
-  if (el.closest('#music') && e.code !== 'KeyM' && e.code !== 'Escape') return; // the slider and button keep their own keys
   if (el.closest('#overlay button') && (e.code === 'Enter' || e.code === 'Space')) return; // the button's own click
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (!e.repeat) { down.add(e.code); hit.add(e.code); }
@@ -214,7 +249,7 @@ const releases = [];
   const still = e => { if (touch && e.cancelable) e.preventDefault(); }, firm = { passive: false };
   for (const t of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(t, still, firm);
   document.addEventListener('touchmove', e => { if (e.touches.length > 1 || scene === 'play') still(e); }, firm);
-  document.addEventListener('touchstart', e => { if (scene === 'play' && !(e.target instanceof Element && e.target.closest('#music')) || e.touches.length > 1) still(e); }, firm);
+  document.addEventListener('touchstart', e => { if (scene === 'play' || e.touches.length > 1) still(e); }, firm);
   if (window.visualViewport) visualViewport.addEventListener('resize', () => { // zoomed all the same: ask for the normal size again
     if (!touch || visualViewport.scale < 1.02) return;
     const m = document.querySelector('meta[name=viewport]'), was = m.content; m.content = was + ', minimum-scale=1'; setTimeout(() => { m.content = was; }, 300);
@@ -224,78 +259,50 @@ const releases = [];
 }
 setTouch(params.get('touch') === '1' || matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)); // some phones report a mouse
 addEventListener('pointerdown', () => startAudio());
+addEventListener('touchend', () => startAudio()); // iPhone wakes sound here
 addEventListener('blur', () => {
   down.clear(); releases.forEach(f => f());
   // A click on the YouTube player takes the keyboard with it: hand it back so the car still drives.
-  setTimeout(() => {
-    const a = document.activeElement;
-    if (a && a.tagName === 'IFRAME') { a.blur(); window.focus(); }
-  }, 350);
+  setTimeout(() => { const a = document.activeElement; if (a && a.tagName === 'IFRAME') { a.blur(); window.focus(); } }, 350);
 });
 
-// ---- Music: YouTube's official player (IFrame API). The game never waits for it. ----------
-const music = (() => {
-  const ID = 'rNRpCgaTmow';
-  const box = document.getElementById('ytbox'), btn = document.getElementById('mute'), vol = document.getElementById('mvol');
-  let player = null, ready = false, want = false, muted = false, failed = false, retries = 0, wait = 0;
-  vol.value = tune.music_volume;
-  function message(s) {
-    box.innerHTML = '<div id="ytmsg"><span></span><a target="_blank" rel="noopener">Şarkıyı YouTube\'da aç</a></div>';
-    box.querySelector('span').textContent = s;
-    box.querySelector('a').href = 'https://www.youtube.com/watch?v=' + ID;
-  }
-  function fail(s) {
-    if (failed) return;
-    failed = true; ready = false; clearTimeout(wait);
-    try { if (player && player.destroy) player.destroy(); } catch (_) { /* the player is already gone */ }
-    player = null; message(s + ' Oyun şarkısız devam ediyor.');
-  }
-  function apply() {
-    btn.textContent = muted ? 'Şarkıyı aç' : 'Şarkıyı sustur';
-    btn.setAttribute('aria-pressed', String(muted));
-    if (!ready) return;
-    muted ? player.mute() : player.unMute();
-    player.setVolume(Number(vol.value));
-  }
-  function load() {
-    if (location.protocol === 'file:') { message('Şarkı yalnızca localhost\'tan açınca çalar.'); failed = true; return; }
-    if (CHEAP || params.get('manual') === '1') { message('Kontrol modunda şarkı kapalı.'); failed = true; return; }
-    window.onYouTubeIframeAPIReady = () => {
-      if (failed) return;
-      box.innerHTML = '<div id="yt"></div>';
-      player = new YT.Player('yt', {
-        width: 256, height: 200, videoId: ID,
-        playerVars: { playsinline: 1, rel: 0, origin: location.origin },
-        events: {
-          onReady: () => { ready = true; clearTimeout(wait); apply(); if (want) player.playVideo(); },
-          onStateChange: e => { if (e.data === YT.PlayerState.ENDED) { player.seekTo(0, true); player.playVideo(); } },
-          onError: e => e.data === 5 && retries++ < 4 ? player[want ? 'loadVideoById' : 'cueVideoById']({ videoId: ID, startSeconds: player.getCurrentTime() || 0 }) : fail( // 5: the player tripped; load it again where it stopped
-            e.data === 101 || e.data === 150 ? 'Şarkının sahibi başka sitede çalmasına izin vermiyor.'
-            : e.data === 100 ? 'Şarkı YouTube\'da bulunamadı.' : 'Şarkı açılamadı (hata ' + e.data + ').'),
-        },
-      });
-    };
-    const s = document.createElement('script');
-    s.src = 'https://www.youtube.com/iframe_api';
-    s.onerror = () => fail('YouTube\'a ulaşılamadı.');
-    document.head.appendChild(s);
-    wait = setTimeout(() => fail('YouTube yanıt vermedi.'), 20000);
-  }
-  btn.addEventListener('click', () => { muted = !muted; apply(); btn.blur(); });
-  vol.addEventListener('input', () => { if (muted) muted = false; apply(); });
-  vol.addEventListener('pointerup', () => vol.blur());
-  const shut = document.getElementById('mclose'), panel = document.getElementById('music'); let closed = false;
-  shut.addEventListener('click', () => { // closing the player stops the song: it never plays out of sight
-    closed = !closed; panel.classList.toggle('closed', closed); shut.textContent = closed ? 'Şarkıyı aç' : 'Şarkıyı kapat'; shut.blur();
-    if (!ready) return;
-    if (closed) player.pauseVideo(); else if (scene !== 'title') player.playVideo();
-  });
-  load(); apply();
-  return {
-    play() { if (closed) return; want = true; if (ready) player.playVideo(); },
-    setMuted(m) { muted = m; apply(); },
-  };
-})();
+// ---- The game site (CrazyGames SDK v3). Its build adds the script tag; without it all of this stays idle. ----
+const portal = {
+  sdk: null, mute: false, showing: false, busy: false, ads: false, live: false, races: 0, // live: an answer has shown that ads run here
+  async start() { // before the first menu: saves, language, sound and device come from the site
+    const sdk = window.CrazyGames && window.CrazyGames.SDK; if (!sdk) return;
+    let late = false;
+    await Promise.race([sdk.init().then(() => { if (!late && sdk.environment !== 'disabled') this.sdk = sdk; }), new Promise(r => setTimeout(() => { late = true; r(); }, 5000))]).catch(() => { /* the game runs without it */ });
+    if (!this.sdk) return;
+    this.call(() => sdk.game.loadingStart());
+    try {
+      for (const k of ['neon-surus-kasa', 'neon-surus-rekor', 'neon-surus-dil', 'neon-surus-muzik', 'neon-surus-zorluk']) { const mine = local(k); if (sdk.data.getItem(k) === null && mine !== null) sdk.data.setItem(k, mine); }
+      vault = sdk.data;
+    } catch (_) { vault = null; /* saving is off on the site: the browser keeps it */ }
+    const info = sdk.user && sdk.user.systemInfo || {};
+    pickLang(info.locale || navigator.language); label(); music.on = store('neon-surus-muzik') !== '0'; hard = store('neon-surus-zorluk') === 'zor'; loadSave();
+    if (info.device && info.device.type) setTouch(info.device.type !== 'desktop');
+    const heed = q => { this.mute = !!(q && q.muteAudio); sound(); };
+    this.call(() => { heed(sdk.game.settings); sdk.game.addSettingsChangeListener(heed); });
+    this.ads = true;
+    this.call(async () => { if (await sdk.ad.hasAdblock()) this.ads = false; });
+  },
+  call(f) { if (!this.sdk) return; try { const p = f(); if (p && p.catch) p.catch(() => { /* the site's own trouble */ }); } catch (_) { /* the site's own trouble */ } },
+  loaded() { this.call(() => this.sdk.game.loadingStop()); },
+  drive(on) { this.call(() => on ? this.sdk.game.gameplayStart() : this.sdk.game.gameplayStop()); },
+  cheer() { this.call(() => this.sdk.game.happytime()); },
+  // Asks for an ad and always comes back: done(true) only when it was watched to the end.
+  show(type, done) {
+    if (!this.sdk || !this.ads || this.busy) { done(false); return; }
+    this.busy = true; let over = false;
+    const end = ok => { this.showing = false; sound(); if (over) return; over = true; this.busy = false; clearTimeout(wait); down.clear(); done(ok); };
+    const wait = setTimeout(() => { if (!this.showing) end(false); }, 8000); // no answer: play on
+    this.call(() => this.sdk.ad.requestAd(type, {
+      adStarted: () => { this.live = this.showing = true; sound(); }, adFinished: () => end(true),
+      adError: e => { if (e && /adsDisabled|adblock/.test(e.code)) this.ads = false; else if (e && /unfilled|adCooldown/.test(e.code)) this.live = true; end(false); },
+    }));
+  },
+};
 
 // ---- Audio: engine, tyres, wind and hits, made in code --------------------------------------
 let audio = null, muted = false;
@@ -303,12 +310,12 @@ function startAudio() {
   if (!audio) {
     try {
       const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)(); // a check may inject one
-      const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
+      const out = ac.createGain(); out.gain.value = quiet() ? 0 : tune.volume;
       out.connect(ac.destination); audio = { ac, out };
       buildEngine();
     } catch (err) { if (!audio) return; audio.engine = null; }
   }
-  if (audio.ac.state === 'suspended') audio.ac.resume();
+  if (audio.ac.state !== 'running') audio.ac.resume();
 }
 function buildEngine() {
   const { ac, out } = audio;
@@ -326,10 +333,72 @@ function buildEngine() {
   };
   audio.engine = { lp, eg, oscs, skid: noise('bandpass', 1500, 3), wind: noise('lowpass', 700, 0.5), jet: noise('bandpass', 420, 0.8) };
 }
-function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+// ---- Music: YouTube's official player (IFrame API). The game never waits for it. ----------
+const music = (() => {
+  const ID = 'rNRpCgaTmow', el = id => document.getElementById(id), box = el('ytbox'), btn = el('mute'), shut = el('mclose'), vol = el('mvol'), panel = el('music');
+  let player = null, ready = false, want = false, hush = false, closed = false, failed = false, retries = 0, wait = 0;
+  vol.value = tune.music_volume;
+  function message(s) {
+    box.innerHTML = '<div id="ytmsg"><span></span><a target="_blank" rel="noopener"></a></div>';
+    const a = box.querySelector('a'); box.querySelector('span').textContent = s; a.textContent = T('Şarkıyı YouTube\'da aç', 'Open the song on YouTube'); a.href = 'https://www.youtube.com/watch?v=' + ID;
+  }
+  function fail(s) {
+    if (failed) return;
+    failed = true; ready = false; clearTimeout(wait);
+    try { if (player && player.destroy) player.destroy(); } catch (_) { /* the player is already gone */ }
+    player = null; message(s + T(' Oyun şarkısız devam ediyor.', ' The game goes on without it.'));
+  }
+  function apply() {
+    btn.textContent = api.on ? T('Şarkıyı sustur', 'Mute the song') : T('Şarkıyı aç', 'Unmute the song');
+    shut.textContent = closed ? T('Şarkıyı aç', 'Open the song') : T('Şarkıyı kapat', 'Close the song');
+    if (!ready) return;
+    api.on && !hush ? player.unMute() : player.mute();
+    player.setVolume(Number(vol.value));
+  }
+  const api = {
+    on: store('neon-surus-muzik') !== '0',
+    play() { if (closed) return; want = true; if (ready) player.playVideo(); },
+    level() { hush = quiet(); apply(); },
+    set(on) { this.on = on; store('neon-surus-muzik', on ? '1' : '0'); apply(); },
+  };
+  btn.addEventListener('click', () => { api.set(!api.on); btn.blur(); });
+  vol.addEventListener('input', () => { if (!api.on) api.set(true); apply(); });
+  vol.addEventListener('pointerup', () => vol.blur());
+  shut.addEventListener('click', () => { // closing the player stops the song: it never plays out of sight
+    closed = !closed; panel.classList.toggle('closed', closed); shut.blur(); apply();
+    if (closed) { if (ready) player.pauseVideo(); } else if (scene !== 'title') api.play();
+  });
+  if (location.protocol === 'file:') { message(T('Şarkı yalnızca internetten açınca çalar.', 'The song plays only online.')); failed = true; }
+  else if (CHEAP || params.get('manual') === '1') { message(T('Kontrol modunda şarkı kapalı.', 'No song in check mode.')); failed = true; }
+  else {
+    message(T('Şarkı yükleniyor…', 'Loading the song…'));
+    window.onYouTubeIframeAPIReady = () => {
+      if (failed) return;
+      box.innerHTML = '<div id="yt"></div>';
+      player = new YT.Player('yt', {
+        width: 256, height: 200, videoId: ID, playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+        events: {
+          onReady: () => { ready = true; clearTimeout(wait); apply(); if (want) player.playVideo(); },
+          onStateChange: e => { if (e.data === YT.PlayerState.ENDED) { player.seekTo(0, true); player.playVideo(); } },
+          onError: e => e.data === 5 && retries++ < 4 ? player[want ? 'loadVideoById' : 'cueVideoById']({ videoId: ID, startSeconds: player.getCurrentTime() || 0 }) : fail( // 5: the player tripped; load it again where it stopped
+            e.data === 101 || e.data === 150 ? T('Şarkının sahibi başka sitede çalmasına izin vermiyor.', 'The owner does not let the song play on other sites.') : T('Şarkı açılamadı (hata ', 'The song could not open (error ') + e.data + ').'),
+        },
+      });
+    };
+    const js = document.createElement('script'); js.src = 'https://www.youtube.com/iframe_api';
+    js.onerror = () => fail(T('YouTube\'a ulaşılamadı.', 'YouTube could not be reached.')); document.head.appendChild(js);
+    wait = setTimeout(() => fail(T('YouTube yanıt vermedi.', 'YouTube did not answer.')), 20000);
+  }
+  apply();
+  return api;
+})();
+document.addEventListener('visibilitychange', () => { if (!audio) return; if (document.hidden) audio.ac.suspend(); else audio.ac.resume(); }); // silent in a hidden tab
+const quiet = () => muted || portal.mute || portal.showing; // the site's switch and an ad come before the player's
+function sound() { if (audio) audio.out.gain.value = quiet() ? 0 : tune.volume; music.level(); }
+function setMuted(m) { muted = m; sound(); }
 addEventListener('tune', () => setMuted(muted));
 function tone(freq, dur, type = 'square', vol = 0.3, slide = 1) {
-  if (!audio || muted) return;
+  if (!audio || quiet()) return;
   const t = audio.ac.currentTime, o = audio.ac.createOscillator(), g = audio.ac.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t);
   if (slide !== 1) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
@@ -363,7 +432,7 @@ for (let i = 0; i < N - 1; i++) for (let j = 0; j < N - 1; j++)
 const solids = blocks.filter(b => !b.open);
 const MONUMENT = { x: line(0) + 50, z: line(4) + 50, r: 4 };
 // Ramps lie along the middle of a long street, up one side and down the other, so either way in is a run-up and a jump.
-// The first three are on the race route, each with a straight before it and room to land after it.
+// Any that a race route crosses has a straight before it and room to land after it.
 const RAMPS = [
   { x: line(0), z: line(1) + 50, dx: 0, dz: 1 }, { x: line(1) + 50, z: line(0), dx: 1, dz: 0 }, { x: line(5), z: line(3) + 50, dx: 0, dz: 1 },
   { x: line(1), z: line(1) + 50, dx: 0, dz: 1 }, { x: line(4), z: line(2) + 50, dx: 0, dz: 1 }, { x: line(2) + 50, z: line(4), dx: 1, dz: 0 }, { x: line(1) + 50, z: line(1), dx: 1, dz: 0 },
@@ -390,12 +459,12 @@ function ride(c, g, dt) {
 }
 
 // The race route: a closed loop on the grid with rounded corners, sampled evenly.
-const ROUTE = [[0, 0], [3, 0], [3, 2], [5, 2], [5, 5], [2, 5], [2, 3], [0, 3]].map(([i, j]) => ({ x: line(i), z: line(j) }));
-const path = (() => {
+function layPath(track) {
+  const ROUTE = track.route.map(([i, j]) => ({ x: line(i), z: line(j) }));
   const R = 30, n = ROUTE.length, raw = [];
   const dir = (a, b) => { const d = Math.hypot(b.x - a.x, b.z - a.z); return { x: (b.x - a.x) / d, z: (b.z - a.z) / d }; };
   const seg = (a, b) => { const d = Math.hypot(b.x - a.x, b.z - a.z), m = Math.ceil(d / 0.5); for (let k = 0; k < m; k++) raw.push({ x: lerp(a.x, b.x, k / m), z: lerp(a.z, b.z, k / m) }); };
-  const d0 = dir(ROUTE[0], ROUTE[1]), start = { x: ROUTE[0].x + d0.x * 78, z: ROUTE[0].z + d0.z * 78 };
+  const d0 = dir(ROUTE[0], ROUTE[1]), start = { x: ROUTE[0].x + d0.x * track.gate, z: ROUTE[0].z + d0.z * track.gate };
   let at = start; const corners = [];
   for (let k = 1; k <= n; k++) {
     const c = ROUTE[k % n], di = dir(ROUTE[k - 1], c), dn = dir(c, ROUTE[(k + 1) % n]);
@@ -416,8 +485,13 @@ const path = (() => {
   }
   pts.forEach((p, k) => { const a = pts[(k + count - 1) % count], b = pts[(k + 1) % count]; p.h = Math.atan2(b.x - a.x, b.z - a.z); });
   pts.forEach((p, k) => { p.bend = wrapA(pts[(k + 1) % count].h - pts[(k + count - 1) % count].h) / (2 * ds); });
-  return { pts, L, ds, count, corners };
-})();
+  // where the ramps on this route are, in metres along it
+  const ramps = RAMPS.map(r => { let k = 0, bd = 1e9; pts.forEach((q, i) => { const d = Math.hypot(q.x - r.x, q.z - r.z); if (d < bd) { bd = d; k = i; } }); return bd < 3 ? k * ds : -1; }).filter(s => s >= 0);
+  return { pts, L, ds, count, corners, ramps };
+}
+const PATHS = TRACKS.map(layPath);
+let track = 0, path = PATHS[0], START = null; // the route in use, and its arch
+function setTrack(i) { track = i; path = PATHS[i]; START = pathAt(0); }
 function pathAt(s, lane = 0) {
   const u = ((s % path.L) + path.L) % path.L / path.ds, k = Math.floor(u) % path.count, t = u - Math.floor(u);
   const a = path.pts[k], b = path.pts[(k + 1) % path.count], h = a.h + wrapA(b.h - a.h) * t;
@@ -430,10 +504,46 @@ const RIVALS = [
   { name: 'Kaptan', kind: 'dolmus', color: 0xb44bff, css: '#c77dff', lane: 4.5, grid: -9, skill: 0.98 },
   { name: 'Poyraz', kind: 'pikap', color: 0x3dff8a, css: '#5dffa0', lane: -5, grid: -20, skill: 1.02 },
 ];
-const LAP_SPEED = lap => tune['rival_speed_' + clamp(lap, 1, 3)];
 let scene, state, mode = 'race';
 let record = 0;
-try { record = Number(localStorage.getItem('neon-surus-rekor')) || 0; } catch (_) { /* private window: the record lasts the visit */ }
+let hard = store('neon-surus-zorluk') === 'zor'; // the player's pick: how the rivals chase
+function setHard(on) { hard = on; store('neon-surus-zorluk', on ? 'zor' : 'kolay'); }
+
+
+// ---- The garage: money, owned cars and the one in use; kept between visits -------------------------
+const wallet = { cash: 0, owned: [0], car: 0, wins: 0, won: [], track: 0 };
+function loadSave() {
+  record = Number(store('neon-surus-rekor')) || 0;
+  Object.assign(wallet, { cash: 0, owned: [0], car: 0, wins: 0, won: [], track: 0 });
+  try {
+  const w = JSON.parse(store('neon-surus-kasa') || '{}'), num = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+  wallet.cash = num(w.cash); wallet.wins = num(w.wins);
+  if (Array.isArray(w.owned)) wallet.owned = [...new Set([0, ...w.owned.filter(i => GARAGE[i])])];
+  if (wallet.owned.includes(w.car)) wallet.car = w.car;
+  if (Array.isArray(w.won)) wallet.won = w.won.filter(i => TRACKS[i]);
+  if (TRACKS[w.track] && trackOpen(w.track)) wallet.track = w.track;
+  } catch (_) { /* a damaged save starts afresh */ }
+  setTrack(wallet.track); shownCar = wallet.car;
+}
+function trackOpen(i) { return i === 0 || wallet.won.includes(i - 1); }
+function pickTrack(i) { if (!trackOpen(i)) { tone(150, 0.2, 'square', 0.3, 0.7); return; } setTrack(i); wallet.track = i; keep(); reset(); }
+let shownCar = 0; // the car on the stand; the garage browses with it
+loadSave();
+const keep = () => store('neon-surus-kasa', JSON.stringify(wallet));
+const myRide = () => GARAGE[wallet.car];
+const money = n => '$' + String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+const canBuy = () => GARAGE.some((g, i) => !wallet.owned.includes(i) && g.price <= wallet.cash);
+function earn(n) { n = Math.round(n); wallet.cash += n; state.earned += n; keep(); return n; }
+function browse(step) { shownCar = (shownCar + step + GARAGE.length) % GARAGE.length; }
+function takeCar() { // buys the shown car, or drives it out if it is already owned
+  const g = GARAGE[shownCar];
+  if (!wallet.owned.includes(shownCar)) {
+    if (wallet.cash < g.price) { tone(150, 0.2, 'square', 0.3, 0.7); return false; }
+    wallet.cash -= g.price; wallet.owned.push(shownCar); events.push('buy ' + shownCar);
+    [523, 784, 1047].forEach((q, i) => tone(q, 0.25 + i * 0.12, 'triangle', 0.4));
+  }
+  wallet.car = shownCar; keep(); return true;
+}
 
 function newCar(x, z, h) {
   return { x, z, y: 0, h, a: h, v: 0, vy: 0, steer: 0, slip: 0, pitch: 0, roll: 0, air: false, airT: 0, drifting: false, boost: false, gas: false, braking: false,
@@ -442,14 +552,14 @@ function newCar(x, z, h) {
 function reset() {
   const seed = Number(params.get('seed')) || CONFIG.seed;
   rng = makeRng(seed);
-  const s = path.L - 292, at = mode === 'race' ? pathAt(s) : { x: line(1), z: line(0) + 8, h: 0 }; // both start with a ramp straight ahead
+  const s = path.L - TRACKS[track].lead, at = mode === 'race' ? pathAt(s) : { x: line(1), z: line(0) + 8, h: 0 }; // both start with a ramp straight ahead
   state = {
     t: 0, mode, phase: mode === 'race' ? 'roam' : 'free', p: newCar(at.x, at.z, at.h), nitro: 0.5,
     chain: 0, chainGap: 0, total: 0, best: 0, msg: '', msgT: 0, hint: 0,
-    count: 0, raceT: 0, lapT: 0, bestLap: 0, prog: s - path.L, lane: 0, offT: 0, wrongT: 0, place: 4, lap: 1, rivals: [], table: [], gained: '',
-    cam: null, shake: 0, tip: '', tipAt: 0,
+    count: 0, raceT: 0, lapT: 0, bestLap: 0, prog: s - path.L, was: 0, pace: 0, lane: 0, offT: 0, wrongT: 0, place: 4, lap: 1, rivals: [], table: [], gained: '',
+    cam: null, shake: 0, tip: '', tipAt: 0, earned: 0, kebabs: 0, kebabCash: 0, prize: 0, opened: 0, offer: false, offered: false, noAd: false,
   };
-  parkRivals();
+  parkRivals(); setKebabs();
   snapCam();
 }
 function parkRivals() {
@@ -459,9 +569,9 @@ function parkRivals() {
   });
 }
 function startRace() {
-  parkRivals();
+  parkRivals(); setKebabs();
   const q = pathAt(-20, 4.5);
-  Object.assign(state, { phase: 'count', count: 3.6, raceT: 0, lapT: 0, bestLap: 0, prog: -20, lane: 4.5, offT: 0, wrongT: 0, place: 4, lap: 1, table: [], nitro: 0.5, chain: 0, gained: '' });
+  Object.assign(state, { phase: 'count', count: 3.6, raceT: 0, lapT: 0, bestLap: 0, prog: -20, was: -20, pace: 0, lane: 4.5, offT: 0, wrongT: 0, place: 4, lap: 1, table: [], nitro: 0.5, chain: 0, gained: '', earned: 0, kebabs: 0, kebabCash: 0, prize: 0, opened: 0, offer: false, offered: false, noAd: false });
   state.p = newCar(q.x, q.z, q.h);
   snapCam(); clearTrail(); events.push('countdown');
 }
@@ -469,6 +579,7 @@ function say(s, t = 2) { state.msg = s; state.msgT = t; }
 
 // ---- Driving --------------------------------------------------------------------------------
 function driveCar(p, dt, locked) {
+  const car = myRide();
   p.ox = p.x; p.oz = p.z; p.oy = p.y; p.oh = p.h;
   const right = locked ? 0 : (held('ArrowRight', 'KeyD') ? 1 : 0) - (held('ArrowLeft', 'KeyA') ? 1 : 0);
   p.braking = held('ArrowDown', 'KeyS');
@@ -478,13 +589,13 @@ function driveCar(p, dt, locked) {
   const speed = Math.abs(p.v), sliding = held('Space') && p.v > 9 && !p.air;
 
   p.boost = held('KeyN') && state.nitro > 0.01 && !p.air && p.v > -1;
-  if (p.boost) state.nitro = Math.max(0, state.nitro - tune.nitro_use * dt);
+  if (p.boost) state.nitro = Math.max(0, state.nitro - tune.nitro_use / car.nitro * dt);
   else state.nitro = Math.min(1, state.nitro + tune.nitro_regen * dt);
 
   if (!p.air) {
-    const top = p.boost ? tune.nitro_speed : tune.top_speed;
-    if (p.boost) p.v += tune.nitro_accel * Math.max(0, 1 - (p.v / top) ** 2) * dt;
-    else if (p.gas && p.v < top) p.v += (p.v < 0 ? tune.brake : tune.accel * (1.04 - (p.v / top) ** 2)) * dt;
+    const top = (p.boost ? tune.nitro_speed : tune.top_speed) * car.top;
+    if (p.boost) p.v += tune.nitro_accel * car.accel * Math.max(0, 1 - (p.v / top) ** 2) * dt;
+    else if (p.gas && p.v < top) p.v += (p.v < 0 ? tune.brake : tune.accel * car.accel * (1.04 - (p.v / top) ** 2)) * dt;
     if (p.braking) p.v = p.v > 0 ? p.v - tune.brake * dt : Math.max(-tune.reverse_speed, p.v - tune.accel * 0.7 * dt);
     if (!p.gas && !p.braking && !p.boost) p.v -= Math.sign(p.v) * Math.min(speed, tune.coast_drag * dt);
     if (p.v > top) p.v = Math.max(top, p.v - 15 * dt); // nitro speed bleeds off
@@ -513,7 +624,7 @@ function driveCar(p, dt, locked) {
   if (flew && !p.air) {
     p.h = p.a + clamp(wrapA(p.h - p.a), -0.5, 0.5); state.shake = CALM ? 0 : 0.35;
     tone(70, 0.18, 'sine', 0.7, 0.5);
-    if (p.airT > 0.4) { state.chain += p.airT * 400; state.chainGap = 0; say('HAVADA ' + p.airT.toFixed(1) + ' sn', 1.4); state.nitro = Math.min(1, state.nitro + 0.2); }
+    if (p.airT > 0.4) { state.chain += p.airT * 400; state.chainGap = 0; say(T('HAVADA ', 'AIR ') + p.airT.toFixed(1) + T(' sn', ' s'), 1.4); state.nitro = Math.min(1, state.nitro + 0.2); }
   }
   collideWalls(p);
   const slope = p.air ? clamp(p.vy * 0.025, -0.2, 0.25) : (groundY(p.x + Math.sin(p.h) * 1.4, p.z + Math.cos(p.h) * 1.4) - groundY(p.x - Math.sin(p.h) * 1.4, p.z - Math.cos(p.h) * 1.4)) / 2.8;
@@ -523,7 +634,7 @@ function driveCar(p, dt, locked) {
 }
 function bump(force) {
   if (force < 4) return;
-  if (state.chain > 60) say('ZİNCİR KOPTU', 1.1);
+  if (state.chain > 60) say(T('ZİNCİR KOPTU', 'CHAIN LOST'), 1.1);
   state.chain = 0; state.shake = CALM ? 0 : Math.min(0.6, force * 0.02);
   tone(110, 0.16, 'square', Math.min(0.6, force * 0.03), 0.4);
 }
@@ -579,21 +690,25 @@ function trackProgress(dt) {
   state.wrongT = p.v > 6 && Math.cos(p.a - q.h) < -0.5 ? state.wrongT + dt : 0;
 }
 function moveRivals(dt) {
-  const st = state, last = tune.laps * path.L;
+  const st = state, last = TRACKS[track].laps * path.L, chase = hard ? CHASE.hard : CHASE.easy;
+  st.pace += (clamp((st.prog - st.was) / dt, 0, tune.nitro_speed * myRide().top) - st.pace) * damp(chase.notice, dt); st.was = st.prog; // the player's speed along the route, evened out
   for (const r of st.rivals) {
     const def = RIVALS[r.id];
     r.ox = r.x; r.oz = r.z; r.oh = r.h; r.oy = r.y;
-    const lap = clamp(Math.floor(r.s / path.L) + 1, 1, tune.laps), gap = r.s - st.prog;
-    // Hardness follows the lap's share of the race, so another lap count still ends hard.
-    const tier = lap >= tune.laps ? 3 : lap === 1 ? 1 : 2;
-    let want = LAP_SPEED(tier) * def.skill;
+    const lap = clamp(Math.floor(r.s / path.L) + 1, 1, TRACKS[track].laps), gap = r.s - st.prog;
+    const late = lap > 2; // the second lap is as fast as the first; only a third is faster, with nitro
+    let want = (late ? tune.rival_speed_last : tune.rival_speed) * def.skill;
     let bend = 0;
     for (let m = 0; m <= 24; m += 6) bend = Math.max(bend, Math.abs(pathAt(r.s + m).bend));
     r.boost = Math.max(0, r.boost - dt); r.next -= dt;
-    if (tier === 3 && r.next <= 0 && bend < 0.005 && Math.abs(gap) < 90 && !r.done) { r.boost = 1.3 + rng() * 0.8; r.next = 6 + rng() * 4; }
-    if (r.boost > 0) want = tune.rival_nitro;
-    if (bend > 0.01) want *= tune.rival_corner;
+    if (late && r.next <= 0 && bend < 0.005 && Math.abs(gap) < 90 && !r.done) { r.boost = 1.3 + rng() * 0.8; r.next = 6 + rng() * 4; }
+    const pace = 1 + (myRide().top - 1) * tune.rival_car_share + Math.min(wallet.wins, tune.rival_win_cap) * tune.rival_per_win;
+    want *= pace;
+    if (r.boost > 0) want = tune.rival_nitro * pace;
+    if (bend > 0.01) want *= TRACKS[track].corner;
     want *= 1 + clamp(-gap / 80, -1, 1) * tune.rival_catchup;
+    const behind = -gap - chase.hang - r.id * chase.step - chase.swing * Math.sin(st.raceT * 0.35 + r.id * 2.1); // easy: each hangs on at its own distance; hard: they take turns to pull level and pass
+    if (behind > 0) want = Math.max(want, st.pace * (1 + Math.min(1, behind / chase.reach) * chase.extra)); // left behind: faster than the player until back in touch
     if (r.done) want = 24;
     // Lanes: drift between them, and go round whoever is ahead.
     r.think -= dt;
@@ -606,9 +721,9 @@ function moveRivals(dt) {
         if (ahead < 6.5 && Math.abs(o.lane - r.lane) < 2.2) want = Math.min(want, Math.max(4, o.v * 0.96));
       }
     }
-    const ramp = ROUTE_RAMPS.find(s => { const d = ((s - r.s) % path.L + path.L) % path.L; return d < 75 || d > path.L - RAMP_HALF - 2; });
+    const ramp = path.ramps.find(s => { const d = ((s - r.s) % path.L + path.L) % path.L; return d < 75 || d > path.L - RAMP_HALF - 2; });
     if (ramp !== undefined) r.want = Math.abs(r.lane) < 5.6 ? clamp(r.want, -3, 3) : Math.sign(r.lane) * 8; // over it or round it, never along its edge
-    r.v += clamp(want - r.v, -34 * dt, (r.boost > 0 ? 26 : 15) * dt);
+    r.v += clamp(want - r.v, -34 * dt, Math.max(behind > 0 ? chase.accel : 0, r.boost > 0 ? 26 : 15) * dt);
     r.s += r.v * dt;
     const shift = clamp((r.want - r.lane) * 1.6, -5, 5) * Math.min(1, r.v / 15);
     r.lane += shift * dt;
@@ -619,7 +734,6 @@ function moveRivals(dt) {
     if (!r.done && r.s >= last) { r.done = st.raceT; events.push('rival finished ' + def.name); }
   }
 }
-const ROUTE_RAMPS = RAMPS.map(r => { let k = 0, bd = 1e9; path.pts.forEach((q, i) => { const d = Math.hypot(q.x - r.x, q.z - r.z); if (d < bd) { bd = d; k = i; } }); return bd < 3 ? k * path.ds : -1; }).filter(s => s >= 0);
 function placeRival(r, shift = 0) {
   const q = pathAt(r.s, r.lane);
   r.x = q.x; r.z = q.z; r.slip = clamp(q.bend * 9, -0.35, 0.35);
@@ -651,7 +765,7 @@ function bumpRivals() {
 }
 function respawn() {
   const p = state.p; let q;
-  if (state.phase === 'race') q = pathAt(ROUTE_RAMPS.some(s => Math.abs(((state.prog % path.L) + path.L) % path.L - s) < 24) ? state.prog - 45 : state.prog);
+  if (state.phase === 'race') q = pathAt(path.ramps.some(s => Math.abs(((state.prog % path.L) + path.L) % path.L - s) < 24) ? state.prog - 45 : state.prog);
   else { // the nearest street, facing the way the car was going
     const i = clamp(Math.round((p.x + HALF) / PITCH), 0, N - 1), j = clamp(Math.round((p.z + HALF) / PITCH), 0, N - 1);
     if (Math.abs(p.x - line(i)) < Math.abs(p.z - line(j))) q = { x: line(i), z: clamp(p.z, -HALF, HALF), h: Math.cos(p.h) >= 0 ? 0 : Math.PI };
@@ -662,11 +776,16 @@ function respawn() {
 }
 function finish() {
   const st = state, rows = st.rivals.map(r => ({ name: RIVALS[r.id].name, me: false, time: r.done, s: r.s }));
-  rows.push({ name: 'Sen', me: true, time: st.raceT, s: tune.laps * path.L });
+  rows.push({ name: 'Sen', me: true, time: st.raceT, s: TRACKS[track].laps * path.L });
   rows.sort((a, b) => (a.time || 1e9) - (b.time || 1e9) || b.s - a.s);
   st.table = rows; st.place = rows.findIndex(r => r.me) + 1; st.phase = 'done';
-  st.gained = st.place === 1 ? 'BİRİNCİ OLDUN' : 'KAYBETTİN, ' + st.place + '. OLDUN';
-  bankChain(); events.push('finish ' + st.place); scene = 'results';
+  st.gained = st.place === 1 ? T('BİRİNCİ OLDUN', 'YOU WON') : T('KAYBETTİN, ' + st.place + '. OLDUN', 'YOU LOST: PLACE ' + st.place);
+  bankChain(); st.prize = earn(tune['prize_' + clamp(st.place, 1, 4)] * TRACKS[track].prize);
+  if (st.place === 1 && !wallet.won.includes(track)) { wallet.won.push(track); portal.cheer(); if (TRACKS[track + 1]) st.opened = track + 1; }
+  st.offer = portal.ads && portal.races++ % 2 === 1 && portal.live; // one break may show an ad, the next offers the doubled prize: never both. No offer until an ad request has shown that ads run here: a button without effect gets the game rejected
+  st.offered = st.offer;
+  const lead = st.prog - Math.max(...st.rivals.map(q => q.s)); // a runaway win counts twice
+  wallet.wins = clamp(wallet.wins + (st.place > 1 ? -1 : lead > tune.easy_win ? 2 : 1), 0, tune.rival_win_cap); keep(); events.push('finish ' + st.place); scene = 'results';
   (st.place === 1 ? [523, 659, 784, 1047] : [330, 262]).forEach((f, i) => tone(f, 0.35 + i * 0.12, 'triangle', 0.4));
 }
 
@@ -676,25 +795,47 @@ function bankChain() {
   st.chain = 0;
   if (got < 30) return;
   st.total += got; st.best = Math.max(st.best, got);
+  const cash = earn(got * tune.cash_per_point);
   if (got > record) {
     record = got; events.push('record');
-    try { localStorage.setItem('neon-surus-rekor', String(got)); } catch (_) { /* not kept in a private window */ }
-    say('YENİ DRIFT REKORU: ' + got, 2.2); tone(880, 0.3, 'triangle', 0.35, 1.5);
-  } else say('+' + got, 1.2);
+    store('neon-surus-rekor', String(got));
+    say(T('YENİ DRIFT REKORU: ', 'NEW DRIFT RECORD: ') + got + '  ' + money(cash), 2.2); tone(880, 0.3, 'triangle', 0.35, 1.5);
+  } else say('+' + got + '  ' + money(cash), 1.2);
 }
 function scoreDrift(dt) {
   const st = state, p = st.p;
   if (p.drifting) {
     const k = Math.abs(p.slip) / tune.drift_max_slip;
     st.chain += p.v * k * 9 * dt; st.chainGap = 0;
-    if (!p.boost) st.nitro = Math.min(1, st.nitro + tune.nitro_drift * k * dt);
+    if (!p.boost) st.nitro = Math.min(1, st.nitro + tune.nitro_drift * myRide().drift * k * dt);
   } else if (st.chain > 0 && !p.air) { st.chainGap += dt; if (st.chainGap > tune.drift_chain_gap) bankChain(); }
+}
+
+// ---- Kebabs: one on every plain street, one in the air over every ramp ------------------------------
+const KEBABS = [];
+for (let i = 0; i < N; i++) for (let j = 0; j < N - 1; j++) for (const [x, z, along] of [[line(i), line(j) + 50, 1], [line(j) + 50, line(i), 0]]) {
+  if (RAMPS.some(q => Math.hypot(q.x - x, q.z - z) < 5)) continue;
+  const side = ((i * 7 + j * 3 + along) % 3 - 1) * 4;
+  KEBABS.push({ x: x + (along ? side : 0), z: z + (along ? 0 : side), y: 0.55, big: false, back: 0 });
+}
+for (const q of RAMPS) KEBABS.push({ x: q.x, z: q.z, y: tune.ramp_height + 1.6, big: true, back: 0 });
+function setKebabs() { for (const k of KEBABS) k.back = 0; }
+function eatKebabs() {
+  const st = state, p = st.p;
+  for (const k of KEBABS) {
+    if (k.back > st.t || Math.abs(p.x - k.x) > 3 || Math.abs(p.z - k.z) > 3 || Math.abs(p.y - k.y) > 3) continue;
+    k.back = st.t + tune.kebab_back;
+    const cash = earn(k.big ? tune.kebab_air_cash : tune.kebab_cash); st.kebabs++; st.kebabCash += cash;
+    tone(k.big ? 784 : 587, 0.14, 'triangle', 0.4, 1.5);
+    if (st.msgT <= 0) say(T('Döner ', 'Kebab ') + money(cash), 0.9);
+    for (let n = 0; n < 12; n++) puff(k.x, k.y + 0.9, k.z, 1, 0.62, 0.2, 9, 0.5);
+  }
 }
 
 // ---- Camera -----------------------------------------------------------------------------------
 function camGoal() {
   const p = state.p, h = p.a + clamp(wrapA(p.h - p.a), -1, 1) * 0.35;
-  const c = { x: p.x - Math.sin(h) * tune.cam_dist, y: p.y + tune.cam_height, z: p.z - Math.cos(h) * tune.cam_dist };
+  const c = { x: p.x - Math.sin(h) * tune.cam_dist, y: p.y + tune.cam_height + (myRide().lift || 0), z: p.z - Math.cos(h) * tune.cam_dist };
   for (const b of solids) { // stay out of the buildings
     const dx = c.x - b.x, dz = c.z - b.z, m = BLOCK + 1.2;
     if (Math.abs(dx) < m && Math.abs(dz) < m) { if (m - Math.abs(dx) < m - Math.abs(dz)) c.x = b.x + (Math.sign(dx) || 1) * m; else c.z = b.z + (Math.sign(dz) || 1) * m; }
@@ -715,11 +856,11 @@ function moveCam(dt) {
 }
 
 // ---- Scenes ------------------------------------------------------------------------------------
-const START = pathAt(0);
 const nearGate = () => state.phase === 'roam' && Math.hypot(state.p.x - START.x, state.p.z - START.z) < 34;
 function begin() {
-  if (touch && root.requestFullscreen) root.requestFullscreen().catch(() => { /* iPhone: no full screen for pages; the game plays in the tab */ });
+  if (touch && !portal.sdk && root.requestFullscreen) root.requestFullscreen().catch(() => { /* iPhone: no full screen for pages; the game plays in the tab */ });
   reset(); scene = 'play'; music.play(); events.push('start ' + mode);
+  if (mode === 'race') startRace(); // straight to the start line; the results screen still offers a cruise
 }
 const scenes = {
   figures: { update(dt) { state.t += dt; } },
@@ -728,7 +869,20 @@ const scenes = {
       state.t += dt;
       if (pressed('Digit1') || pressed('ArrowLeft') || pressed('KeyA')) mode = 'race';
       if (pressed('Digit2') || pressed('ArrowRight') || pressed('KeyD')) mode = 'free';
-      if (pressed('Enter') || pressed('Space')) begin();
+      for (let i = 0; i < TRACKS.length; i++) if (pressed('Digit' + (i + 3)) && mode === 'race') pickTrack(i);
+      if (pressed('KeyE')) setHard(false);
+      if (pressed('KeyH')) setHard(true);
+      if (pressed('KeyB')) { shownCar = wallet.car; scene = 'garage'; }
+      else if (pressed('Enter') || pressed('Space')) begin();
+    },
+  },
+  garage: {
+    update(dt) {
+      state.t += dt;
+      if (pressed('ArrowLeft') || pressed('KeyA')) browse(-1);
+      if (pressed('ArrowRight') || pressed('KeyD')) browse(1);
+      if (pressed('Enter') || pressed('Space')) takeCar();
+      if (pressed('Escape') || pressed('KeyQ') || pressed('KeyB')) { shownCar = wallet.car; scene = 'title'; }
     },
   },
   play: {
@@ -740,7 +894,7 @@ const scenes = {
       if (st.phase === 'count') {
         const was = Math.ceil(st.count - 0.6); st.count -= dt; const now = Math.ceil(st.count - 0.6);
         if (now !== was) tone(now > 0 ? 440 : 880, now > 0 ? 0.15 : 0.5, 'square', 0.3);
-        if (now <= 0) { st.phase = 'race'; say('BAŞLA!', 1); events.push('go'); }
+        if (now <= 0) { st.phase = 'race'; say(T('BAŞLA!', 'GO!'), 1); events.push('go'); }
       }
       driveCar(st.p, dt, st.phase === 'count');
       if (st.phase === 'race') {
@@ -751,16 +905,16 @@ const scenes = {
         st.place = 1 + st.rivals.filter(r => r.done || r.s > st.prog).length;
         if (lap > st.lap) {
           st.bestLap = st.bestLap ? Math.min(st.bestLap, st.lapT) : st.lapT; st.lapT = 0; st.lap = lap; events.push('lap ' + lap);
-          if (lap > tune.laps) { st.lap = tune.laps; finish(); return; }
+          if (lap > TRACKS[track].laps) { st.lap = TRACKS[track].laps; finish(); return; }
           tone(660, 0.25, 'triangle', 0.4, 1.4);
-          say(lap === tune.laps ? 'SON TUR: RAKİPLER NİTRO BASIYOR' : lap + '. TUR: RAKİPLER HIZLANDI', 2.6);
+          say((lap === TRACKS[track].laps ? T('SON TUR', 'LAST LAP') : T(lap + '. TUR', 'LAP ' + lap)) + (lap > 2 ? T(': RAKİPLER NİTRO BASIYOR', ': RIVALS USE NITRO') : ''), 2.6);
         }
       } else {
         for (const r of st.rivals) { r.ox = r.x; r.oz = r.z; r.oh = r.h; }
         if (st.phase === 'roam') bumpRivals();
         if (nearGate() && pressed('Enter')) { startRace(); return; }
       }
-      scoreDrift(dt); effects(dt); moveCam(dt);
+      eatKebabs(); scoreDrift(dt); effects(dt); moveCam(dt);
     },
   },
   pause: {
@@ -771,7 +925,14 @@ const scenes = {
   },
   results: {
     update() {
-      if (pressed('Enter') || pressed('KeyR')) { startRace(); scene = 'play'; }
+      const next = () => { startRace(); scene = 'play'; }, between = go => state.offered ? go() : portal.show('midgame', go);
+      if (pressed('KeyV') && state.offer) {
+        const st = state; st.offer = false;
+        portal.show('rewarded', ok => { if (ok) { st.prize += earn(st.prize); tone(880, 0.3, 'triangle', 0.4, 1.5); } else st.noAd = true; });
+      }
+      else if (pressed('KeyT') && state.opened) { const i = state.opened; between(() => { pickTrack(i); next(); }); }
+      else if (pressed('Enter') || pressed('KeyR')) between(next);
+      else if (pressed('KeyB')) { reset(); shownCar = wallet.car; scene = 'garage'; }
       else if (pressed('KeyF')) { reset(); scene = 'play'; }
       else if (pressed('KeyQ') || pressed('Escape')) { reset(); scene = 'title'; }
     },
@@ -837,11 +998,16 @@ class Geo { // merged quads: one draw call per material
   }
 }
 const basic = o => new THREE.MeshBasicMaterial({ vertexColors: true, ...o });
-const glowTex = canvasTex(128, 128, (g, w) => {
-  const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-  r.addColorStop(0, '#fff'); r.addColorStop(0.35, 'rgba(255,255,255,.42)'); r.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = r; g.fillRect(0, 0, w, w);
-});
+// Pure white with a soft alpha, written by hand: a canvas gradient rounds nearly clear white, and Safari showed that as coloured specks on the road.
+const glowTex = (() => {
+  const w = 128, px = new Uint8Array(w * w * 4).fill(255);
+  for (let i = 0; i < w * w; i++) {
+    const r = Math.hypot(i % w + 0.5 - w / 2, Math.floor(i / w) + 0.5 - w / 2) / (w / 2);
+    px[i * 4 + 3] = Math.round(255 * (r < 0.35 ? 1 - r / 0.35 * 0.58 : Math.max(0, 0.42 * (1 - (r - 0.35) / 0.65))));
+  }
+  const t = new THREE.DataTexture(px, w, w); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.anisotropy = CHEAP ? 1 : 8; t.generateMipmaps = t.needsUpdate = true; return t;
+})();
 const windowsTex = canvasTex(512, 512, (g, w) => { // 8 by 8 windows: 24 m by 28 m of facade
   g.fillStyle = '#0c0a22'; g.fillRect(0, 0, w, w);
   const s = w / 8;
@@ -1011,8 +1177,10 @@ const signUV = k => { const c = k % 2, r = Math.floor(k / 2); return [c / 2, 1 -
   world.add(sky);
 }
 // The race's own set: arrows on the road, boards at the corners, the start gate. Only in race mode.
-const raceSet = new THREE.Group(); world.add(raceSet);
-{
+const raceSets = []; // one for each route, built when first driven
+function raceSet() {
+  if (raceSets[track]) return raceSets[track];
+  const set = raceSets[track] = new THREE.Group(); world.add(set);
   const g = new Geo(), solid = new Geo(), sg = new Geo();
   for (let s = 26; s < path.L - 10; s += 26) {
     const q = pathAt(s), fx = Math.sin(q.h), fz = Math.cos(q.h), P = (u, w) => [q.x + fx * u - fz * w, 0.07, q.z + fz * u + fx * w], c = lit(Math.abs(q.bend) > 0.01 ? NEON.pink : NEON.cyan, 0.75);
@@ -1027,13 +1195,17 @@ const raceSet = new THREE.Group(); world.add(raceSet);
   for (const w of [-14.6, 14.6]) { const a = P(0, w, 0); solid.box(a[0] - 0.7, 0, a[2] - 0.7, a[0] + 0.7, 9, a[2] + 0.7, lit(0x2a2060)); g.box(a[0] - 0.8, 0.5, a[2] - 0.15, a[0] + 0.8, 8.8, a[2] + 0.15, lit(NEON.cyan, 1.7)); }
   for (let k = 0; k < 24; k++) for (let r = 0; r < 2; r++) solid.quad(P(0, -14 + k * 28 / 24, 7.2 + r * 1.1), P(0, -14 + (k + 1) * 28 / 24, 7.2 + r * 1.1), P(0, -14 + (k + 1) * 28 / 24, 8.3 + r * 1.1), P(0, -14 + k * 28 / 24, 8.3 + r * 1.1), lit((k + r) % 2 ? 0xffffff : 0x0c0a22, 0.9));
   for (let k = 0; k < 24; k++) for (let r = 0; r < 2; r++) solid.quad(P(r, -12 + k, 0.08), P(r, -11 + k, 0.08), P(r + 1, -11 + k, 0.08), P(r + 1, -12 + k, 0.08), lit((k + r) % 2 ? 0xffffff : 0x0c0a22, 0.8));
-  raceSet.add(g.mesh(basic({ side: THREE.DoubleSide })), solid.mesh(basic({ side: THREE.DoubleSide })));
+  set.add(g.mesh(basic({ side: THREE.DoubleSide })), solid.mesh(basic({ side: THREE.DoubleSide })));
+  return set;
 }
+raceSet();
 
 // ---- Cars: each kind its own side profile, extruded ----------------------------------------------
 const CARS = {
   coupe: { w: 1.95, cw: 1.5, wheel: 0.36, ax: [1.38, -1.35],
     body: [[-2.2, 0.32], [-2.28, 0.82], [-1.7, 0.98], [-0.2, 0.9], [1.4, 0.74], [2.2, 0.52], [2.25, 0.28]], cab: [[-1.65, 0.94], [-0.75, 1.3], [0.05, 1.32], [1.05, 0.8]] },
+  wedge: { w: 2.05, cw: 1.45, wheel: 0.37, ax: [1.42, -1.42],
+    body: [[-2.3, 0.3], [-2.34, 0.92], [-1.9, 1.0], [-0.6, 0.86], [1.0, 0.66], [2.4, 0.36], [2.42, 0.24]], cab: [[-1.9, 0.98], [-0.85, 1.2], [-0.1, 1.2], [1.25, 0.62]] },
   sedan: { w: 1.85, cw: 1.55, wheel: 0.35, ax: [1.4, -1.35],
     body: [[-2.25, 0.36], [-2.3, 1.0], [-1.2, 1.04], [1.0, 1.02], [2.2, 0.94], [2.26, 0.36]], cab: [[-1.35, 1.02], [-1.0, 1.55], [0.45, 1.55], [0.95, 1.0]] },
   dolmus: { w: 1.95, cw: 1.8, wheel: 0.38, ax: [1.45, -1.4],
@@ -1066,6 +1238,36 @@ function bake(group) { // joins a group's parts by material: a car is a handful 
     group.add(new THREE.Mesh(out, mat));
   }
 }
+// A doner on its spit: stacked slices, wide at the top, over a glowing tray. Colours are baked in, so it needs no light.
+const donerShape = (() => {
+  const pos = [], col = [], c = new THREE.Color(), n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3();
+  const add = (g, hex, k = 1) => {
+    const q = g.index ? g.toNonIndexed() : g, v = q.attributes.position.array;
+    for (let i = 0; i < v.length; i += 9) {
+      a.fromArray(v, i); b.fromArray(v, i + 3); d.fromArray(v, i + 6); n.copy(b).sub(a).cross(d.clone().sub(a)).normalize();
+      const l = k * (0.72 + 0.22 * n.y + 0.28 * n.x); c.set(hex); for (let m = 0; m < 3; m++) col.push(c.r * l, c.g * l, c.b * l);
+    }
+    pos.push(...v);
+  };
+  const meat = [0xc4571c, 0xe88a35, 0x9a3d14, 0xf0a04a];
+  for (let i = 0; i < 9; i++) { const y = 0.3 + i * 0.15, r = 0.3 + i * 0.052 + (i % 2 ? 0.05 : 0) - (i === 8 ? 0.14 : 0); add(new THREE.CylinderGeometry(r + 0.03, r - 0.03, 0.15, 10).rotateY(i * 0.5).translate(i % 2 ? 0.03 : -0.02, y, 0), meat[i % 4], 1.25); }
+  add(new THREE.CylinderGeometry(0.035, 0.035, 2.05, 6).translate(0, 1.02, 0), 0xe8f0ff, 1.3);
+  add(new THREE.IcosahedronGeometry(0.17, 1).translate(0, 1.72, 0), 0xff2a2a, 1.6);
+  add(new THREE.ConeGeometry(0.1, 0.24, 6).translate(0, 1.95, 0), 0x46e06a, 1.4);
+  add(new THREE.CylinderGeometry(0.62, 0.5, 0.07, 16).translate(0, 0.1, 0), 0xff4fb4, 2);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3)); return g;
+})();
+const donerMat = basic();
+const kebabMesh = new THREE.InstancedMesh(donerShape, donerMat, KEBABS.length), kebabTwin = new THREE.InstancedMesh(donerShape, donerMat, KEBABS.length);
+kebabTwin.instanceMatrix = kebabMesh.instanceMatrix; kebabMesh.frustumCulled = kebabTwin.frustumCulled = false; world.add(kebabMesh); mirror.add(kebabTwin);
+const _k = new THREE.Object3D();
+function drawKebabs() {
+  KEBABS.forEach((k, i) => {
+    const s = clamp((state.t - k.back) * 4 + 1, 0, 1) * (k.back > state.t ? 0 : 1) * (k.big ? 1.45 : 1.15);
+    _k.position.set(k.x, k.y + (CALM ? 0 : Math.sin(state.t * 2.4 + i) * 0.12), k.z); _k.rotation.y = state.t * 1.8 + i; _k.scale.setScalar(Math.max(s, 0.0001)); _k.updateMatrix(); kebabMesh.setMatrixAt(i, _k.matrix);
+  });
+  kebabMesh.instanceMatrix.needsUpdate = true;
+}
 function makeCar(kind, color, bright) {
   const k = CARS[kind], g = new THREE.Group(), body = new THREE.Group(); g.add(body); g.rotation.order = 'YXZ';
   const paint = new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: bright ? 0.05 : 0.12, specular: 0xffffff, shininess: 90, flatShading: true });
@@ -1080,6 +1282,9 @@ function makeCar(kind, color, bright) {
     box(1.75, 0.06, 0.42, 0, 1.36, -2.05, paint); for (const s of [-1, 1]) box(0.07, 0.42, 0.24, s * 0.68, 1.14, -2.02, dark);
     box(1.6, 0.09, 0.06, 0, 0.78, back - 0.08, tail); for (const s of [-1, 1]) { box(0.5, 0.09, 0.3, s * 0.62, 0.63, front - 0.2, head); box(0.04, 0.06, 2.5, s * (W2 + 0.02), 0.42, 0, trim); }
     box(1.35, 0.05, 0.9, 0, 1.36, -0.35, paint); box(1.9, 0.12, 0.3, 0, 0.26, front - 0.02, dark); box(0.3, 0.025, 1.5, 0, 0.87, 1.0, trim).rotation.x = 0.14;
+  } else if (kind === 'wedge') {
+    box(2.1, 0.05, 0.5, 0, 1.42, -2.1, dark); for (const s of [-1, 1]) { box(0.06, 0.5, 0.5, s * 1.02, 1.24, -2.1, paint); box(0.2, 0.26, 1.3, s * 0.98, 0.72, -1.25, dark); box(0.62, 0.05, 0.22, s * 0.62, 0.5, front - 0.42, head); box(0.05, 0.05, 3.0, s * (W2 + 0.02), 0.34, 0, trim); }
+    box(1.9, 0.06, 0.06, 0, 0.84, back - 0.08, tail); box(1.9, 0.2, 0.12, 0, 0.42, back - 0.06, dark); box(2.05, 0.07, 0.4, 0, 0.2, front - 0.05, dark); for (const z of [-0.95, -1.2, -1.45]) box(1.1, 0.05, 0.1, 0, 1.17 - (-0.95 - z) * 0.2, z, dark);
   } else if (kind === 'sedan') {
     box(1.4, 0.07, 1.4, 0, 1.63, -0.28, paint); box(1.6, 0.2, 0.05, 0, 0.72, front + 0.07, dark); box(1.9, 0.14, 0.18, 0, 0.44, front + 0.06, dark); box(1.9, 0.14, 0.18, 0, 0.44, back - 0.08, dark);
     for (const s of [-1, 1]) { box(0.34, 0.22, 0.08, s * 0.66, 0.74, front + 0.08, head); box(0.42, 0.24, 0.06, s * 0.66, 0.8, back - 0.08, tail); box(0.03, 0.06, 3.6, s * (W2 + 0.02), 0.72, 0, trim); }
@@ -1105,17 +1310,22 @@ function makeCar(kind, color, bright) {
     const f = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1.8, 10).rotateX(-Math.PI / 2).translate(0, 0, -0.9), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.8, 3.2), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
     f.position.set(s * 0.45, 0.45, back - 0.05); f.renderOrder = 4; f.visible = false; body.add(f); return f;
   });
+  if (kind === 'dolmus' && bright) { const q = new THREE.Mesh(donerShape, donerMat); q.name = 'spit'; q.position.set(0, 2.3, -0.7); q.scale.setScalar(0.55); body.add(q); } // the van sells what it carries
   const twin = body.clone(true); twin.traverse(o => { o.renderOrder = 0; }); const twinG = new THREE.Group(); twinG.rotation.order = 'YXZ'; twinG.add(twin);
   world.add(g); mirror.add(twinG);
-  return { g, twin: twinG, wheels, tail, under, beam, flames, body };
+  return { spits: [body.getObjectByName('spit'), twin.getObjectByName('spit')].filter(Boolean), g, twin: twinG, wheels, tail, under, beam, flames, body };
 }
-const myCar = makeCar('coupe', 0x6fdcf0, true);
+const garageCars = []; // built when first shown
+function carModel(i) { return garageCars[i] || (garageCars[i] = makeCar(GARAGE[i].kind, GARAGE[i].color, true)); }
+let myCar = carModel(wallet.car);
+function useCar(i) { const m = carModel(i); if (m !== myCar) { myCar.g.visible = myCar.twin.visible = false; myCar = m; } }
 const rivalCars = RIVALS.map(r => makeCar(r.kind, r.color, false));
 function poseCar(m, c, k, show) {
   m.g.visible = m.twin.visible = show; if (!show) return;
   const y = lerp(c.oy, c.y, k), h = c.oh + wrapA(c.h - c.oh) * k;
   m.g.position.set(lerp(c.ox, c.x, k), y, lerp(c.oz, c.z, k)); m.g.rotation.set(-(c.pitch || 0), h, 0); m.body.rotation.z = c.roll || 0;
   m.twin.position.copy(m.g.position); m.twin.rotation.copy(m.g.rotation);
+  for (const q of m.spits) q.rotation.y = state.t * 2.6;
   for (const w of m.wheels) { w.w.rotation.x = c.spin; if (w.front) w.pivot.rotation.y = -(c.steer || 0) * 0.45 - (c.slip || 0) * 0.5; }
   m.under.visible = y < 1; m.beam.visible = y < 0.3 && !c.pitch || Math.abs(c.pitch || 0) < 0.04 && y < 0.3;
   const b = c.boost === true || c.boost > 0; m.flames.forEach((f, i) => { f.visible = b; f.scale.set(1, 1, 0.8 + 0.35 * Math.sin(state.t * 70 + i * 2)); });
@@ -1176,18 +1386,17 @@ function prepare() {
 }
 // Four levels. Each draws at most so many pixels, whatever the screen; the lowest also drops the glow and the reflections.
 const LEVELS = [
-  { name: 'Düşük', pixels: () => tune.pixels_low, bloom: 0, mirror: false, hud: 1 },
-  { name: 'Orta', pixels: () => tune.pixels_mid, bloom: 0.34, mirror: true, hud: 1.25 },
-  { name: 'Yüksek', pixels: () => tune.pixels_high, bloom: 0.5, mirror: true, hud: 1.5 },
-  { name: 'En yüksek', pixels: () => tune.pixels_max, bloom: 1, mirror: true, hud: 2 },
+  { get name() { return T('Düşük', 'Low'); }, pixels: () => tune.pixels_low, bloom: 0, mirror: false, hud: 1 },
+  { get name() { return T('Orta', 'Medium'); }, pixels: () => tune.pixels_mid, bloom: 0.34, mirror: true, hud: 1.25 },
+  { get name() { return T('Yüksek', 'High'); }, pixels: () => tune.pixels_high, bloom: 0.5, mirror: true, hud: 1.5 },
+  { get name() { return T('En yüksek', 'Highest'); }, pixels: () => tune.pixels_max, bloom: 1, mirror: true, hud: 2 },
 ];
 const gpuName = (() => { try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; } catch (_) { return ''; } })();
 const SOFT = /swiftshader|llvmpipe|basic render|software/i.test(gpuName); // no graphics card in use: the browser draws on the processor
 const STRONG = /apple m\d|rtx|gtx|radeon (rx|pro)|arc\W/i.test(gpuName);
-const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { /* private window */ } return null; };
 const asLevel = v => /^[0-3]$/.test(v || '') ? Number(v) : null;
-let fixed = asLevel(params.get('grafik') || store('neon-surus-grafik')); // the player's pick; null: automatic
-let auto = asLevel(store('neon-surus-oto3')) ?? (SOFT ? 0 : STRONG && !touch ? 3 : 2);
+let fixed = asLevel(params.get('grafik') || local('neon-surus-grafik')); // the player's pick; null: automatic
+let auto = asLevel(local('neon-surus-oto3')) ?? (SOFT ? 0 : STRONG && !touch ? 3 : 2);
 const quality = () => fixed ?? auto;
 const glow = () => touch && quality() < 2 ? 0 : LEVELS[quality()].bloom; // the glow is a phone's dearest effect: there it starts at Yüksek
 let composer = null, bloom = null;
@@ -1195,11 +1404,13 @@ if (!CHEAP) {
   composer = new THREE.EffectComposer(renderer); composer.addPass(new THREE.RenderPass(world, camera));
   bloom = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), tune.bloom, 0.55, 0.72); composer.addPass(bloom); composer.addPass(new THREE.OutputPass());
 }
+const safe = document.getElementById('safe');
 function fit() {
   const q = LEVELS[quality()], w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
   tall = touch && h > w;
-  W = tall ? Math.round(H * w / h) : Math.max(1280, Math.round(H * w / h)); // a phone's HUD takes the whole screen, either way up
-  const s = Math.min(w / W, h / H), r = s * Math.min(devicePixelRatio || 1, CHEAP ? 2 : touch ? 2.5 : q.hud);
+  const sw = touch ? Math.max(1, safe.clientWidth) : w; // the width clear of a notch
+  W = tall ? Math.round(H * sw / h) : Math.max(1280, Math.round(H * sw / h)); // a phone's HUD takes the whole screen, either way up
+  const s = Math.min(sw / W, h / H), r = s * Math.min(devicePixelRatio || 1, CHEAP ? 2 : touch ? 2.5 : q.hud);
   const HH = touch && scene !== 'figures' ? (tall ? 330 : 270) : H; // a phone's HUD is a strip along the top: sharp text, few pixels
   canvas.width = Math.round(W * r); canvas.height = Math.round(HH * r);
   canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(HH * s) + 'px';
@@ -1212,7 +1423,7 @@ function fit() {
 }
 function nextQuality() { // automatic, then each level
   fixed = fixed === null ? 0 : fixed === 3 ? null : fixed + 1;
-  store('neon-surus-grafik', fixed === null ? 'oto' : String(fixed)); fit(); gauge.reset();
+  local('neon-surus-grafik', fixed === null ? 'oto' : String(fixed)); fit(); gauge.reset();
 }
 // Automatic: when frames come too slowly, step down a level. It never steps up mid-drive, so the picture does not flicker between two.
 const gauge = {
@@ -1228,32 +1439,50 @@ const gauge = {
     if (ms <= tune.slow_frame || saver || auto === 0) { this.slow = 0; return; }
     if (++this.slow < 2) return; // one slow moment is a hiccup, two in a row are not
     auto = Math.max(0, auto - (ms > 45 ? 2 : 1));
-    store('neon-surus-oto3', String(auto)); events.push('grafik ' + auto); fit(); this.reset();
+    local('neon-surus-oto3', String(auto)); events.push('grafik ' + auto); fit(); this.reset();
   },
 };
 addEventListener('resize', fit);
+if (window.ResizeObserver) new ResizeObserver(() => { if (touch) fit(); }).observe(safe); // the site moves the edges after a turn of the phone
 
 const overlay = document.getElementById('overlay'); let shown = '';
 const clockText = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
-const KEYS = `<p class="ontouch">DRIFT virajda kaydırır ve nitroyu doldurur, FREN yavaşlatır. Şarkı başlamazsa videoya dokun. Yan çevirirsen yolu daha geniş görürsün.</p><div class="keys onkeys"><b>Yön tuşları / WASD</b><span>sür, fren yap, dön</span><b>Space</b><span>basılı tut, drift at (nitroyu doldurur)</span>
-  <b>N</b><span>nitro</span><b>R</b><span>yola geri dön</span><b>Esc / M</b><span>duraklat / bütün sesi kapat</span></div>`;
+const KEYS = () => T(`<p class="ontouch">DRIFT virajda kaydırır ve nitroyu doldurur, FREN yavaşlatır. Yan çevirirsen yolu daha geniş görürsün.</p><div class="keys onkeys"><b>Yön tuşları / WASD</b><span>sür, fren yap, dön</span><b>Space</b><span>basılı tut, drift at (nitroyu doldurur)</span>
+  <b>N</b><span>nitro</span><b>R</b><span>yola geri dön</span><b>P / M</b><span>duraklat / bütün sesi kapat</span></div>`,
+  `<p class="ontouch">DRIFT slides you through corners and fills the nitro. BRAKE slows you down. Turn the phone sideways to see more road.</p><div class="keys onkeys"><b>Arrows / WASD</b><span>drive, brake, steer</span><b>Space</b><span>hold to drift (fills the nitro)</span>
+  <b>N</b><span>nitro</span><b>R</b><span>back to the road</span><b>P / M</b><span>pause / all sound off</span></div>`);
+const LOCK = '<svg viewBox="0 0 20 24"><path d="M5 11V7a5 5 0 0 1 10 0v4"/><path d="M2 11h16v11H2z" fill="currentColor"/></svg>';
+let sceneWas = '';
 function drawOverlay() {
+  if (scene !== sceneWas) { if (scene === 'play' || sceneWas === 'play') portal.drive(scene === 'play'); sceneWas = scene; music.level(); }
   root.classList.toggle('driving', scene === 'play');
-  const key = scene + mode + quality() + fixed + (scene === 'results' ? state.raceT : '');
+  const key = scene + mode + hard + quality() + fixed + lang + music.on + muted + wallet.cash + track + wallet.won + (scene === 'garage' ? shownCar + ':' + wallet.car + ':' + wallet.owned : '') + (scene === 'results' ? state.raceT + ':' + state.offer + state.noAd : '');
   if (key === shown) return; shown = key;
-  overlay.hidden = !['title', 'pause', 'results'].includes(scene);
+  overlay.hidden = !['title', 'pause', 'results', 'garage'].includes(scene); overlay.classList.toggle('garage', scene === 'garage');
   const b = (code, label, cls = 'alt') => `<button type="button" class="${cls}" data-k="${code}">${label}</button>`;
-  const gfx = b('KeyG', 'Grafik: ' + (fixed === null ? 'Otomatik (' + LEVELS[auto].name + ')' : LEVELS[fixed].name));
-  const slow = SOFT && !CHEAP ? '<p>Tarayıcın ekran kartını kullanmıyor, oyun yavaş olabilir. Tarayıcı ayarlarından donanım hızlandırmayı aç.</p>' : '';
-  if (scene === 'title') overlay.innerHTML = `<h1>Neon Sürüş</h1><p>Gece senin, şehir boş. Nasıl sürmek istersin?</p>
-    <div class="modes"><button type="button" class="mode" data-k="Digit1" aria-pressed="${mode === 'race'}"><b>1. Şehir ve yarış</b><span>Gez, takın altına gel, üç rakiple üç tur at. Turlar gittikçe zorlaşır.</span></button>
-    <button type="button" class="mode" data-k="Digit2" aria-pressed="${mode === 'free'}"><b>2. Serbest sürüş</b><span>Rakip yok, kaybetmek yok. Rampalar, drift puanı ve kendi rekorun.</span></button></div>
-    <div class="row">${b('Enter', 'Başla', 'go')}${gfx}</div>${slow}${KEYS}`;
-  if (scene === 'pause') overlay.innerHTML = `<h2>Duraklatıldı</h2><div class="row">${b('Escape', 'Devam et', 'go')}${b('KeyQ', touch ? 'Menüye dön' : 'Menüye dön (Q)')}${gfx}</div>${speedLine()}${KEYS}`;
+  const gfx = b('KeyG', T('Grafik: ', 'Graphics: ') + (fixed === null ? T('Otomatik (', 'Auto (') + LEVELS[auto].name + ')' : LEVELS[fixed].name)) + b('KeyU', music.on && !muted ? T('Müzik: açık', 'Music: on') : T('Müzik: kapalı', 'Music: off')) + b('KeyL', T('English', 'Türkçe'));
+  const slow = SOFT && !CHEAP ? T('<p>Tarayıcın ekran kartını kullanmıyor, oyun yavaş olabilir. Tarayıcı ayarlarından donanım hızlandırmayı aç.</p>', '<p>Your browser is not using the graphics card, so the game may be slow. Turn on hardware acceleration in its settings.</p>') : '';
+  if (scene === 'title') overlay.innerHTML = `<h1>${'Kebab Drift'}</h1><p class="intro">${T('Gece senin, şehir boş. Nasıl sürmek istersin?', 'The night is yours and the city is empty. How do you want to drive?')}</p>
+    <div class="modes"><button type="button" class="mode" data-k="Digit1" aria-pressed="${mode === 'race'}"><b>${T('1. Yarış', '1. Race')}</b><span>${T('Üç rakibe karşı yarış. Peşini hiç bırakmazlar.', 'Race three rivals. They never let you go.')}</span></button>
+    <button type="button" class="mode" data-k="Digit2" aria-pressed="${mode === 'free'}"><b>${T('2. Serbest sürüş', '2. Free drive')}</b><span>${T('Rakip yok, kaybetmek yok. Rampadan atla, döner topla, rekorunu kır.', 'No rivals, no losing. Jump ramps, grab kebabs, beat your record.')}</span></button></div>
+    ${mode === 'race' ? `<div class="tracks">${TRACKS.map((t, i) => trackOpen(i) ? `<button type="button" class="alt" data-k="Digit${i + 3}" aria-pressed="${i === track}">${T(t.tr, t.en)}</button>`
+      : `<button type="button" class="alt" disabled>${LOCK}${T(t.tr, t.en)}</button>`).join('')}</div>` : ''}${mode === 'race' && !trackOpen(TRACKS.length - 1) ? `<p class="locked">${T('Bir pisti kazan, sıradaki açılsın.', 'Win a track to open the next one.')}</p>` : ''}${mode === 'race' ? `<div class="tracks level">${[['KeyE', T('Kolay', 'Easy'), !hard], ['KeyH', T('Zor', 'Hard'), hard]].map(([k, name, on]) => `<button type="button" class="alt" data-k="${k}" aria-pressed="${on}">${name}</button>`).join('')}</div>` : ''}
+    <div class="row">${b('Enter', T('Başla', 'Play'), 'go')}${b('KeyB', T('Garaj', 'Garage') + ' <em>' + money(wallet.cash) + '</em>', canBuy() ? 'alt new' : 'alt')}${gfx}</div>${slow}${KEYS()}`;
+  if (scene === 'garage') {
+    const g = GARAGE[shownCar], mine = wallet.owned.includes(shownCar), short = g.price - wallet.cash;
+    const bar = (tr, en, key) => { const all = GARAGE.map(q => q[key]), lo = Math.min(...all), hi = Math.max(...all); return `<span>${T(tr, en)}</span><i><u style="width:${Math.round(25 + 75 * (g[key] - lo) / (hi - lo))}%"></u></i>`; };
+    overlay.innerHTML = `<p class="cash">${T('Kasa', 'Cash')} <b>${money(wallet.cash)}</b></p><h2>${T(g.tr, g.en)}</h2>
+      <div class="stats">${bar('Hız', 'Speed', 'top')}${bar('Hızlanma', 'Acceleration', 'accel')}${bar('Driftle nitro', 'Drift nitro', 'drift')}${bar('Nitro süresi', 'Nitro time', 'nitro')}</div>
+      <div class="row">${b('ArrowLeft', '<svg viewBox="0 0 40 40"><path d="M25 7 12 20l13 13"/></svg>', 'alt arrow')}<span class="count">${shownCar + 1} / ${GARAGE.length}</span>${b('ArrowRight', '<svg viewBox="0 0 40 40"><path d="m15 7 13 13-13 13"/></svg>', 'alt arrow')}</div>
+      <div class="row">${mine ? shownCar === wallet.car ? `<span class="count">${T('Bu arabayı sürüyorsun', 'You are driving this one')}</span>` : b('Enter', T('Bunu sür', 'Drive this'), 'go') : short <= 0 ? b('Enter', T('Satın al ', 'Buy ') + money(g.price), 'go') : `<span class="count">${T('Fiyatı ' + money(g.price) + ', ' + money(short) + ' eksiğin var', 'Price ' + money(g.price) + ', you need ' + money(short) + ' more')}</span>`}${b('Escape', T('Geri', 'Back'))}</div>`;
+    overlay.querySelector('[data-k=ArrowLeft]').setAttribute('aria-label', T('Önceki araba', 'Previous car')); overlay.querySelector('[data-k=ArrowRight]').setAttribute('aria-label', T('Sonraki araba', 'Next car'));
+  }
+  if (scene === 'pause') overlay.innerHTML = `<h2>${T('Duraklatıldı', 'Paused')}</h2><div class="row">${b('Escape', T('Devam et', 'Resume'), 'go')}${b('KeyQ', touch ? T('Menüye dön', 'Menu') : T('Menüye dön (Q)', 'Menu (Q)'))}${gfx}</div>${KEYS()}`;
   if (scene === 'results') overlay.innerHTML = `<h2 class="${state.place === 1 ? '' : 'lost'}">${state.gained}</h2>
-    <table>${state.table.map((r, i) => `<tr class="${r.me ? 'me' : ''}"><td>${i + 1}.</td><td>${r.name}</td><td>${r.time ? clockText(r.time) : 'yolda'}</td></tr>`).join('')}</table>
-    <p>En iyi turun ${clockText(state.bestLap)}, en iyi driftin ${state.best} puan.</p>
-    <div class="row" style="margin-top:16px">${b('Enter', 'Yeniden yarış', 'go')}${b('KeyF', 'Şehirde gez (F)')}${b('KeyQ', 'Menü (Q)')}</div>`;
+    <table>${state.table.map((r, i) => `<tr class="${r.me ? 'me' : ''}"><td>${i + 1}.</td><td>${r.me ? T('Sen', 'You') : r.name}</td><td>${r.time ? clockText(r.time) : T('yolda', 'on the road')}</td></tr>`).join('')}</table>
+    <p class="laps">${T('En iyi turun', 'Best lap')} ${clockText(state.bestLap)}, ${T('en iyi driftin ' + state.best + ' puan', 'best drift ' + state.best + ' points')}.</p>
+    <p class="cash">${T('Ödül', 'Prize')} ${money(state.prize)}, drift ${money(state.earned - state.prize - state.kebabCash)}, ${T('döner', 'kebabs')} ${money(state.kebabCash)}. ${T('Kasa', 'Cash')} <b>${money(wallet.cash)}</b></p>
+    ${state.noAd ? `<p>${T('Şu an gösterilecek reklam yok.', 'No ad is available right now.')}</p>` : ''}${state.opened ? `<p class="cash"><b>${T('Yeni pist açıldı: ', 'New track open: ') + T(TRACKS[state.opened].tr, TRACKS[state.opened].en)}</b></p>` : ''}<div class="row" style="margin-top:16px">${state.opened ? b('KeyT', T('Yeni pistte yarış', 'Race the new track'), 'go') : b('Enter', T('Yeniden yarış', 'Race again'), 'go')}${state.offer ? b('KeyV', T('Reklam izle: +', 'Watch an ad: +') + money(state.prize), 'alt new') : ''}${b('KeyB', canBuy() ? T('Yeni araba alabilirsin', 'You can buy a car') : T('Garaj', 'Garage'), canBuy() ? 'alt new' : 'alt')}${b('KeyF', T('Şehirde gez', 'Cruise the city') + (touch ? '' : ' (F)'))}${b('KeyQ', T('Menü', 'Menu') + (touch ? '' : ' (Q)'))}</div>`;
 }
 overlay.addEventListener('click', e => { const q = e.target.closest('[data-k]'); if (q) { hit.add(q.dataset.k); q.blur(); } });
 
@@ -1261,9 +1490,9 @@ const MAP = { x: 24, y: H - 214, s: 190 };
 const mapX = v => MAP.x + (v + HALF + 15) / (2 * HALF + 30) * MAP.s, mapY = v => MAP.y + (v + HALF + 15) / (2 * HALF + 30) * MAP.s;
 let mapPic = null, mapKey = '';
 function drawMap() {
-  if (tall) Object.assign(MAP, { x: 18, y: 130, s: 70 });
+  if (tall) Object.assign(MAP, { x: 22, y: 158, s: 80 });
   else if (touch) Object.assign(MAP, { x: 24, y: 88, s: 104 }); else Object.assign(MAP, { x: 24, y: H - 214, s: 190 }); // the thumbs need the corners
-  const k = canvas.width / W, key = [mode, MAP.x, MAP.s, k].join(), z = MAP.s / 190, side = MAP.s + 12;
+  const k = canvas.width / W, key = [mode, track, MAP.x, MAP.s, k].join(), z = MAP.s / 190, side = MAP.s + 12;
   if (key !== mapKey) { // the streets never change: drawn once, then copied
     mapKey = key; mapPic = document.createElement('canvas'); mapPic.width = mapPic.height = Math.ceil(side * k);
     const g = mapPic.getContext('2d'); g.setTransform(k, 0, 0, k, -(MAP.x - 6) * k, -(MAP.y - 6) * k);
@@ -1286,13 +1515,13 @@ function marker(c, col, s) { ctx.save(); ctx.translate(mapX(c.x), mapY(c.z)); ct
 const fitSize = (s, size, edge = 24) => { ctx.font = `italic 800 ${size}px ${FONT}`; const w = ctx.measureText(s).width; return w > W - edge ? size * (W - edge) / w : size; };
 function drawHud() {
   const st = state, p = st.p;
-  ctx.save(); if (tall) { const k = Math.min(1, (W - 212 * H / innerHeight) / 190); ctx.scale(k, 1); } // upright: all of it stays in what the player leaves on the left, off the road
+  ctx.save(); 
   drawMap();
   // speed and nitro
-  const kmh = String(Math.round(Math.abs(p.v) * 3.6)), mid = W * 0.44; // mid: the middle of what the player leaves free
-  if (tall) { text(kmh, 64, 84, 32, '#fff', 'right', 800, 'italic'); text('km/sa', 70, 89, 14, '#bdb6e4'); }
-  else if (touch) { text(kmh, mid + 14, 38, 52, '#fff', 'right', 800, 'italic'); text('km/sa', mid + 22, 45, 24, '#bdb6e4'); }
-  else { text(kmh, W - 92, H - 88, 84, '#fff', 'right', 800, 'italic'); text('km/sa', W - 82, H - 76, 22, '#bdb6e4'); }
+  const kmh = String(Math.round(Math.abs(p.v) * 3.6)), mid = touch && !tall ? W * 0.4 : W / 2;
+  if (tall) { text(kmh, 64, 84, 32, '#fff', 'right', 800, 'italic'); text(T('km/sa', 'km/h'), 70, 89, 14, '#bdb6e4'); }
+  else if (touch) { text(kmh, mid + 14, 38, 52, '#fff', 'right', 800, 'italic'); text(T('km/sa', 'km/h'), mid + 22, 45, 24, '#bdb6e4'); }
+  else { text(kmh, W - 92, H - 88, 84, '#fff', 'right', 800, 'italic'); text(T('km/sa', 'km/h'), W - 82, H - 76, 22, '#bdb6e4'); }
   ctx.save(); if (tall) { ctx.translate(16, 110); ctx.scale(0.34, 0.45); } else if (touch) { ctx.translate(mid - 90, 80); ctx.scale(0.72, 0.8); }
   const x = touch ? 0 : W - 306, y = touch ? 0 : H - 38, w = 282, full = st.nitro;
   ctx.fillStyle = 'rgba(10,8,32,.85)'; ctx.beginPath(); ctx.moveTo(x + 8, y - 11); ctx.lineTo(x + w + 6, y - 11); ctx.lineTo(x + w - 6, y + 13); ctx.lineTo(x - 6, y + 13); ctx.fill();
@@ -1304,14 +1533,14 @@ function drawHud() {
     if (touch) {
       const y = tall ? 34 : 40, z = tall ? 0.88 : 1.3;
       text(st.place + '.', 16, y, 40 * z, st.place === 1 ? '#35f0ff' : '#fff', 'left', 800, 'italic'); text('/ 4', 16 + 38 * z, y + 7 * z, 17 * z, '#bdb6e4');
-      text('Tur ' + st.lap + '/' + tune.laps, 16 + 72 * z, y - 6 * z, 17 * z, '#fff'); text(clockText(st.raceT), 16 + 72 * z, y + 13 * z, 16 * z, '#bdb6e4');
+      text(T('Tur ', 'Lap ') + st.lap + '/' + TRACKS[track].laps, 16 + 72 * z, y - 6 * z, 17 * z, '#fff'); text(clockText(st.raceT), 16 + 72 * z, y + 13 * z, 16 * z, '#bdb6e4');
     } else { text(st.place + '.', 24, 58, 80, st.place === 1 ? '#35f0ff' : '#fff', 'left', 800, 'italic'); text('/ 4', 104, 74, 28, '#bdb6e4');
-    text('Tur ' + st.lap + ' / ' + tune.laps, 24, 118, 28, '#fff'); text(clockText(st.raceT), 24, 150, 24, '#bdb6e4'); }
+    text(T('Tur ', 'Lap ') + st.lap + ' / ' + TRACKS[track].laps, 24, 118, 28, '#fff'); text(clockText(st.raceT), 24, 150, 24, '#bdb6e4'); }
   } else if (touch) {
     const z = tall ? 1 : 1.35;
-    text('Drift ' + Math.round(st.total), 16, 28 * z, 19 * z, '#fff', 'left', 800, 'italic'); text('Rekor ' + record, 16, 50 * z, 14 * z, '#bdb6e4');
+    text('Drift ' + Math.round(st.total), 16, 28 * z, 19 * z, '#fff', 'left', 800, 'italic'); text(T('Rekor ', 'Best ') + record, 16, 50 * z, 14 * z, '#bdb6e4');
   } else {
-    text('Drift ' + Math.round(st.total), 24, 44, 36, '#fff', 'left', 800, 'italic'); text('Rekor ' + record, 24, 80, 24, '#bdb6e4');
+    text('Drift ' + Math.round(st.total), 24, 44, 36, '#fff', 'left', 800, 'italic'); text(T('Rekor ', 'Best ') + record, 24, 80, 24, '#bdb6e4');
   }
   ctx.restore();
   if (st.chain > 30 && !touch) { text(String(Math.round(st.chain)), W / 2, 128, 60, '#ff7cc8', 'center', 800, 'italic'); text('DRIFT', W / 2, 170, 22, '#fff', 'center'); }
@@ -1319,21 +1548,24 @@ function drawHud() {
   if (st.phase === 'count') { const n = Math.ceil(st.count - 0.6); if (n > 0 && n < 4) text(String(n), W / 2, tall ? 285 : touch ? 205 : 270, tall ? 70 : touch ? 96 : 150, '#fff', 'center', 800, 'italic'); }
   document.getElementById('trace').hidden = !nearGate();
   // one line of help at a time, taught by doing
-  let tip = '';
-  if (st.phase === 'race' && st.offT > 1.2) tip = touch ? 'Rotadan çıktın: Yola dön\'e bas' : 'Rotadan çıktın: R ile dön';
-  else if (st.phase === 'race' && st.wrongT > 1) tip = 'Ters yöndesin';
-  else if (nearGate()) tip = touch ? '' : 'Enter: üç turluk yarışı başlat';
-  else if (st.phase === 'roam' || st.phase === 'free') {
-    if (st.hint === 0) { tip = touch ? 'GAZ\'a basılı tut, rampaya sür' : 'Yukarı ok ya da W: gaz, rampaya sür'; if (p.v > 14) st.hint = 1; }
-    else if (st.hint === 1) { tip = touch ? 'Virajda yön + DRIFT: kayarsın' : 'Virajda Space\'e basılı tut: drift, nitroyu doldurur'; if (st.total + st.chain > 60) st.hint = 2; }
-    else if (st.hint === 2) { tip = touch ? 'Şimdi NİTRO\'ya bas' : 'N: nitro'; if (p.boost) st.hint = 3; }
-    else if (st.phase === 'roam') tip = touch ? 'Yarış için okları izle' : 'Yarış için yoldaki okları izle, takın altına gel';
+  let tip = '', warn = false;
+  const first = (st.phase === 'count' || st.phase === 'race') && st.lap === 1 && !wallet.won.length; // a new player learns the keys on the first lap, until a race is won
+  if (st.phase === 'race' && st.offT > 1.2) tip = touch ? T('Rotadan çıktın: Yola dön\'e bas', 'Off the route: tap Reset') : T('Rotadan çıktın: R ile dön', 'Off the route: press R');
+  else if (st.phase === 'race' && st.wrongT > 1) tip = T('Ters yöndesin', 'Wrong way');
+  warn = tip;
+  if (warn) { /* nothing else to say now */ }
+  else if (nearGate()) tip = touch ? '' : T('Enter: yarışı başlat', 'Enter: start the race');
+  else if (st.phase === 'roam' || st.phase === 'free' || first) {
+    if (st.hint === 0) { tip = first ? (touch ? T('GAZ\'a basılı tut', 'Hold GAS') : T('Yukarı ok ya da W: gaz', 'Up arrow or W: gas')) : touch ? T('GAZ\'a basılı tut, rampaya sür', 'Hold GAS, hit the ramp') : T('Yukarı ok ya da W: gaz, rampaya sür', 'Up arrow or W: gas, hit the ramp'); if (p.v > 14) st.hint = 1; }
+    else if (st.hint === 1) { tip = touch ? T('Virajda yön + DRIFT: kayarsın', 'In corners: steer + DRIFT') : T('Virajda Space\'e basılı tut: drift, nitroyu doldurur', 'Hold Space in corners: drift fills the nitro'); if (st.total + st.chain > 60) st.hint = 2; }
+    else if (st.hint === 2) { tip = touch ? T('Şimdi NİTRO\'ya bas', 'Now press NITRO') : 'N: nitro'; if (p.boost) st.hint = 3; }
+    else if (st.phase === 'roam') tip = T('Yarış için okları izle', 'Follow the arrows to race');
   }
+  if (tip !== st.tip) { st.tip = tip; st.tipAt = st.t; }
+  if (first && !warn && st.phase === 'race' && st.t - st.tipAt > 8) tip = ''; // a racer has seen it by now
   if (touch) { // one small line, off the road: a warning, then news, then the running drift, then a hint that leaves by itself
-    const warn = st.phase === 'race' && tip;
-    if (tip !== st.tip) { st.tip = tip; st.tipAt = st.t; }
     const line = warn || (st.msgT > 0 ? st.msg : st.chain > 30 ? 'Drift +' + Math.round(st.chain) : st.t - st.tipAt < 4 ? tip : '');
-    if (line) text(line, tall ? 16 : mid, tall ? 222 : 116, fitSize(line, tall ? 15 : 24, tall ? 130 : W * 0.5), warn ? '#ffd166' : st.msgT > 0 || st.chain > 30 ? '#ff9ad4' : '#fff', tall ? 'left' : 'center', 700);
+    if (line) text(line, tall ? 16 : mid, tall ? 140 : 116, fitSize(line, tall ? 15 : 24, tall ? W - 125 : W * 0.64), warn ? '#ffd166' : st.msgT > 0 || st.chain > 30 ? '#ff9ad4' : '#fff', tall ? 'left' : 'center', 700);
   } else if (tip) text(tip, W / 2, H - 60, fitSize(tip, 28), '#fff', 'center', 600);
 }
 const _v = new THREE.Vector3(); let hudTurn = 0;
@@ -1341,7 +1573,7 @@ function drawFrame() {
   const live = scene === 'play', k = live ? ALPHA : 1, st = state;
   const hud = !touch || !live || hudTurn++ % 2 === 0;
   if (hud) ctx.clearRect(0, 0, W, H);
-  const race = mode === 'race' || scene === 'figures'; raceSet.visible = race && scene !== 'figures';
+  const race = mode === 'race' || scene === 'figures'; { const now = raceSet(); for (const q of raceSets) if (q) q.visible = q === now && race && scene !== 'figures'; }
   if (scene === 'figures') {
     const x0 = line(3), z0 = line(3) + 50; // four abreast on a street, three-quarter view
     [[myCar, 'Sen'], ...rivalCars.map((c, i) => [c, RIVALS[i].name])].forEach(([m, name], i) => {
@@ -1352,8 +1584,13 @@ function drawFrame() {
     ['Sen', ...RIVALS.map(r => r.name)].forEach((name, i) => { _v.set(x0 + 6 - i * 4, 0, z0 + 2.6).project(camera); text(name, W / 2 + _v.x * H / 2 * camera.aspect * 1, H / 2 - _v.y * H / 2 + 26, 28, '#fff', 'center'); });
     drawOverlay(); return;
   }
+  useCar(scene === 'garage' ? shownCar : wallet.car);
   poseCar(myCar, st.p, k, true); st.rivals.forEach((r, i) => poseCar(rivalCars[i], r, k, race));
-  if (scene === 'title') { // a slow pass round the player's car, with the street behind it
+  if (scene === 'garage') { // round the car, clear of the panel
+    const a = st.p.h + 0.7 + (CALM ? 0 : st.t * 0.35), up = camera.aspect < 1, q = up ? 9.5 : 8.2, off = up ? 0 : 2.1;
+    camera.position.set(st.p.x + Math.sin(a) * q, up ? 3 : 2.3, st.p.z + Math.cos(a) * q); camera.fov = up ? 66 : 46;
+    camera.lookAt(st.p.x - Math.cos(a) * off, up ? -2.1 : 0.75, st.p.z + Math.sin(a) * off);
+  } else if (scene === 'title') { // a slow pass round the player's car, with the street behind it
     const a = st.p.h + 0.55 + (CALM ? 0 : Math.sin(st.t * 0.13) * 0.35), r = 8.5;
     camera.position.set(st.p.x + Math.sin(a) * r, 1.9, st.p.z + Math.cos(a) * r); camera.fov = 52;
     camera.lookAt(st.p.x - Math.cos(a) * 2.2, 1.7, st.p.z + Math.sin(a) * 2.2);
@@ -1362,8 +1599,8 @@ function drawFrame() {
     camera.position.set(lerp(c.ox, c.x, k) + Math.sin(st.t * 61) * sh, lerp(c.oy, c.y, k) + Math.sin(st.t * 83) * sh, lerp(c.oz, c.z, k)); camera.fov = lerp(c.ofov, c.fov, k);
     const dx = px - camera.position.x, dz = pz - camera.position.z, d = Math.hypot(dx, dz) || 1; camera.lookAt(px + dx / d * 6, py + 1.25, pz + dz / d * 6);
   }
-  if (camera.aspect < 1) camera.fov = Math.min(98, 2 * Math.atan(Math.tan(camera.fov * 0.42 * Math.PI / 180) / camera.aspect) * 180 / Math.PI); // upright: keep the road's width in view
-  camera.updateProjectionMatrix(); drawEffects(); render3D();
+  if (camera.aspect < 1 && scene !== 'garage') camera.fov = Math.min(98, 2 * Math.atan(Math.tan(camera.fov * 0.42 * Math.PI / 180) / camera.aspect) * 180 / Math.PI); // upright: keep the road's width in view
+  camera.updateProjectionMatrix(); drawEffects(); drawKebabs(); render3D();
   if (live && hud) drawHud();
   drawOverlay(); driveSound();
 }
@@ -1371,20 +1608,19 @@ function render3D() { if (composer && glow()) { bloom.strength = tune.bloom; com
 
 // ---- Loop: fixed step, frame time clamped ---------------------------------------------
 function step() {
+  if (portal.busy) { hit.clear(); return; } // an ad is on its way or on the screen
   if (pressed('KeyG') && (scene === 'title' || scene === 'pause')) { nextQuality(); hit.delete('KeyG'); }
-  if (pressed('KeyM')) { setMuted(!muted); music.setMuted(muted); hit.delete('KeyM'); }
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  if (scene === 'title' || scene === 'pause') {
+    if (pressed('KeyU')) { if (muted) { setMuted(false); music.set(true); } else music.set(!music.on); hit.delete('KeyU'); }
+    if (pressed('KeyL')) { lang = T('en', 'tr'); store('neon-surus-dil', lang); label(); music.level(); hit.delete('KeyL'); }
+  }
   scenes[scene].update(STEP); hit.clear();
-}
-const frames = new Float32Array(600); let frameAt = 0; // the last drive's frame times, shown on the pause screen
-function speedLine() {
-  const list = [...frames].filter(v => v > 0 && v < 3); if (list.length < 60) return '';
-  const all = list.reduce((a, b) => a + b, 0);
-  return `<p>Hız: ${Math.round(list.length / all)} FPS, en uzun takılma ${Math.round(Math.max(...list) * 1000)} ms, grafik ${LEVELS[quality()].name.toLowerCase()}</p>`;
 }
 let last, acc = 0, ALPHA = 1; // ALPHA: how far the frame is between the last two steps
 function tick() {
   const now = clock.now();
-  gauge.add(now - last); if (scene === 'play') { frames[frameAt++ % frames.length] = now - last; }
+  gauge.add(now - last);
   acc += Math.min(now - last, 0.25); last = now; // a stall never fast-forwards the game
   while (acc >= STEP) { step(); acc -= STEP; }
   ALPHA = acc / STEP; // draw between steps, so the view never judders
@@ -1408,13 +1644,17 @@ window.game = {
   },
 };
 
-if (params.get('mode') === 'free') mode = 'free';
-reset();
-scene = params.get('scene') || 'title';
-fit(); prepare();
-last = clock.now();
-if (params.get('manual') === '1') drawFrame();
-else { requestAnimationFrame(frame); setInterval(timer, 50); }
+function boot() {
+  if (params.get('mode') === 'free') mode = 'free';
+  reset();
+  scene = params.get('scene') || 'title';
+  fit(); prepare();
+  last = clock.now();
+  if (params.get('manual') === '1') drawFrame();
+  else { requestAnimationFrame(frame); setInterval(timer, 50); }
+  portal.loaded();
+}
+if (window.CrazyGames) portal.start().catch(() => { /* play without the site */ }).then(boot); else boot();
 </script>
 </body>
 </html>
