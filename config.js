@@ -6,8 +6,8 @@
 window.CONFIG = {
   seed: 1, // every gameplay random call reads rng(), seeded from this (or ?seed= in the address)
   // Driving
-  top_speed: { value: 46, min: 25, max: 80, step: 1 },          // m/s without nitro
-  accel: { value: 21, min: 8, max: 45, step: 1 },               // m/s2 from standstill
+  top_speed: { value: 53, min: 25, max: 80, step: 1 },          // m/s without nitro
+  accel: { value: 26, min: 8, max: 45, step: 1 },               // m/s2 from standstill
   brake: { value: 46, min: 15, max: 90, step: 1 },              // m/s2
   reverse_speed: { value: 13, min: 4, max: 25, step: 1 },       // m/s
   coast_drag: { value: 5, min: 0, max: 20, step: 0.5 },         // m/s2 with no pedal
@@ -23,27 +23,31 @@ window.CONFIG = {
   drift_scrub: { value: 0.22, min: 0, max: 1, step: 0.02 },     // speed lost to the slide, 1/s
   drift_chain_gap: { value: 1.1, min: 0.3, max: 3, step: 0.1 }, // s before a chain is banked
   // Nitro
-  nitro_speed: { value: 64, min: 40, max: 110, step: 1 },       // m/s
-  nitro_accel: { value: 34, min: 10, max: 80, step: 1 },        // m/s2
+  nitro_speed: { value: 74, min: 40, max: 110, step: 1 },       // m/s
+  nitro_accel: { value: 40, min: 10, max: 80, step: 1 },        // m/s2
   nitro_use: { value: 0.34, min: 0.1, max: 1, step: 0.02 },     // tank per second
   nitro_regen: { value: 0.04, min: 0, max: 0.3, step: 0.01 },   // tank per second
   nitro_drift: { value: 0.3, min: 0, max: 1, step: 0.02 },      // tank per second of full slide
   gravity: { value: 24, min: 9, max: 50, step: 1 },             // m/s2
   ramp_height: { value: 3.2, min: 1, max: 5, step: 0.1 },       // m; read when the city is built too
-  // The rivals: one speed for laps one and two, faster with nitro on a third
-  rival_speed: { value: 37, min: 20, max: 60, step: 0.5 },      // m/s on a straight
-  rival_speed_last: { value: 44.5, min: 20, max: 70, step: 0.5 },
-  rival_nitro: { value: 56, min: 40, max: 80, step: 1 },        // m/s, third lap only
+  // The rivals: one speed on every lap, faster with nitro on the last
+  rival_speed: { value: 45, min: 20, max: 60, step: 0.5 },      // m/s on a straight
+  rival_speed_last: { value: 51.5, min: 20, max: 70, step: 0.5 },
+  rival_accel: { value: 22, min: 8, max: 45, step: 1 },         // m/s2, when not chasing
+  rival_nitro: { value: 65, min: 40, max: 80, step: 1 },        // m/s, last lap only
   rival_catchup: { value: 0.09, min: 0, max: 0.3, step: 0.01 }, // speed given to whoever trails the player
   rival_per_win: { value: 0.02, min: 0, max: 0.05, step: 0.005 }, // speed added for each win in hand; a loss takes one back
   rival_win_cap: { value: 6, min: 0, max: 20, step: 1 },        // wins that count
   rival_car_share: { value: 0.75, min: 0, max: 1, step: 0.05 }, // how much of the player's faster car the rivals match
+  rival_upgrade_share: { value: 0.35, min: 0, max: 1, step: 0.05 }, // the same for the speed bought as upgrades: most of it stays the player's
   easy_win: { value: 200, min: 20, max: 1000, step: 10 },       // m ahead at the line: such a win counts twice
+  turn_warn: { value: 130, min: 40, max: 250, step: 5 },        // m before a corner its sign comes up
   // Money
-  prize_1: { value: 500, min: 0, max: 5000, step: 10 },
-  prize_2: { value: 250, min: 0, max: 5000, step: 10 },
-  prize_3: { value: 150, min: 0, max: 5000, step: 10 },
-  prize_4: { value: 80, min: 0, max: 5000, step: 10 },
+  upgrade_dearer: { value: 0.3, min: 0, max: 1, step: 0.05 },   // how much more an upgrade costs for each car further on in the garage
+  prize_1: { value: 800, min: 0, max: 5000, step: 10 },
+  prize_2: { value: 400, min: 0, max: 5000, step: 10 },
+  prize_3: { value: 240, min: 0, max: 5000, step: 10 },
+  prize_4: { value: 130, min: 0, max: 5000, step: 10 },
   cash_per_point: { value: 0.1, min: 0, max: 1, step: 0.01 },   // drift and air points turned into money
   kebab_cash: { value: 5, min: 0, max: 200, step: 1 },          // a doner on the street
   kebab_air_cash: { value: 20, min: 0, max: 500, step: 5 },     // one hanging over a ramp
@@ -60,8 +64,7 @@ window.CONFIG = {
   pixels_max: { value: 2.9, min: 1, max: 8, step: 0.1 },
   pixels_touch: { value: 1.1, min: 0.3, max: 1.5, step: 0.05 }, // a phone's share of those
   slow_frame: { value: 20.5, min: 12, max: 50, step: 0.5 },     // ms a frame; slower than this steps a level down
-  // Light and sound
-  bloom: { value: 0.55, min: 0, max: 2, step: 0.05 },
+  // Sound
   volume: { value: 0.35, min: 0, max: 1, step: 0.05 },          // engine and effects
   music_volume: { value: 60, min: 0, max: 100, step: 5 },       // the YouTube player's own scale
 };
@@ -69,21 +72,29 @@ window.CONFIG = {
 // hang, step: m they stay behind, and how much more for each next one; swing: m they fall back and pull ahead in turn.
 // extra: how much faster than the player they drive, in full from reach metres behind; accel: m/s2 while chasing.
 window.CHASE = {
-  easy: { notice: 0.7, hang: 12, step: 6, swing: 0, extra: 0.25, reach: 60, accel: 15 },
+  easy: { notice: 0.9, hang: 6, step: 6, swing: 8, extra: 0.28, reach: 45, accel: 26 },
   hard: { notice: 1.5, hang: 2.4, step: 0, swing: 8, extra: 0.4, reach: 30, accel: 34 },
 };
 // The garage. top, accel, drift (nitro filled by a slide) and nitro (how long a tank lasts) multiply the values above; lift raises the camera behind a tall car.
 window.GARAGE = [
-  { kind: 'coupe',  color: 0x6fdcf0, price: 0,     top: 1,    accel: 1,    drift: 1,   nitro: 1,    tr: 'Kıvılcım', en: 'Spark' },
-  { kind: 'dolmus', color: 0xff5fb8, price: 1200,  top: 1.01, accel: 0.96, drift: 1.6, nitro: 1.1,  lift: 1.3, tr: 'Dönerci', en: 'Kebab Van' },
-  { kind: 'pikap',  color: 0xff3d4f, price: 3000,  top: 1.03, accel: 1.08, drift: 1.1, nitro: 1.45, tr: 'Yük', en: 'Heavy Load' },
-  { kind: 'sedan',  color: 0xe8ecff, price: 6000,  top: 1.07, accel: 1.2,  drift: 1.2, nitro: 1.15, tr: 'Beyaz Gece', en: 'White Night' },
-  { kind: 'wedge',  color: 0xffe14a, price: 12000, top: 1.12, accel: 1.35, drift: 1.4, nitro: 1.35, tr: 'Şafak', en: 'Daybreak' },
+  { kind: 'coupe',  color: 0xe03a2f, price: 0,     top: 1,    accel: 1,    drift: 1,   nitro: 1,    tr: 'Kıvılcım', en: 'Spark' },
+  { kind: 'dolmus', color: 0xf2ede0, price: 1200,  top: 1.01, accel: 0.96, drift: 1.6, nitro: 1.1,  lift: 1.3, tr: 'Dönerci', en: 'Kebab Van' },
+  { kind: 'pikap',  color: 0x2b6fd6, price: 3000,  top: 1.03, accel: 1.08, drift: 1.1, nitro: 1.45, tr: 'Yük', en: 'Heavy Load' },
+  { kind: 'sedan',  color: 0x20262d, price: 6000,  top: 1.07, accel: 1.2,  drift: 1.2, nitro: 1.15, tr: 'Kara Gece', en: 'Black Night' },
+  { kind: 'wedge',  color: 0xffc21a, price: 12000, top: 1.12, accel: 1.35, drift: 1.4, nitro: 1.35, tr: 'Şafak', en: 'Daybreak' },
 ];
+// Upgrades, bought one level at a time for each car: a level adds step to that figure of the car. The prices are for the first car.
+window.UPGRADES = [
+  { key: 'top', step: 0.02, tr: 'Hız', en: 'Speed' },
+  { key: 'accel', step: 0.08, tr: 'Hızlanma', en: 'Acceleration' },
+  { key: 'nitro', step: 0.14, tr: 'Nitro süresi', en: 'Nitro time' },
+  { key: 'drift', step: 0.12, tr: 'Driftle nitro', en: 'Drift nitro' },
+];
+window.UPGRADE_COST = [300, 600, 1000, 1600, 2500];
 // The race routes: corners as street numbers on the 6 by 6 grid, driven in this order and back to the first.
 // gate: metres from the first corner to the arch; lead: how far before it a cruise starts. corner: share of their speed the rivals keep in a bend. Winning one opens the next.
 window.TRACKS = [
   { tr: 'Merkez', en: 'Downtown', laps: 3, prize: 1, corner: 0.76, gate: 78, lead: 292, route: [[0, 0], [3, 0], [3, 2], [5, 2], [5, 5], [2, 5], [2, 3], [0, 3]] },
   { tr: 'Ara Sokaklar', en: 'Back Alleys', laps: 3, prize: 1.2, corner: 0.83, gate: 100, lead: 200, route: [[2, 1], [4, 1], [4, 2], [3, 2], [3, 3], [4, 3], [4, 5], [2, 5], [2, 4], [1, 4], [1, 3], [2, 3]] },
-  { tr: 'Rampa Hattı', en: 'Ramp Run', laps: 2, prize: 1.5, corner: 0.76, gate: 78, lead: 292, route: [[0, 0], [5, 0], [5, 5], [4, 5], [4, 1], [2, 1], [2, 4], [0, 4]] },
+  { tr: 'Rampa Hattı', en: 'Ramp Run', laps: 3, prize: 1.5, corner: 0.76, gate: 78, lead: 292, route: [[0, 0], [5, 0], [5, 5], [4, 5], [4, 1], [2, 1], [2, 4], [0, 4]] },
 ];
