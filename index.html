@@ -11,7 +11,7 @@
 <title>Kebab Drift</title>
 <style>
   :root { --sun: #ffc62e; --hot: #ff6a3d; --ink: #161c23; --text: #f5f6f7; --dim: #c6ced6;
-    --font: "Avenir Next Condensed", "DIN Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; }
+    --font: -apple-system,"SF Pro Display",Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --route: #2f7cff; }
   html, body { margin: 0; height: 100%; background: #161c23; overflow: hidden; }
   body { font-variant-numeric: tabular-nums; font-family: var(--font); color: var(--text); }
   #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
@@ -50,6 +50,7 @@
   .stats i { display: flex; height: 10px; background: #3a4550; } .stats u { height: 100%; background: var(--sun); } .stats u.more { background: #7fdc9b; } .stats b { font-weight: 600; font-size: .85em; }
   .stats .up, .touch .stats .up { font-size: 16px; padding: 5px 10px; min-width: 84px; } .stats .up:disabled { opacity: .5; cursor: default; }
   .arrow { width: 64px; height: 52px; padding: 0 !important; display: grid; place-items: center; } .arrow svg { width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .score { font-size: 26px; color: var(--text); } .score b { font-size: 64px; font-style: italic; line-height: 1; color: var(--sun); } .best { color: var(--sun); font-size: 24px; }
   .count { align-self: center; font-size: 19px; color: var(--text); }
   /* Telefon: dokunmatik düğmeler */
   body { -webkit-user-select: none; user-select: none; }
@@ -87,6 +88,7 @@
   @media (orientation: portrait) { /* a phone held upright: the player on top, the road below it, the buttons at the thumbs */
     .touch #overlay { padding: 56px 20px 16px; justify-content: flex-start; background: linear-gradient(180deg, rgba(20,26,33,.35) 0, rgba(20,26,33,.94) 260px); }
     .touch #overlay.garage { justify-content: flex-end; padding-bottom: 28px; background: linear-gradient(180deg, rgba(20,26,33,0) 42%, rgba(20,26,33,.94) 62%); }
+    .touch .mode[aria-pressed=false] span { display: none; }
     .touch h1 { font-size: 50px; } .touch .modes { flex-direction: column; margin: 12px 0; gap: 10px; } .touch .mode { flex: none; padding: 10px 14px; } .touch .mode span { font-size: 16px; } .touch p { font-size: 17px; }
     .touch .row { gap: 8px; } .touch .alt { font-size: 17px; padding: 12px 14px; }
     #steer { width: min(40vw, 156px); height: 88px; bottom: 18px; left: 10px; } #touch #steer button { width: calc(50% - 4px); height: 88px; }
@@ -100,6 +102,21 @@
   }
   @media (max-height: 800px) { .intro, .locked { display: none; } } /* room for the difficulty row */
   @media (max-width: 359px) { .touch #overlay .row { flex-wrap: wrap; } }
+  /* The look: plain type, soft cards, one accent */
+  #overlay { background: linear-gradient(90deg, rgba(13,17,23,.9) 0%, rgba(13,17,23,.68) 46%, rgba(13,17,23,0) 84%); }
+  h1, h2 { font-style: normal; font-weight: 800; letter-spacing: -.035em; text-shadow: none; } h1 { font-size: clamp(46px, 6.6vw, 84px); line-height: 1; } h2 { font-size: clamp(32px, 4vw, 50px); }
+  p { font-size: 17px; } .mode, .alt { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; } .go { border-radius: 14px; font-weight: 700; font-size: 22px; color: #fff; background: #f2542d; } .go:hover { background: #ff6a44; }
+  .mode b { font-size: 19px; font-weight: 700; letter-spacing: -.01em; } .mode span { font-size: 14px; } .alt { font-size: 16px; font-weight: 500; } .alt:hover, .mode:hover { border-color: rgba(255,255,255,.4); }
+  .mode[aria-pressed=true], .tracks [aria-pressed=true] { background: #fff; border-color: #fff; color: #14181e; } .mode[aria-pressed=true] span { color: #59626d; }
+  .new { border-color: #7fdc9b; } .keys { font-size: 15px; } .stats { font-size: 15px; } .stats i { height: 6px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.14); } .stats u { background: #fff; } .stats .up, .touch .stats .up { font-size: 14px; border-radius: 10px; }
+  .tracks .alt { font-size: 15px; } table { font-size: 17px; } .count { font-size: 16px; } .score b { font-style: normal; letter-spacing: -.04em; color: #fff; } .best { color: #7fdc9b; font-size: 19px; }
+  h3 { margin: 12px 0 6px; font-size: 15px; font-weight: 600; color: var(--dim); } .rows { display: grid; gap: 6px; margin: 0 0 10px; } .rows > div { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; min-height: 26px; background: rgba(255,255,255,.08); border-radius: 12px; font-size: 16px; }
+  .rows span { flex: 1; } .rows small { display: block; font-size: 13px; color: var(--dim); } .rows .alt, .touch .rows .alt { padding: 7px 12px; font-size: 14px; border-radius: 9px; } .rows .alt:disabled { opacity: .5; } .rows em { padding: 0 8px; font-size: 14px; } .rows i { width: 74px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; } .rows u { display: block; height: 100%; background: #7fdc9b; }
+  .earned { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; } .earned b { font-size: 30px; letter-spacing: -.03em; }
+  #touch button { border-radius: 20px; border: 1px solid rgba(255,255,255,.28) !important; background: rgba(16,20,27,.5); font-weight: 600; } #touch button.on { background: rgba(255,255,255,.4); } #touch #tgas { background: rgba(242,84,45,.72); } #touch #tnitro { background: rgba(47,124,255,.6); } #touch #trace { background: #f2542d; color: #fff; }
+  @media (max-height: 710px) { h1 { font-size: 38px; } h2 { font-size: 28px; } .mode b { font-size: 16px; } .mode span { font-size: 13px; } .go { font-size: 18px; } .alt { font-size: 14px; } .tracks .alt { font-size: 13px; } .keys { font-size: 13px; } p { font-size: 14px; } .rows { gap: 4px; } .rows > div { padding: 4px 6px 4px 12px; font-size: 14px; } h3 { margin: 6px 0 4px; } }
+  @media (min-width: 620px) { .touch #overlay.shop { padding-right: 24px; } #overlay.shop > .two { max-width: 900px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } #overlay.shop { background: rgba(13,17,23,.82); } }
+  @media (orientation: portrait) { .touch h1 { font-size: 40px; } .touch p { font-size: 15px; } .touch .alt { font-size: 15px; } .touch .mode span { font-size: 14px; } .touch #overlay { background: linear-gradient(180deg, rgba(13,17,23,.3) 0, rgba(13,17,23,.93) 250px); } }
   /* YouTube's player: always in sight, with nothing over it */
   #music { position: fixed; z-index: 2; top: 16px; right: 16px; width: 256px; background: #222a33; border: 1px solid #55626e; border-radius: 4px; overflow: hidden;
     opacity: .999; /* not fully opaque: the browser then draws the 3D canvas behind it, and leaves no black hole in it */ }
@@ -151,7 +168,7 @@ addEventListener('error', e => {
 });
 </script>
 <script src="vendor/three.js?v=05a2ff32"></script>
-<script src="config.js?v=5da87869"></script>
+<script src="config.js?v=14903675"></script>
 <script>
 'use strict';
 // ---- Built to be checked ----------------------------------------------------------------
@@ -159,7 +176,7 @@ const params = new URLSearchParams(location.search);
 const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value }); // live: tune.speed is CONFIG.speed.value
 const STEP = 1 / 60;            // simulation step in seconds; motion is per second, never per frame
 const H = 720; let W = 1280, tall = false; // tall: a phone held upright; logical HUD size; W widens on a wider screen
-const FONT = '"Avenir Next Condensed","DIN Condensed","Roboto Condensed","Arial Narrow",sans-serif';
+const FONT = '-apple-system,"SF Pro Display",Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
 const CHEAP = params.get('render') === 'cheap'; // a headless shot or check: 3D draws cheap; players never see it
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -199,11 +216,12 @@ const damp = (rate, dt) => 1 - Math.exp(-rate * dt);
 // ---- Screen: the HUD canvas over the 3D canvas ------------------------------------------
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
-function text(s, x, y, size, c, align = 'left', weight = 700, style = '') {
-  ctx.font = `${style} ${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(touch ? 2.5 : 4, size * (touch ? 0.1 : 0.14)); ctx.strokeStyle = 'rgba(20,26,33,.85)';
-  ctx.strokeText(s, x, y); ctx.fillStyle = c; ctx.fillText(s, x, y);
+function text(s, x, y, size, c, align = 'left', weight = 700) {
+  ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(10,14,20,.32)'; ctx.fillText(s, x, y + Math.max(1, size * 0.045)); ctx.fillStyle = c; ctx.fillText(s, x, y);
 }
+function card(x, y, w, h, q = 16, fill = 'rgba(14,18,25,.62)') { ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, Math.min(q, w / 2, h / 2)) : ctx.rect(x, y, w, h); ctx.fill(); }
+function toast(s, x, y, size, fill) { size = fitSize(s, size, 60); ctx.font = `600 ${size}px ${FONT}`; const w = ctx.measureText(s).width + size * 1.5; card(x - w / 2, y - size, w, size * 2, 99, fill); text(s, x, y + 1, size, '#fff', 'center', 600); }
 
 // ---- Input: keys by position (event.code), OS key repeat ignored ------------------------
 const down = new Set(), hit = new Set();
@@ -276,7 +294,7 @@ const portal = {
     if (!this.sdk) return;
     this.call(() => sdk.game.loadingStart());
     try {
-      for (const k of ['neon-surus-kasa', 'neon-surus-rekor', 'neon-surus-dil', 'neon-surus-muzik', 'neon-surus-zorluk']) { const mine = local(k); if (sdk.data.getItem(k) === null && mine !== null) sdk.data.setItem(k, mine); }
+      for (const k of ['neon-surus-kasa', 'neon-surus-rekor', 'neon-surus-dil', 'neon-surus-muzik', 'neon-surus-zorluk', 'neon-surus-mesai']) { const mine = local(k); if (sdk.data.getItem(k) === null && mine !== null) sdk.data.setItem(k, mine); }
       vault = sdk.data;
     } catch (_) { vault = null; /* saving is off on the site: the browser keeps it */ }
     const info = sdk.user && sdk.user.systemInfo || {};
@@ -421,21 +439,23 @@ function driveSound() {
   set(e.jet.g.gain, on && p.boost ? 0.9 : 0);
 }
 
-// ---- The city: a 6 by 6 street grid, 100 m apart -------------------------------------------
-const N = 6, PITCH = 100, HALF = 250, CLEAR = 16, ROAD = 12, EDGE = HALF + 14.5;
-const line = i => -HALF + i * PITCH;
+// ---- The city: a 12 by 12 street grid, 100 m apart -------------------------------------------
+const N = 12, PITCH = 100, HALF = 550, CLEAR = 16, ROAD = 12, EDGE = HALF + 14.5;
+const line = i => -HALF + i * PITCH, mid = i => line(i + 3); // mid: the middle 6 by 6 streets, where the races are
 const BLOCK = PITCH / 2 - CLEAR; // half size of a block's solid part
-const PLAZAS = ['3,0', '0,4'];   // open squares: two drift squares, both off the race route
+const PLAZAS = ['6,3', '3,7', '1,1', '9,1', '1,9', '9,9', '0,5', '10,5']; // open squares: two in the middle, off the race routes, then the parks
 const blocks = [];
 for (let i = 0; i < N - 1; i++) for (let j = 0; j < N - 1; j++)
   blocks.push({ x: line(i) + PITCH / 2, z: line(j) + PITCH / 2, open: PLAZAS.includes(i + ',' + j), i, j });
 const solids = blocks.filter(b => !b.open);
-const MONUMENT = { x: line(0) + 50, z: line(4) + 50, r: 4 };
+const MONUMENT = { x: mid(0) + 50, z: mid(4) + 50, r: 4 };
 // Ramps lie along the middle of a long street, up one side and down the other, so either way in is a run-up and a jump.
 // Any that a race route crosses has a straight before it and room to land after it.
 const RAMPS = [
-  { x: line(0), z: line(1) + 50, dx: 0, dz: 1 }, { x: line(1) + 50, z: line(0), dx: 1, dz: 0 }, { x: line(5), z: line(3) + 50, dx: 0, dz: 1 },
-  { x: line(1), z: line(1) + 50, dx: 0, dz: 1 }, { x: line(4), z: line(2) + 50, dx: 0, dz: 1 }, { x: line(2) + 50, z: line(4), dx: 1, dz: 0 }, { x: line(1) + 50, z: line(1), dx: 1, dz: 0 },
+  { x: mid(0), z: mid(1) + 50, dx: 0, dz: 1 }, { x: mid(1) + 50, z: mid(0), dx: 1, dz: 0 }, { x: mid(5), z: mid(3) + 50, dx: 0, dz: 1 },
+  { x: mid(1), z: mid(1) + 50, dx: 0, dz: 1 }, { x: mid(4), z: mid(2) + 50, dx: 0, dz: 1 }, { x: mid(2) + 50, z: mid(4), dx: 1, dz: 0 }, { x: mid(1) + 50, z: mid(1), dx: 1, dz: 0 },
+  { x: line(1), z: line(2) + 50, dx: 0, dz: 1 }, { x: line(10), z: line(5) + 50, dx: 0, dz: 1 }, { x: line(2) + 50, z: line(10), dx: 1, dz: 0 }, { x: line(8) + 50, z: line(10), dx: 1, dz: 0 },
+  { x: line(6) + 50, z: line(1), dx: 1, dz: 0 }, { x: line(9) + 50, z: line(3), dx: 1, dz: 0 }, { x: line(1) + 50, z: line(8), dx: 1, dz: 0 }, { x: line(9), z: line(8) + 50, dx: 0, dz: 1 },
 ];
 const RAMP = { up: 14, top: 3, w: 11 }, RAMP_HALF = RAMP.up + RAMP.top / 2; // metres; the height is tune.ramp_height
 const rampLocal = (r, x, z) => ({ u: (x - r.x) * r.dx + (z - r.z) * r.dz, w: (x - r.x) * r.dz - (z - r.z) * r.dx });
@@ -460,7 +480,7 @@ function ride(c, g, dt) {
 
 // The race route: a closed loop on the grid with rounded corners, sampled evenly.
 function layPath(track) {
-  const ROUTE = track.route.map(([i, j]) => ({ x: line(i), z: line(j) }));
+  const ROUTE = track.route.map(([i, j]) => ({ x: mid(i), z: mid(j) }));
   const R = 30, n = ROUTE.length, raw = [];
   const dir = (a, b) => { const d = Math.hypot(b.x - a.x, b.z - a.z); return { x: (b.x - a.x) / d, z: (b.z - a.z) / d }; };
   const seg = (a, b) => { const d = Math.hypot(b.x - a.x, b.z - a.z), m = Math.ceil(d / 0.5); for (let k = 0; k < m; k++) raw.push({ x: lerp(a.x, b.x, k / m), z: lerp(a.z, b.z, k / m) }); };
@@ -523,17 +543,18 @@ const RIVALS = [
   { name: 'Kaptan', kind: 'dolmus', color: 0x7d4fc4, css: '#a97bf0', lane: 4.5, grid: -9, skill: 0.98 },
   { name: 'Poyraz', kind: 'pikap', color: 0x2f9e5b, css: '#4fc77e', lane: -5, grid: -20, skill: 1.02 },
 ];
-let scene, state, mode = 'race';
+let scene, state, mode = 'job'; // job: kebab delivery; race; free
 let record = 0;
 let hard = store('neon-surus-zorluk') === 'zor'; // the player's pick: how the rivals chase
 function setHard(on) { hard = on; store('neon-surus-zorluk', on ? 'zor' : 'kolay'); }
 
 
 // ---- The garage: money, owned cars and the one in use; kept between visits -------------------------
-const wallet = { cash: 0, owned: [0], car: 0, wins: 0, won: [], track: 0, up: {} }; // up: car -> the level of each of UPGRADES
+let jobRecord = 0; // most money from deliveries in one shift
+const wallet = { cash: 0, owned: [0], car: 0, wins: 0, won: [], track: 0, up: {}, br: [], at: 0, day: '', jobs: [], streak: 0 }; // br: branches owned; at: when they were last emptied; up: car -> the level of each of UPGRADES
 function loadSave() {
-  record = Number(store('neon-surus-rekor')) || 0;
-  Object.assign(wallet, { cash: 0, owned: [0], car: 0, wins: 0, won: [], track: 0, up: {} });
+  record = Number(store('neon-surus-rekor')) || 0; jobRecord = Number(store('neon-surus-mesai')) || 0;
+  Object.assign(wallet, { cash: 0, owned: [0], car: 0, wins: 0, won: [], track: 0, up: {}, br: [], at: Date.now(), day: '', jobs: [], streak: 0 });
   try {
   const w = JSON.parse(store('neon-surus-kasa') || '{}'), num = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
   wallet.cash = num(w.cash); wallet.wins = num(w.wins);
@@ -541,6 +562,9 @@ function loadSave() {
   if (wallet.owned.includes(w.car)) wallet.car = w.car;
   if (Array.isArray(w.won)) wallet.won = w.won.filter(i => TRACKS[i]);
   if (TRACKS[w.track] && trackOpen(w.track)) wallet.track = w.track;
+  if (Array.isArray(w.br)) wallet.br = BRANCHES.map((_, i) => i).filter(i => w.br.includes(i));
+  wallet.at = Math.min(num(w.at) || Date.now(), Date.now()); wallet.streak = num(w.streak);
+  if (typeof w.day === 'string' && Array.isArray(w.jobs) && w.jobs.length === 3 && w.jobs.every(j => j && DAILY[j.i])) { wallet.day = w.day; wallet.jobs = w.jobs.map(j => ({ i: j.i, n: num(j.n), done: !!j.done })); }
   for (const i of wallet.owned) if (w.up && Array.isArray(w.up[i])) wallet.up[i] = UPGRADES.map((_, k) => Math.min(num(w.up[i][k]), UPGRADE_COST.length));
   } catch (_) { /* a damaged save starts afresh */ }
   setTrack(wallet.track); shownCar = wallet.car;
@@ -557,6 +581,37 @@ function myRide() { // the car in use, with its upgrades
   const key = wallet.car + ':' + wallet.up[wallet.car];
   if (key !== tunedKey) { tunedKey = key; tuned = { ...GARAGE[wallet.car] }; UPGRADES.forEach((u, k) => { tuned[u.key] *= 1 + u.step * level(wallet.car, k); }); }
   return tuned;
+}
+// Branches earn by the hour, also while the game is closed, until BRANCH_HOURS are full. Three jobs a day; finishing all three keeps a streak.
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const hourly = () => BRANCHES.reduce((n, b, i) => n + (wallet.br.includes(i) ? b.hour : 0), 0);
+const waiting = () => Math.floor(hourly() * clamp((Date.now() - wallet.at) / 36e5, 0, tune.branch_hours));
+const orderBonus = () => 1 + wallet.br.length * tune.branch_bonus;
+function collect() { const n = waiting(); if (!n) return 0; wallet.cash += n; wallet.at = Date.now(); keep(); [523, 659, 880].forEach((q, i) => tone(q, 0.15 + i * 0.08, 'triangle', 0.35)); return n; }
+function buyBranch(i) {
+  const b = BRANCHES[i]; if (!b || wallet.br.includes(i) || wallet.br.length < i || wallet.cash < b.price) { tone(150, 0.2, 'square', 0.3, 0.7); return false; }
+  collect(); wallet.cash -= b.price; wallet.br.push(i); wallet.at = Date.now(); keep(); events.push('branch ' + i); [523, 784, 1047].forEach((q, k) => tone(q, 0.25 + k * 0.12, 'triangle', 0.4)); return true;
+}
+const jobName = q => T(q.tr, q.en).replace('#', q.money ? money(q.goal) : q.goal);
+function jobLine() { // the day's jobs in one sentence, for the results and the pause
+  const left = wallet.jobs.filter(j => !j.done), q = left[0] && DAILY[left[0].i];
+  return q ? T('Günlük işler ', 'Daily jobs ') + (3 - left.length) + `/3. ${T('Sıradaki: ', 'Next: ')}${jobName(q)} (${Math.floor(left[0].n)}/${q.goal})` : T('Günlük işler tamam, yenileri yarın.', 'Daily jobs done, new ones tomorrow.');
+}
+const canBranch = () => { const b = BRANCHES[wallet.br.length]; return !!b && b.price <= wallet.cash; };
+function newDay() { // the day's jobs: the same for everyone, picked by the date
+  const d = today(); if (wallet.day === d) return;
+  const y = new Date(Date.now() - 864e5), was = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
+  if (!(wallet.day === was && wallet.jobs.length && wallet.jobs.every(j => j.done))) wallet.streak = 0;
+  const pickDay = makeRng([...d].reduce((n, c) => (n * 31 + c.charCodeAt(0)) | 0, 7)), left = DAILY.map((_, i) => i); wallet.day = d; wallet.jobs = [];
+  while (wallet.jobs.length < 3) wallet.jobs.push({ i: left.splice(Math.floor(pickDay() * left.length), 1)[0], n: 0, done: false });
+  keep();
+}
+function did(key, n, most = false) { // progress on a daily job; most: the best single try counts, not the sum
+  newDay(); let hit = false;
+  for (const j of wallet.jobs) { const q = DAILY[j.i]; if (q.key !== key || j.done) continue; j.n = most ? Math.max(j.n, n) : j.n + n; hit = true; if (j.n < q.goal) continue;
+    j.n = q.goal; j.done = true; state.jobHit = { i: j.i, t: state.t }; [784, 988, 1319].forEach((f, i) => tone(f, 0.2 + i * 0.1, 'triangle', 0.35)); wallet.cash += q.pay; state.jobsDone = (state.jobsDone || 0) + 1;
+    if (wallet.jobs.every(k => k.done)) { wallet.streak++; wallet.cash += tune.streak_pay * Math.min(7, wallet.streak); } }
+  if (hit) keep();
 }
 const canUp = () => UPGRADES.some((_, k) => { const c = upCost(wallet.car, k); return c && c <= wallet.cash; });
 function upgrade(k) { // one level for the car on the stand
@@ -586,7 +641,7 @@ function newCar(x, z, h) {
 function reset() {
   const seed = Number(params.get('seed')) || CONFIG.seed;
   rng = makeRng(seed);
-  const s = path.L - TRACKS[track].lead, at = mode === 'race' ? pathAt(s) : { x: line(1), z: line(0) + 8, h: 0 }; // both start with a ramp straight ahead
+  const s = path.L - TRACKS[track].lead, at = mode === 'race' ? pathAt(s) : { x: mid(1), z: mid(0) + 8, h: 0 }; // both start with a ramp straight ahead
   state = {
     t: 0, mode, phase: mode === 'race' ? 'roam' : 'free', p: newCar(at.x, at.z, at.h), nitro: 0.5,
     chain: 0, chainGap: 0, total: 0, best: 0, msg: '', msgT: 0, hint: 0,
@@ -603,6 +658,7 @@ function parkRivals() {
   });
 }
 function startRace() {
+  mode = 'race';
   parkRivals(); setKebabs();
   const q = pathAt(-20, 4.5);
   Object.assign(state, { phase: 'count', count: 3.6, raceT: 0, lapT: 0, bestLap: 0, prog: -20, was: -20, pace: 0, lane: 4.5, offT: 0, wrongT: 0, place: 4, lap: 1, table: [], nitro: 0.5, chain: 0, gained: '', earned: 0, kebabs: 0, kebabCash: 0, prize: 0, opened: 0, offer: false, offered: false, noAd: false });
@@ -708,7 +764,7 @@ function collideWalls(p) {
   if (s > 0.5) p.a = Math.atan2(vx * fwd, vz * fwd);
   p.v = s * fwd;
   p.h += wrapA(p.a - p.h) * (soft ? 0.6 : 0.3); // a glancing hit turns the nose along the wall
-  if (-into > 4) { bump(-into); for (let k = 0; k < 14; k++) puff(p.x - nx * 1.2, 0.6, p.z - nz * 1.2, 1, 0.75, 0.35, 9, 0.5); }
+  if (-into > 4) { if (p === state.p) bump(-into); for (let k = 0; k < 14; k++) puff(p.x - nx * 1.2, 0.6, p.z - nz * 1.2, 1, 0.75, 0.35, 9, 0.5); }
 }
 
 // ---- Race: progress along the route, rivals on it -------------------------------------------
@@ -820,6 +876,7 @@ function finish() {
   rows.sort((a, b) => (a.time || 1e9) - (b.time || 1e9) || b.s - a.s);
   st.table = rows; st.place = rows.findIndex(r => r.me) + 1; st.phase = 'done';
   st.gained = st.place === 1 ? T('BİRİNCİ OLDUN', 'YOU WON') : T('KAYBETTİN, ' + st.place + '. OLDUN', 'YOU LOST: PLACE ' + st.place);
+  if (st.place === 1) did('duel', 1); // a race on a track counts as well
   bankChain(); st.prize = earn(tune['prize_' + clamp(st.place, 1, 4)] * TRACKS[track].prize);
   if (st.place === 1 && !wallet.won.includes(track)) { wallet.won.push(track); portal.cheer(); if (TRACKS[track + 1]) st.opened = track + 1; }
   st.offer = portal.ads && portal.races++ % 2 === 1 && portal.live; // one break may show an ad, the next offers the doubled prize: never both. No offer until an ad request has shown that ads run here: a button without effect gets the game rejected
@@ -834,7 +891,7 @@ function bankChain() {
   const st = state, got = Math.round(st.chain);
   st.chain = 0;
   if (got < 30) return;
-  st.total += got; st.best = Math.max(st.best, got);
+  did('drift', got); st.total += got; st.best = Math.max(st.best, got);
   const cash = earn(got * tune.cash_per_point);
   if (got > record) {
     record = got; events.push('record');
@@ -865,11 +922,200 @@ function eatKebabs() {
   for (const k of KEBABS) {
     if (k.back > st.t || Math.abs(p.x - k.x) > 3 || Math.abs(p.z - k.z) > 3 || Math.abs(p.y - k.y) > 3) continue;
     k.back = st.t + tune.kebab_back;
+    if (st.phase === 'job') { st.kebabs++; did('kebab', 1); if (st.worked < tune.job_shift) addTime(k.big ? tune.kebab_air_time : tune.kebab_time); else st.prize += earn(k.big ? tune.kebab_air_cash : tune.kebab_cash); tone(k.big ? 784 : 587, 0.14, 'triangle', 0.4, 1.5); for (let n = 0; n < 12; n++) puff(k.x, k.y + 0.9, k.z, 1, 0.62, 0.2, 9, 0.5); continue; }
     const cash = earn(k.big ? tune.kebab_air_cash : tune.kebab_cash); st.kebabs++; st.kebabCash += cash;
     tone(k.big ? 784 : 587, 0.14, 'triangle', 0.4, 1.5);
     if (st.msgT <= 0) say(T('Döner ', 'Kebab ') + money(cash), 0.9);
     for (let n = 0; n < 12; n++) puff(k.x, k.y + 0.9, k.z, 1, 0.62, 0.2, 9, 0.5);
   }
+}
+
+// ---- Delivery: a shift of kebab orders ------------------------------------------------------------------
+// The shift clock is the only thing that ends a run. Orders wait on the streets with their price on them; the player picks one,
+// and the customer pays by how hot it still is. A late one pays less. The patrol comes only for a black-market order, which pays double.
+const streets = []; // the street pieces without a ramp, where orders and customers can be
+for (let i = 0; i < N; i++) for (let j = 0; j < N - 1; j++) for (const axis of [0, 1]) { // axis 0: along z, 1: along x
+  const x = axis ? line(j) + 50 : line(i), z = axis ? line(i) : line(j) + 50;
+  if (!RAMPS.some(q => Math.hypot(q.x - x, q.z - z) < 5)) streets.push({ x, z, axis });
+}
+const spot = (q, off, side) => ({ x: q.x + (q.axis ? off : side * 4), z: q.z + (q.axis ? side * 4 : off), px: q.x + (q.axis ? off : side * 13), pz: q.z + (q.axis ? side * 13 : off), cx: q.x + (q.axis ? off : 0), cz: q.z + (q.axis ? 0 : off) }); // the ring, the person on the pavement, and the middle of the road there
+function streetAt(x, z) { // the street piece a point is on, and its two crossings
+  const i = clamp(Math.round((x + HALF) / PITCH), 0, N - 1), j = clamp(Math.round((z + HALF) / PITCH), 0, N - 1);
+  if (Math.abs(x - line(i)) <= Math.abs(z - line(j))) { const a = clamp(Math.floor((z + HALF) / PITCH), 0, N - 2); return { axis: 0, x: line(i), z: clamp(z, -HALF, HALF), ends: [[i, a], [i, a + 1]] }; }
+  const a = clamp(Math.floor((x + HALF) / PITCH), 0, N - 2); return { axis: 1, x: clamp(x, -HALF, HALF), z: line(j), ends: [[a, j], [a + 1, j]] };
+}
+// The shortest way along the streets, where a turn costs a little and turning round costs more. Returns its corner points.
+function findWay(x, z, h, tx, tz) {
+  const s = streetAt(x, z), e = streetAt(tx, tz), D = new Float32Array(N * N * 2).fill(1e9), from = new Int16Array(N * N * 2).fill(-1), done = new Uint8Array(N * N * 2), TURN = 30;
+  const back = (nx, nz) => { const d = Math.hypot(nx - x, nz - z); return d > 14 && (nx - x) * Math.sin(h) + (nz - z) * Math.cos(h) < 0 ? 80 : 0; };
+  const id = (i, j, a) => (i * N + j) * 2 + a;
+  for (const [i, j] of s.ends) D[id(i, j, s.axis)] = Math.hypot(line(i) - s.x, line(j) - s.z) + back(line(i), line(j));
+  let best = 1e9, end = -1;
+  if (s.axis === e.axis && s.ends[0].join() === e.ends[0].join()) { best = Math.hypot(e.x - s.x, e.z - s.z) + back(e.x, e.z); }
+  for (;;) {
+    let k = -1; for (let q = 0; q < D.length; q++) if (!done[q] && D[q] < 1e8 && (k < 0 || D[q] < D[k])) k = q;
+    if (k < 0 || D[k] >= best) break; done[k] = 1;
+    const a = k & 1, n = k >> 1, i = Math.floor(n / N), j = n % N;
+    if (e.ends.some(q => q[0] === i && q[1] === j)) { const c = D[k] + Math.hypot(line(i) - e.x, line(j) - e.z) + (a !== e.axis ? TURN : 0); if (c < best) { best = c; end = k; } }
+    for (const d of [-1, 1]) for (const b of [0, 1]) {
+      const ni = i + (b ? d : 0), nj = j + (b ? 0 : d); if (ni < 0 || nj < 0 || ni >= N || nj >= N) continue;
+      const q = id(ni, nj, b), c = D[k] + PITCH + (a !== b ? TURN : 0); if (c < D[q]) { D[q] = c; from[q] = k; }
+    }
+  }
+  const pts = [{ x: e.x, z: e.z }]; for (let k = end; k >= 0; k = from[k]) { const n = k >> 1; pts.unshift({ x: line(Math.floor(n / N)), z: line(n % N) }); }
+  pts.unshift({ x: s.x, z: s.z }); return pts;
+}
+function wayAhead(pts) { // its length, and the first turn on it
+  let len = 0, turn = null;
+  for (let k = 1; k < pts.length; k++) {
+    const a = pts[k - 1], b = pts[k], c = pts[k + 1], l = Math.hypot(b.x - a.x, b.z - a.z); len += l;
+    if (turn || !c || l < 1) continue;
+    const m = Math.hypot(c.x - b.x, c.z - b.z) || 1, dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, ex = (c.x - b.x) / m, ez = (c.z - b.z) / m;
+    if (dx * ex + dz * ez < 0.5 && m > 1) turn = { d: len - 22, right: ez * dx - ex * dz > 0, x: b.x, z: b.z, h: Math.atan2(dx, dz) };
+  }
+  return { len, turn };
+}
+const TIERS = [{ far: 260, hex: 0xff7a2e }, { far: 480, hex: 0xffc62e }, { far: 800, hex: 0x3fc46b }]; // near and cheap, middling, far and dear
+function startJob(fresh = false) {
+  mode = 'job'; reset(); newDay(); scene = 'play';
+  if (!params.get('seed') && params.get('manual') !== '1') rng = makeRng(Date.now() % 1e9); // other customers every run
+  Object.assign(state, { phase: 'job', p: newCar(mid(3), mid(0) + 40, 0), nitro: 0.6, clock: tune.job_clock, worked: 0, taken: 0, duel: null, beat: 0, foePrize: 0, lost: null, count: 0, cops: [], held: 0, calm: 0, live: false, fresh, packs: [], order: null, target: null, way: [], wayT: 0, turn: null, len: 0, best0: jobRecord, top: 0, plus: '', plusT: 0, grade: '', gradeT: 0 });
+  const first = { ...spot({ x: mid(3), z: mid(1) + 50, axis: 0 }, -30, 1), tier: 0, hot: false, far: 260, pay: 60 }; // the first one lies straight ahead
+  offerPacks(first); setKebabs(); snapCam(); clearTrail(); findJobWay(); events.push('job');
+}
+const blocksTo = (x, z, q) => Math.abs(q.cx - x) + Math.abs(q.cz - z);
+function offerPacks(first) { // orders round the car, some near, some far, never two in one place
+  const st = state, p = st.p; st.packs = first ? [first] : [];
+  for (let n = st.packs.length; n < tune.job_offers; n++) {
+    const want = 90 + n * 38; let best = null, bd = 1e9;
+    for (let k = 0; k < 14; k++) {
+      const q = spot(streets[Math.floor(rng() * streets.length)], (rng() - 0.5) * 40, rng() < 0.5 ? -1 : 1), l = blocksTo(p.x, p.z, q), back = (q.cx - p.x) * Math.sin(p.a) + (q.cz - p.z) * Math.cos(p.a) < 0 ? 70 : 0;
+      const d = Math.abs(l + back - want) + (l < 60 ? 400 : 0) + (st.packs.some(o => Math.hypot(o.x - q.x, o.z - q.z) < 55) ? 400 : 0); if (d < bd) { bd = d; best = q; }
+    }
+    const tier = n % 3, far = TIERS[tier].far * (0.85 + rng() * 0.35), hot = n === 4 || n === 2 && st.count > 4;
+    st.packs.push({ ...best, tier, hot, far, pay: Math.round((tune.job_pay + far * tune.job_rate * (0.85 + rng() * 0.45)) * (hot ? tune.job_black : 1) * orderBonus() / 5) * 5 });
+  }
+  st.target = null; st.order = null;
+}
+function takeOrder(q) {
+  const st = state, p = st.p, list = [];
+  for (let k = 0; k < 40; k++) { const c = spot(streets[Math.floor(rng() * streets.length)], (rng() - 0.5) * 40, rng() < 0.5 ? -1 : 1), ahead = (c.cx - p.x) * Math.sin(p.a) + (c.cz - p.z) * Math.cos(p.a), d = Math.abs(blocksTo(p.x, p.z, c) - q.far) + (ahead < 90 ? 160 : 0); list.push([d, c]); } // roughly ahead: no turning round on the spot
+  list.sort((a, b) => a[0] - b[0]);
+  let best = list.slice(0, 7).map(q => q[1]).find(c => { const { turn } = wayAhead(findWay(p.x, p.z, p.a, c.cx, c.cz)); return !turn || turn.d > tune.job_ahead; }) || list[0][1]; // and no corner before the driver has seen the arrow
+  if (st.fresh && st.count === 0) best = spot({ x: mid(3), z: mid(3) + 50, axis: 0 }, 0, -1);
+  st.order = q; st.packs = []; st.target = best; st.warm = 1; findJobWay(); st.par = st.len / tune.job_pace + 4;
+  tone(523, 0.12, 'triangle', 0.4); tone(784, 0.2, 'triangle', 0.4);
+  if (q.hot) { const n = Math.min(tune.cop_max, 3 + Math.floor(st.count / 6)); for (let i = 0; i < n; i++) { st.cops.push(newCar(0, 0, 0)); placeCop(st.cops[i]); } st.held = 0; say(T('Kaçak döner aldın, zabıta peşinde', 'Black-market kebab: the patrol is after you'), 2.4); }
+  else if (st.taken % tune.duel_each === (st.fresh ? 2 : 1)) startDuel();
+  else say(T('Sipariş: ', 'Order: ') + money(q.pay), 1.2);
+  st.taken++;
+}
+// Every few orders a rival kebab car goes for the same customer. First one there is paid double; the other gets nothing.
+function startDuel() {
+  const st = state, p = st.p, side = Math.sign((st.way[1] ? (st.way[1].x - p.x) * Math.cos(p.h) - (st.way[1].z - p.z) * Math.sin(p.h) : 1) || 1) * 5; // on the inner side, toward the middle of the road
+  st.lost = null; st.order.duel = true; st.order.pay *= tune.duel_pay;
+  st.duel = Object.assign(newCar(p.x + Math.cos(p.h) * side, p.z - Math.sin(p.h) * side, p.h), { v: Math.abs(p.v), to: st.target, len: st.len, thinkT: 0, stuck: 0, aim: null, bye: 0 }); collideWalls(st.duel);
+  say(T('Rakip dönerci! İlk varan 2 katını alır', 'Rival kebab car! First one there gets double'), 2.6); [440, 440, 660].forEach((q, i) => tone(q, 0.12 + i * 0.14, 'square', 0.2));
+}
+function endDuel() { // it drives off somewhere else
+  const c = state.duel; if (!c || c.bye) return; c.bye = 5; c.thinkT = 0; const q = streets.reduce((a, b) => Math.abs(blocksTo(c.x, c.z, { cx: b.x, cz: b.z }) - 300) < Math.abs(blocksTo(c.x, c.z, { cx: a.x, cz: a.z }) - 300) ? b : a); c.to = { x: q.x, z: q.z, cx: q.x, cz: q.z };
+}
+function moveDuel(dt) {
+  const st = state, p = st.p, c = st.duel; if (!c) return;
+  if (c.bye && (c.bye -= dt) <= 0) { st.duel = null; return; }
+  c.ox = c.x; c.oy = c.y; c.oz = c.z; c.oh = c.h;
+  if (c.pause > 0) { c.pause -= dt; c.v = Math.max(0, c.v - 60 * dt); c.x += Math.sin(c.a) * c.v * dt; c.z += Math.cos(c.a) * c.v * dt; collideWalls(c); if (c.pause <= 0) { st.lost = null; endDuel(); } return; }
+  if ((c.thinkT -= dt) <= 0) { c.thinkT = 0.25; const w = findWay(c.x, c.z, c.h, c.to.cx, c.to.cz); c.len = wayAhead(w).len; c.aim = w.length > 2 ? w.slice(1).find(q => Math.hypot(q.x - c.x, q.z - c.z) > 13) || w[w.length - 1] : null; c.road = w; }
+  const t = c.aim || c.to, turn = wrapA(Math.atan2(t.x - c.x, t.z - c.z) - c.h), ahead = c.bye ? 0 : st.len - c.len; // metres in front of the player
+  const top = (tune.duel_speed - (st.best0 < RANKS[1][0] ? tune.duel_new : 0) + Math.min(8, st.beat * tune.duel_harder)) * clamp(1 - ahead * tune.duel_hang, 0.72, 1.35);
+  c.steer = clamp(-turn * 2, -1, 1); c.h += clamp(turn * 5, -2.7, 2.7) * dt * clamp(Math.abs(c.v) / 8, 0.3, 1); c.a = c.h;
+  c.v += clamp(top * (1 - 0.6 * Math.min(1, Math.abs(turn))) - c.v, -42 * dt, 22 * dt);
+  c.x += Math.sin(c.a) * c.v * dt; c.z += Math.cos(c.a) * c.v * dt; c.spin += c.v * dt / 0.36;
+  ride(c, groundY(c.x, c.z), dt); collideWalls(c);
+  c.stuck = Math.hypot(c.x - c.ox, c.z - c.oz) < 2.5 * dt ? c.stuck + dt : 0;
+  if (c.stuck > 1.2 && c.road) { const a = c.road[0], b = c.road.find(q => Math.hypot(q.x - a.x, q.z - a.z) > 3) || c.to; Object.assign(c, newCar(a.x, a.z, Math.atan2(b.x - a.x, b.z - a.z)), { v: 12, stuck: 0, thinkT: 0 }); }
+  const gx = p.x - c.x, gz = p.z - c.z, g = Math.hypot(gx, gz) || 1;
+  if (g < 3.3 && Math.abs(p.y - c.y) < 1.4) { const k = 3.3 - g; p.x += gx / g * k * 0.5; p.z += gz / g * k * 0.5; c.x -= gx / g * k * 0.5; c.z -= gz / g * k * 0.5; collideWalls(p); }
+  if (!c.bye && st.order && st.order.duel && Math.hypot(c.x - st.target.x, c.z - st.target.z) < 10) { // it was there first
+const t = st.target, pay = Math.round(st.order.pay); c.pause = 1.6; c.paid = pay; st.foePrize += pay; st.lost = t; st.beat = 0;
+    for (let n = 0; n < 30; n++) puff(t.px, 2.2, t.pz, ...[[1, 0.65, 0.2], [1, 1, 1]][n % 2], 12, 0.9);
+    offerPacks(); findJobWay(); say(T('Rakip teslim etti, ', 'The rival delivered and took ') + money(pay) + T(' onun oldu', ''), 2.6); tone(330, 0.18, 'triangle', 0.4); tone(220, 0.45, 'triangle', 0.4, 0.7);
+  }
+}
+const worth = () => Math.round(state.order.pay * (state.warm > 0.55 ? 1.25 : clamp(0.35 + state.warm * 1.2, 0.35, 1))); // hot: a tip on top; cold: a third is still paid
+function addTime(n) { // less and less through the shift, never above the full clock, nothing after job_shift
+  const st = state, more = Math.round(Math.min(n, tune.job_clock_max - st.clock)); if (more < 1 || st.worked >= tune.job_shift) return;
+  st.clock += more; st.plus = '+' + more + T(' sn', ' s'); st.plusT = 1.6;
+}
+function deliver() {
+  const st = state, rank = rankOf(st.prize), t = st.target, pay = earn(worth()), g = st.warm > 0.55 ? 0 : st.warm > 0.2 ? 1 : 2; st.count++; st.prize += pay; st.top = Math.max(st.top, pay); did('deliver', 1); if (!g) did('hot', 1); if (st.order.hot) did('black', 1); const won = st.order.duel; if (won) { st.beat++; did('duel', 1); } did('shift', st.prize, true); const now = rankOf(st.prize);
+  addTime(Math.round((st.len0 / tune.job_pace * [1, 0.8, 0.45][g] + tune.job_extra) * (1 - st.worked / tune.job_shift)));
+  say((won ? T('Rakibi geçtin! ', 'You beat the rival! ') : now > rank ? T(RANKS[now][1] + ' oldun! ', RANKS[now][2] + '! ') : [T('Sıcacık! ', 'Piping hot! '), T('İyi! ', 'Good! '), T('Geç kaldın! ', 'Late! ')][g]) + '+' + money(pay), 1.8);
+  (g < 2 ? [659, 880, 1047] : [330, 294]).forEach((q, i) => tone(q, 0.16 + i * 0.1, 'triangle', 0.42));
+  for (let n = 0; n < (g < 2 ? 40 : 12); n++) { const c = [[1, 0.78, 0.18], [0.85, 0.22, 0.18], [0.3, 0.75, 0.4], [1, 1, 1]][n % 4]; puff(t.px, 2.2, t.pz, ...c, 14, 0.9); }
+  st.cops = []; st.held = 0; endDuel(); offerPacks(); findJobWay();
+}
+function findJobWay() { // to the customer, or while the car is empty to the nearest order
+  const st = state, p = st.p; let t = st.target; st.wayT = 0.2;
+  if (!t) { let bd = 1e9; for (const q of st.packs) { const back = (q.cx - p.x) * Math.sin(p.h) + (q.cz - p.z) * Math.cos(p.h) < 0 ? 90 : 0, d = blocksTo(p.x, p.z, q) + back - (q === st.near ? 30 : 0); if (!q.hot && d < bd) { bd = d; t = q; } } st.near = t; }
+  st.way = findWay(p.x, p.z, p.h, t.cx, t.cz); Object.assign(st, wayAhead(st.way));
+}
+function jobStep(dt) {
+  const st = state, p = st.p, inside = q => Math.hypot(p.x - q.x, p.z - q.z) < 10 && p.y < 2.5;
+  st.plusT = Math.max(0, st.plusT - dt);
+  if (!st.live) { if (Math.abs(p.v) > 2) { st.live = true; music.play(); } }
+  else if (!st.fresh || st.count > 0) { const was = st.clock; st.clock -= dt; st.worked += dt; if (st.worked >= tune.job_shift && st.worked - dt < tune.job_shift) say(T('Ek süre bitti, son siparişler', 'No more extra time, last orders'), 2.4); if (st.clock < 6 && Math.ceil(st.clock) !== Math.ceil(was)) tone(880, 0.08, 'square', 0.25); } // a newcomer's first delivery is not timed
+  if ((st.wayT -= dt) <= 0) findJobWay();
+  if (st.order) { st.warm = Math.max(0, st.warm - dt / (st.par * tune.job_cool)); if (inside(st.target)) deliver(); }
+  else { const q = st.packs.find(inside); if (q) { takeOrder(q); st.len0 = st.len + 90; } }
+  moveCops(dt); moveDuel(dt);
+  if (st.held >= 1 && st.order) { // caught: the order is gone, the shift goes on
+    st.cops = []; st.held = 0; st.clock -= tune.cop_fine; offerPacks(); findJobWay(); say(T('YAKALANDIN! DÖNERE EL KONDU −', 'CAUGHT! KEBAB SEIZED −') + tune.cop_fine + T(' sn', ' s'), 2.4); tone(180, 0.5, 'square', 0.3, 0.6);
+  }
+  if (st.clock <= 0) endJob();
+}
+const pick2 = list => list[Math.floor(frng() * list.length)];
+function placeCop(c) { // onto a street behind the player, out of sight
+  const p = state.p; let best = null, bd = 1e9;
+  for (const q of streets) { const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz), ahead = (dx * Math.sin(p.h) + dz * Math.cos(p.h)) / (d || 1), v = Math.abs(d - 110) + (ahead > 0.3 && state.cops.indexOf(c) !== 1 ? 150 : 0) + state.cops.reduce((n, o) => n + (o !== c && Math.hypot(o.x - q.x, o.z - q.z) < 30 ? 200 : 0), 0); if (v < bd) { bd = v; best = q; } }
+  const h = best.axis ? (p.x > best.x ? Math.PI / 2 : -Math.PI / 2) : (p.z > best.z ? 0 : Math.PI);
+  Object.assign(c, newCar(best.x, best.z, h), { v: 25, thinkT: 0, stuck: 0, hitT: 0, aim: null });
+}
+function moveCops(dt) {
+  const st = state, p = st.p; let near = 1e9, pinned = false;
+  st.calm = Math.max(0, st.calm - dt);
+  st.cops.forEach((c, i) => {
+    c.ox = c.x; c.oy = c.y; c.oz = c.z; c.oh = c.h; c.hitT = Math.max(0, c.hitT - dt);
+    const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); near = Math.min(near, d);
+    if (d > 230) { placeCop(c); return; }
+    if ((c.thinkT -= dt) <= 0) { c.thinkT = 0.3 + i * 0.03; const w = findWay(c.x, c.z, c.h, p.x, p.z); c.aim = w.length > 2 ? w.slice(1).find(q => Math.hypot(q.x - c.x, q.z - c.z) > 13) || w[w.length - 1] : null; }
+    const direct = d < 26 || !c.aim, tx = direct ? p.x + Math.sin(p.a) * p.v * 0.25 : c.aim.x, tz = direct ? p.z + Math.cos(p.a) * p.v * 0.25 : c.aim.z;
+    const turn = wrapA(Math.atan2(tx - c.x, tz - c.z) - c.h), top = (tune.cop_speed + Math.min(8, st.count * 0.4)) * (d > 60 ? 1.2 : 1);
+    c.steer = clamp(-turn * 2, -1, 1); c.h += clamp(turn * 5, -2.7, 2.7) * dt * clamp(Math.abs(c.v) / 8, 0.3, 1); c.a = c.h;
+    c.v += clamp(top * (1 - 0.6 * Math.min(1, Math.abs(turn))) - c.v, -42 * dt, 24 * dt);
+    c.x += Math.sin(c.a) * c.v * dt; c.z += Math.cos(c.a) * c.v * dt; c.spin += c.v * dt / 0.36;
+    ride(c, groundY(c.x, c.z), dt); collideWalls(c);
+    for (const o of st.cops) if (o !== c) { const ex = c.x - o.x, ez = c.z - o.z, e = Math.hypot(ex, ez) || 1; if (e < 3.4) { c.x += ex / e * (3.4 - e) * 0.5; c.z += ez / e * (3.4 - e) * 0.5; } }
+    c.stuck = Math.hypot(c.x - c.ox, c.z - c.oz) < 2.5 * dt && d > 9 ? c.stuck + dt : 0; if (c.stuck > 1.5) { placeCop(c); return; }
+    const gx = p.x - c.x, gz = p.z - c.z, g = Math.hypot(gx, gz) || 1;
+    if (g < 3.3 && Math.abs(p.y - c.y) < 1.4) {
+      const hit = Math.hypot(Math.sin(p.a) * p.v - Math.sin(c.a) * c.v, Math.cos(p.a) * p.v - Math.cos(c.a) * c.v), k = 3.3 - g;
+      p.x += gx / g * k * 0.6; p.z += gz / g * k * 0.6; c.x -= gx / g * k * 0.4; c.z -= gz / g * k * 0.4;
+      if (hit > 7 && c.hitT === 0 && st.calm === 0) { c.hitT = 1.2; st.calm = tune.cop_calm; bump(hit); st.warm = Math.max(0, st.warm - tune.cop_spill); p.v *= 0.86; c.v *= 0.5; say(T('DÖNER DÖKÜLDÜ!', 'KEBAB SPILLED!'), 1.1); for (let n = 0; n < 16; n++) puff((p.x + c.x) / 2, 0.9, (p.z + c.z) / 2, 0.85, 0.5, 0.2, 10, 0.6); }
+      collideWalls(p);
+    }
+    if (g < 8 && Math.abs(p.v) < 15) pinned = true;
+  });
+  st.held = clamp(st.held + (pinned ? dt / tune.cop_hold : -dt * 1.5), 0, 1);
+  if (near < 70 && Math.floor(st.t * 2.2) !== Math.floor((st.t - dt) * 2.2)) tone(Math.floor(st.t * 2.2) % 2 ? 620 : 470, 0.4, 'sine', 0.2 * (1 - near / 80)); // the siren
+}
+const RANKS = [[0, 'Çırak', 'Apprentice'], [400, 'Kalfa', 'Helper'], [900, 'Usta', 'Master'], [1600, 'Büyük Usta', 'Grand Master'], [2600, 'Döner Kralı', 'Kebab King']];
+const rankOf = n => RANKS.reduce((k, r, i) => n >= r[0] ? i : k, 0);
+function endJob() {
+  const st = state; bankChain(); st.phase = 'over'; scene = 'results';
+  if (st.prize > jobRecord) { jobRecord = st.prize; portal.cheer(); } store('neon-surus-mesai', String(jobRecord)); // kept even at 0: the next visit opens with the menu
+  st.offer = portal.ads && portal.races++ % 2 === 1 && portal.live && st.prize > 0; st.offered = st.offer; // the same rule as after a race
+  did('shift', st.prize, true); st.score = st.prize; keep(); events.push('job over ' + st.count); tone(330, 0.3, 'triangle', 0.4); tone(st.score > st.best0 ? 660 : 247, 0.5, 'triangle', 0.4);
 }
 
 // ---- Camera -----------------------------------------------------------------------------------
@@ -899,6 +1145,7 @@ function moveCam(dt) {
 const nearGate = () => state.phase === 'roam' && Math.hypot(state.p.x - START.x, state.p.z - START.z) < 34;
 function begin() {
   if (touch && !portal.sdk && root.requestFullscreen) root.requestFullscreen().catch(() => { /* iPhone: no full screen for pages; the game plays in the tab */ });
+  if (mode === 'job') { startJob(); return; }
   reset(); scene = 'play'; music.play(); events.push('start ' + mode);
   if (mode === 'race') startRace(); // straight to the start line; the results screen still offers a cruise
 }
@@ -907,13 +1154,24 @@ const scenes = {
   title: {
     update(dt) {
       state.t += dt;
-      if (pressed('Digit1') || pressed('ArrowLeft') || pressed('KeyA')) mode = 'race';
-      if (pressed('Digit2') || pressed('ArrowRight') || pressed('KeyD')) mode = 'free';
-      for (let i = 0; i < TRACKS.length; i++) if (pressed('Digit' + (i + 3)) && mode === 'race') pickTrack(i);
+      const all = ['job', 'race', 'free']; // the delivery shift is the game; the tracks and the free drive are behind "other modes"
+      if (mode !== 'job' && (pressed('ArrowRight') || pressed('KeyD') || pressed('ArrowLeft') || pressed('KeyA'))) mode = mode === 'race' ? 'free' : 'race';
+      if (pressed('KeyO')) mode = mode === 'job' ? 'race' : 'job'; else if (pressed('Escape') || pressed('KeyQ')) mode = 'job';
+      all.forEach((m, i) => { if (pressed('Digit' + (i + 1))) mode = m; });
+      for (let i = 0; i < TRACKS.length; i++) if (pressed('Digit' + (i + 4)) && mode === 'race') pickTrack(i);
       if (pressed('KeyE')) setHard(false);
       if (pressed('KeyH')) setHard(true);
       if (pressed('KeyB')) { shownCar = wallet.car; scene = 'garage'; }
+      else if (pressed('KeyK')) { newDay(); scene = 'shop'; }
       else if (pressed('Enter') || pressed('Space')) begin();
+    },
+  },
+  shop: {
+    update(dt) {
+      state.t += dt;
+      if (pressed('KeyC')) collect();
+      BRANCHES.forEach((_, i) => { if (pressed('Digit' + (i + 1))) buyBranch(i); });
+      if (pressed('Enter')) { mode = 'job'; begin(); } else if (pressed('Escape') || pressed('KeyQ')) scene = 'title';
     },
   },
   garage: {
@@ -955,6 +1213,7 @@ const scenes = {
         if (st.phase === 'roam') bumpRivals();
         if (nearGate() && pressed('Enter')) { startRace(); return; }
       }
+      if (st.phase === 'job') { jobStep(dt); if (st.phase !== 'job') return; }
       eatKebabs(); scoreDrift(dt); effects(dt); moveCam(dt);
     },
   },
@@ -966,7 +1225,7 @@ const scenes = {
   },
   results: {
     update() {
-      const next = () => { startRace(); scene = 'play'; }, between = go => state.offered ? go() : portal.show('midgame', go);
+      const next = () => { if (mode === 'job') startJob(); else { startRace(); scene = 'play'; } }, between = go => state.offered ? go() : portal.show('midgame', go);
       if (pressed('KeyV') && state.offer) {
         const st = state; st.offer = false;
         portal.show('rewarded', ok => { if (ok) { st.prize += earn(st.prize); tone(880, 0.3, 'triangle', 0.4, 1.5); } else st.noAd = true; });
@@ -974,7 +1233,8 @@ const scenes = {
       else if (pressed('KeyT') && state.opened) { const i = state.opened; between(() => { pickTrack(i); next(); }); }
       else if (pressed('Enter') || pressed('KeyR')) between(next);
       else if (pressed('KeyB')) { reset(); shownCar = wallet.car; scene = 'garage'; }
-      else if (pressed('KeyF')) { reset(); scene = 'play'; }
+      else if (pressed('KeyK')) { reset(); newDay(); scene = 'shop'; }
+      else if (pressed('KeyF') && mode === 'race') { reset(); scene = 'play'; }
       else if (pressed('KeyQ') || pressed('Escape')) { reset(); scene = 'title'; }
     },
   },
@@ -983,7 +1243,9 @@ const scenes = {
 // ---- 3D: the look ---------------------------------------------------------------------------------
 // Daylight: grey road, matt buildings in stone colours. Full colour is kept for what the driver has to see: cars, kebabs, ramps, corners.
 const DAY = { sky: 0x8fc1e3, haze: 0xd3e3ec, road: 0x5d636b, line: 0xf4f2ea, walk: 0xb7b2a6, grass: 0x86a86b, stone: 0xcfc9bc, dark: 0x3a424c, red: 0xd8392f, white: 0xf7f5ef, yellow: 0xffc62e, leaf: 0x5f8f4e };
-const HOUSES = [0xf0dcbc, 0xe3a585, 0xecd49a, 0xc3d3d6, 0xf0ebdf, 0xc9d0b4, 0xdcc0a8];
+// Neighbourhoods look different, so a driver knows where they are: low and white by the sea, glass towers, the brick old town.
+const HOODS = { plain: { high: 1, walls: null }, shore: { high: 0.4, walls: [0xf6f2e8, 0xf3ead6, 0xdcebf0, 0xf5dfd0] }, tall: { high: 1.7, walls: [0xb9cad6, 0xc9d5dc, 0xa9bdcc, 0xd9dfe2] }, old: { high: 0.55, walls: [0xd98f6c, 0xe2a67f, 0xcf7f5f, 0xe9c79a] } };
+const HOUSES = [0xefe3d0, 0xe6c4ae, 0xeadfbf, 0xd3dee2, 0xf2eee6, 0xd9dfce, 0xe3d2c3];
 const pick = (list, r = mrng) => list[Math.floor(r() * list.length)];
 const lit = (hex, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
 
@@ -991,8 +1253,8 @@ const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl')
 renderer.toneMapping = THREE.NoToneMapping;
 const world = new THREE.Scene();
 world.background = new THREE.Color(DAY.sky);
-world.fog = new THREE.FogExp2(DAY.haze, 0.0026);
-const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.4, 1100);
+world.fog = new THREE.FogExp2(DAY.haze, 0.0029);
+const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.4, 1500);
 world.add(new THREE.HemisphereLight(0xeaf4ff, 0x9a9184, 2.1));
 { const a = new THREE.DirectionalLight(0xfff3dc, 2.3); a.position.set(3, 6, 2); world.add(a); }
 
@@ -1011,11 +1273,12 @@ class Geo { // merged quads: one draw call per material
   }
   flat(x, z, hx, hz, y, col, uv) { this.quad([x - hx, y, z + hz], [x + hx, y, z + hz], [x + hx, y, z - hz], [x - hx, y, z - hz], col, uv); }
   box(x0, y0, z0, x1, y1, z1, col, tu = 0, tv = 0, top = true, ou = 0) {
-    const w = tu ? (x1 - x0) / tu : 1, d = tu ? (z1 - z0) / tu : 1, shade = k => col.map(c => c * k), v0 = tv ? y0 / tv : 0, v1 = tv ? y1 / tv : 1;
-    this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], shade(0.93), [ou, v0, ou + w, v1]);
-    this.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], shade(0.74), [ou, v0, ou + w, v1]);
+    const w = tu ? (x1 - x0) / tu : 1, d = tu ? (z1 - z0) / tu : 1, shade = k => col.map(c => c * k), foot = k => col.map(c => c * k * (y1 - y0 > 9 ? 0.8 : 1)), // tall walls are darker toward the street
+      v0 = tv ? y0 / tv : 0, v1 = tv ? y1 / tv : 1;
+    this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], foot(0.93), [ou, v0, ou + w, v1], shade(0.93));
+    this.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], foot(0.74), [ou, v0, ou + w, v1], shade(0.74));
     this.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], col, [ou, v0, ou + d, v1]);
-    this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], shade(0.66), [ou, v0, ou + d, v1]);
+    this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], foot(0.66), [ou, v0, ou + d, v1], shade(0.66));
     if (top) this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], col.map(c => Math.min(1, c * 1.06)), [0.001, 0.001, 0.002, 0.002]);
   }
   tiles(mat, size = 170) { // one mesh per patch of the city: only the patches in view are drawn
@@ -1048,29 +1311,16 @@ const glowTex = (() => {
   const t = new THREE.DataTexture(px, w, w); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
   t.anisotropy = CHEAP ? 1 : 8; t.generateMipmaps = t.needsUpdate = true; return t;
 })();
-const windowsTex = canvasTex(512, 512, (g, w) => { // 8 by 8 windows: 24 m by 28 m of facade
+const windowsTex = canvasTex(512, 512, (g, w) => { // 8 by 8 windows: 24 m by 28 m of facade, quiet enough to drive past
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, w);
   const s = w / 8;
-  for (let j = 0; j < 8; j++) { g.fillStyle = 'rgba(70,60,50,.10)'; g.fillRect(0, j * s + s - 4, w, 4); }
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
-    const x = i * s + 15, y = j * s + 12, ww = s - 30, hh = s - 26;
-    g.fillStyle = 'rgba(70,60,50,.28)'; g.fillRect(x - 3, y - 3, ww + 6, hh + 6);
-    g.fillStyle = pick(['#6f8799', '#7d95a6', '#647b8d', '#93a9b6']); g.fillRect(x, y, ww, hh);
-    if (mrng() < 0.35) { g.fillStyle = 'rgba(245,240,228,.75)'; g.fillRect(x, y, ww, hh * (0.25 + mrng() * 0.35)); } // a blind
-    g.fillStyle = '#f3efe6'; g.fillRect(x + ww / 2 - 1.5, y, 3, hh); g.fillRect(x - 4, y + hh, ww + 8, 5);
-  }
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = pick(['#c3ced6', '#bcc8d1', '#cad3da', '#b6c3cd']); g.fillRect(i * s + 13, j * s + 13, s - 26, s - 25); }
 }, true);
 const shopsTex = canvasTex(1024, 128, (g, w, h) => { // a row of shop fronts, 32 m long
-  g.fillStyle = '#d9d2c4'; g.fillRect(0, 0, w, h);
-  ['#b8544a', '#4f7f86', '#c99a4b', '#6d8a5c'].forEach((c, k) => {
-    const x = k * 256 + 10, gr = g.createLinearGradient(0, 24, 0, h);
-    gr.addColorStop(0, '#8ea5b0'); gr.addColorStop(1, '#566b78'); g.fillStyle = gr; g.fillRect(x, 30, 236, h - 34);
-    g.fillStyle = '#efeadf';
-    for (let m = 1; m < 4; m++) g.fillRect(x + m * 59 - 2, 30, 4, h);
-    for (let m = 0; m < 9; m++) { const bh = 10 + mrng() * 26; g.fillStyle = pick(['#c9b08a', '#a9785c', '#d7cbb2', '#7f8f7a']); g.fillRect(x + 6 + m * 26, h - 6 - bh, 15, bh); } // goods in the window
-    g.beginPath(); g.moveTo(x - 6, 12); g.lineTo(x + 242, 12); g.lineTo(x + 242, 30); // the awning, scalloped
-    for (let m = 7; m >= 0; m--) g.quadraticCurveTo(x - 6 + (m + 0.5) * 31, 46, x - 6 + m * 31, 30);
-    g.closePath(); g.save(); g.clip(); for (let m = 0; m < 8; m++) { g.fillStyle = m % 2 ? '#f3eee2' : c; g.fillRect(x - 6 + m * 31, 0, 31, 60); } g.restore();
+  g.fillStyle = '#e9e5dc'; g.fillRect(0, 0, w, h);
+  ['#c56a55', '#6f949b', '#d3ad6d', '#8aa07c'].forEach((c, k) => {
+    const x = k * 256 + 14, gr = g.createLinearGradient(0, 34, 0, h); gr.addColorStop(0, '#a9bac4'); gr.addColorStop(1, '#7f929e');
+    g.fillStyle = gr; g.fillRect(x, 34, 228, h - 38); g.fillStyle = '#e9e5dc'; g.fillRect(x + 112, 34, 5, h); g.fillStyle = c; g.fillRect(x - 6, 14, 240, 22);
   });
 }, true);
 const SIGNS = [['ÇAY', 'tea'], ['KEBAP', ''], ['OTEL', 'moon'], ['SİNEMA', ''], ['PLAK', 'note'], ['BERBER', ''], ['OTO', 'car'], ['LOKANTA', ''],
@@ -1118,15 +1368,18 @@ function treeShape() {
   return t.done();
 }
 
+const tiles = []; let sky = null; // patches of the city: those lost in the haze are not drawn
 { // the city itself
   const walls = new Geo(), shops = new Geo(), neon = new Geo(), signs = new Geo(), paint = new Geo(), walk = new Geo(), shadows = new Geo();
   const sign = (x, y, z, nx, nz, w, h, k, bright) => {
+    if (mrng() < 0.6) return; // a few are enough
     const rx = nz * w / 2, rz = -nx * w / 2;
     signs.quad([x - rx, y - h / 2, z - rz], [x + rx, y - h / 2, z + rz], [x + rx, y + h / 2, z + rz], [x - rx, y + h / 2, z - rz], lit(0xffffff, bright), signUV(k));
   };
   for (const b of blocks) {
     const s = BLOCK + 4; // the pavement
-    if (b.open) { walk.flat(b.x, b.z, s, s, 0.03, lit(0xc2b9a6)); continue; }
+    if (b.open) { const park = b.i < 3 || b.i > 7 || b.j < 3 || b.j > 7; walk.flat(b.x, b.z, s, s, 0.03, lit(park ? DAY.grass : 0xc2b9a6)); if (park) { walk.flat(b.x, b.z, s, 3, 0.04, lit(0xd2c7ae)); walk.flat(b.x, b.z, 3, s, 0.04, lit(0xd2c7ae)); } continue; }
+    const hood = b.j >= 8 ? HOODS.shore : b.i >= 7 && b.j <= 4 ? HOODS.tall : b.i <= 2 ? HOODS.old : HOODS.plain;
     for (const [hx, hz, ox, oz] of [[s, 2, 0, s - 2], [s, 2, 0, -s + 2], [2, s, s - 2, 0], [2, s, -s + 2, 0]]) walk.flat(b.x + ox, b.z + oz, hx, hz, 0.03, lit(DAY.walk));
     shadows.flat(b.x - BLOCK - 3.5, b.z - 3.5, 3.5, BLOCK + 3.5, 0.055, lit(0)); shadows.flat(b.x + 0, b.z - BLOCK - 3.5, BLOCK, 3.5, 0.055, lit(0)); // the sun stands over +x, +z
     for (const [hx, hz, ox, oz] of [[s, 0.12, 0, s], [s, 0.12, 0, -s], [0.12, s, s, 0], [0.12, s, -s, 0]]) neon.flat(b.x + ox, b.z + oz, hx, hz, 0.04, lit(0xe2ddd0)); // the kerb
@@ -1134,7 +1387,7 @@ function treeShape() {
     const nx = 2 + Math.floor(mrng() * 2), nz = 2 + Math.floor(mrng() * 2), I = BLOCK - 0.5;
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
       const x0 = b.x - I + i * 2 * I / nx, x1 = x0 + 2 * I / nx, z0 = b.z - I + j * 2 * I / nz, z1 = z0 + 2 * I / nz;
-      const h = 14 + mrng() ** 2 * 52, tint = lit(pick(HOUSES), 0.94 + mrng() * 0.06);
+      const h = 12 + mrng() ** 2 * 54 * hood.high + (hood.high > 1 ? 14 : 0), tint = lit(pick(hood.walls || HOUSES), 0.94 + mrng() * 0.06);
       walls.box(x0, 4.6, z0, x1, h, z1, tint, 24, 28, true, Math.floor(mrng() * 8) / 8);
       const col = lit(0xf2ede1, 0.92), t = 0.3; // a pale ledge round the roof
       if (mrng() < 0.7) for (const [ax, az, bx, bz] of [[x0, z0, x1, z0 + t], [x0, z1 - t, x1, z1], [x0, z0, x0 + t, z1], [x1 - t, z0, x1, z1]]) neon.box(ax - 0.1, h - 0.1, az - 0.1, bx + 0.1, h + 0.6, bz + 0.1, col);
@@ -1152,35 +1405,34 @@ function treeShape() {
   for (let i = 0; i < N; i++) { // paint: lane dashes and crossings; strings of light over the streets
     for (let d = -HALF + 22; d < HALF - 18; d += 8) {
       if (Math.abs(((d + HALF) % PITCH) - 0) < 20 || PITCH - ((d + HALF) % PITCH) < 20) continue;
-      paint.flat(line(i), d, 0.13, 1.8, 0.05, lit(DAY.line)); paint.flat(d, line(i), 1.8, 0.13, 0.05, lit(DAY.line));
+      paint.flat(line(i), d, 0.13, 1.8, 0.05, lit(0x858b93)); paint.flat(d, line(i), 1.8, 0.13, 0.05, lit(0x858b93));
     }
     for (let j = 0; j < N; j++) for (const [sx, sz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       if (Math.abs(line(i) + sx * 16) > HALF || Math.abs(line(j) + sz * 16) > HALF) continue;
-      for (let m = -5; m <= 5; m++) paint.flat(line(i) + sx * 14.5 + sz * m * 2, line(j) + sz * 14.5 + sx * m * 2, sx ? 1.5 : 0.5, sz ? 1.5 : 0.5, 0.05, lit(DAY.line, 0.95));
+      for (let m = -5; m <= 5; m++) paint.flat(line(i) + sx * 14.5 + sz * m * 2, line(j) + sz * 14.5 + sx * m * 2, sx ? 1.2 : 0.4, sz ? 1.2 : 0.4, 0.05, lit(0x7d838b));
     }
   }
-  for (const [x, z, hx, hz] of [[0, 960, 1400, 690], [0, -960, 1400, 690], [960, 0, 690, 270], [-960, 0, 690, 270]]) walk.flat(x, z, hx, hz, 0.02, lit(DAY.grass)); // fields beyond the city limit
+  { const F = EDGE + 700; for (const [x, z, hx, hz, c] of [[0, F, 2200, 700, 0x6fb1cf], [0, -F, 2200, 700, DAY.grass], [F, 0, 700, EDGE, DAY.grass], [-F, 0, 700, EDGE, DAY.grass]]) walk.flat(x, z, hx, hz, 0.02, lit(c)); } // the sea on one side, fields on the others
   const E = EDGE + 0.2; // the city limit: a barrier with two glowing rails
   for (const [x0, z0, x1, z1] of [[-E, E, E, E + 0.6], [-E, -E - 0.6, E, -E], [E, -E, E + 0.6, E], [-E - 0.6, -E, -E, E]]) {
     walk.box(x0, 0, z0, x1, 1.1, z1, lit(DAY.stone)); neon.box(x0 - 0.05, 1.1, z0 - 0.05, x1 + 0.05, 1.25, z1 + 0.05, lit(DAY.white));
   }
-  for (let k = 0; k < 76; k++) { // the skyline beyond
-    const side = k % 4, a = -400 + Math.floor(k / 4) * 44 + mrng() * 12, d = 300 + mrng() * 90, w = 15 + mrng() * 12, h = 28 + mrng() * 95;
+  for (let k = 0; k < 87; k++) { // the skyline beyond, not in the sea
+    const side = 1 + k % 3, a = -700 + Math.floor(k / 3) * 49 + mrng() * 12, d = EDGE + 45 + mrng() * 90, w = 15 + mrng() * 12, h = 28 + mrng() * 95;
     const x = side < 2 ? a : (side === 2 ? d : -d), z = side < 2 ? (side ? d : -d) : a;
     walls.box(x - w, 0, z - w, x + w, h, z + w, lit(pick(HOUSES)), 24, 28, true, Math.floor(mrng() * 8) / 8);
   }
   for (const r of RAMPS) { // ramps: a grey deck, yellow edges, and arrows up it and on the road before it
-    const H1 = tune.ramp_height, w = RAMP.w / 2, l = RAMP_HALF, t = RAMP.top / 2, base = lit(0x4d6f8f), dim = lit(0x34506b);
+    const H1 = tune.ramp_height, w = RAMP.w / 2, l = RAMP_HALF, t = RAMP.top / 2, base = lit(0x3f6fc4), dim = lit(0x2f569c);
     const hy = u => H1 * clamp((l - Math.abs(u)) / RAMP.up, 0, 1), at = (u, v, y) => [r.x + r.dx * u + r.dz * v, y, r.z + r.dz * u - r.dx * v];
     for (const [a, b] of [[-l, -t], [-t, t], [t, l]]) {
-      walk.quad(at(a, w, hy(a) + 0.04), at(a, -w, hy(a) + 0.04), at(b, -w, hy(b) + 0.04), at(b, w, hy(b) + 0.04), a === -t ? lit(0x5b7f9f) : base);
-      for (const v of [-w, w]) { walk.quad(at(a, v, 0), at(b, v, 0), at(b, v, hy(b)), at(a, v, hy(a)), dim); neon.quad(at(a, v, hy(a) + 0.08), at(a, v * 0.94, hy(a) + 0.08), at(b, v * 0.94, hy(b) + 0.08), at(b, v, hy(b) + 0.08), lit(DAY.yellow)); }
+      walk.quad(at(a, w, hy(a) + 0.04), at(a, -w, hy(a) + 0.04), at(b, -w, hy(b) + 0.04), at(b, w, hy(b) + 0.04), a === -t ? lit(0x4d7dd2) : base);
+      for (const v of [-w, w]) { walk.quad(at(a, v, 0), at(b, v, 0), at(b, v, hy(b)), at(a, v, hy(a)), dim); neon.quad(at(a, v, hy(a) + 0.08), at(a, v * 0.94, hy(a) + 0.08), at(b, v * 0.94, hy(b) + 0.08), at(b, v, hy(b) + 0.08), lit(DAY.white)); }
     }
     for (const d of [-1, 1]) {
-      neon.quad(at(d * t, -w, H1 + 0.09), at(d * t, w, H1 + 0.09), at(d * (t + 0.5), w, H1 - 0.02), at(d * (t + 0.5), -w, H1 - 0.02), lit(DAY.red));
-      const arrow = (u, size) => { for (const v of [-1, 1]) neon.quad(at(d * u, v * size, hy(u) + 0.09), at(d * (u - 0.9), v * size, hy(u - 0.9) + 0.09), at(d * (u - 2.6), 0, hy(u - 2.6) + 0.09), at(d * (u - 1.7), 0, hy(u - 1.7) + 0.09), lit(DAY.yellow)); };
-      for (const u of [6.5, 10.5, 14.5]) arrow(u, 2.8);
-      for (const u of [22, 28, 34, 40]) arrow(u, 2.2);
+      neon.quad(at(d * t, -w, H1 + 0.09), at(d * t, w, H1 + 0.09), at(d * (t + 0.5), w, H1 - 0.02), at(d * (t + 0.5), -w, H1 - 0.02), lit(DAY.white));
+      const arrow = (u, size) => { for (const v of [-1, 1]) neon.quad(at(d * u, v * size, hy(u) + 0.09), at(d * (u - 0.9), v * size, hy(u - 0.9) + 0.09), at(d * (u - 2.6), 0, hy(u - 2.6) + 0.09), at(d * (u - 1.7), 0, hy(u - 1.7) + 0.09), lit(0x9cc0ff)); };
+      for (const u of [7.5, 12]) arrow(u, 2.2);
     }
   }
   { // the drift square's monument: a twisted tower of rods, with rings painted round it
@@ -1194,54 +1446,49 @@ function treeShape() {
       neon.quad(P(rr, a), P(rr + 0.4, a), P(rr + 0.4, b), P(rr, b), lit(rr === 13 ? DAY.white : DAY.yellow));
     }
     for (const rr of [10, 22]) for (let k = 0; k < 40; k += 2) { // the open square: the same rings, nothing in the way
-      const cx = line(3) + 50, cz = line(0) + 50, a = k / 40 * Math.PI * 2, b = (k + 1.2) / 40 * Math.PI * 2, P = (q, t) => [cx + Math.cos(t) * q, 0.06, cz + Math.sin(t) * q];
+      const cx = mid(3) + 50, cz = mid(0) + 50, a = k / 40 * Math.PI * 2, b = (k + 1.2) / 40 * Math.PI * 2, P = (q, t) => [cx + Math.cos(t) * q, 0.06, cz + Math.sin(t) * q];
       neon.quad(P(rr, a), P(rr + 0.4, a), P(rr + 0.4, b), P(rr, b), lit(rr === 10 ? DAY.white : DAY.yellow));
     }
   }
   const two = { side: THREE.DoubleSide };
   const statics = [...walls.tiles(basic({ map: windowsTex, ...two })), ...shops.tiles(basic({ map: shopsTex, ...two })), ...neon.tiles(basic(two)), ...signs.tiles(basic({ map: signsTex }))];
-  world.add(...statics);
-  world.add(...walk.tiles(basic(two)), ...paint.tiles(basic(two)));
-  for (const m of shadows.tiles(basic({ transparent: true, opacity: 0.2, depthWrite: false }))) { m.renderOrder = 2; world.add(m); }
+  tiles.push(...statics, ...paint.tiles(basic(two))); world.add(...tiles, ...walk.tiles(basic(two)));
+  for (const m of shadows.tiles(basic({ transparent: true, opacity: 0.2, depthWrite: false }))) { m.renderOrder = 2; tiles.push(m); world.add(m); }
   const tar = canvasTex(256, 256, (g, w) => { // asphalt: one even grey with a fine grain
     g.fillStyle = '#' + DAY.road.toString(16); g.fillRect(0, 0, w, w);
     for (let k = 0; k < 2600; k++) { g.fillStyle = mrng() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.06)'; g.fillRect(mrng() * w, mrng() * w, 1.6, 1.6); }
   }, true);
-  tar.repeat.set(70, 70);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1300, 1300).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tar }));
+  tar.repeat.set(150, 150);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(2800, 2800).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tar }));
   world.add(ground);
   { // trees: against the house fronts, and scattered over the fields
     const at = [];
-    for (const b of solids) for (const [fx, fz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const u of [-24, -8, 8, 24]) if (mrng() < 0.55) at.push([b.x + fx * (BLOCK + 0.5) + (fx ? 0 : u), b.z + fz * (BLOCK + 0.5) + (fz ? 0 : u), 0.8 + mrng() * 0.3]);
-    for (let k = 0; k < 150; k++) { const side = k % 4, a = (mrng() - 0.5) * 620, d = EDGE + 6 + mrng() * 34; at.push([side < 2 ? a : side === 2 ? d : -d, side < 2 ? (side ? d : -d) : a, 1.1 + mrng() * 0.8]); }
+    for (const b of solids) for (const [fx, fz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const u of [-24, -8, 8, 24]) if (mrng() < 0.32) at.push([b.x + fx * (BLOCK + 0.5) + (fx ? 0 : u), b.z + fz * (BLOCK + 0.5) + (fz ? 0 : u), 0.8 + mrng() * 0.3]);
+    for (let k = 0; k < 150; k++) { const side = 1 + k % 3, a = (mrng() - 0.5) * 1200, d = EDGE + 6 + mrng() * 34; at.push([side < 2 ? a : side === 2 ? d : -d, side < 2 ? (side ? d : -d) : a, 1.1 + mrng() * 0.8]); }
     const mesh = new THREE.InstancedMesh(treeShape(), basic(), at.length), o = new THREE.Object3D();
     at.forEach(([x, z, k], i) => { o.position.set(x, 0, z); o.scale.setScalar(k); o.rotation.y = i * 1.7; o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); });
     mesh.frustumCulled = false; world.add(mesh);
   }
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 24, 12), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, map: canvasTex(1024, 512, (g, w, h) => {
+  sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 24, 12), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, map: canvasTex(1024, 512, (g, w, h) => {
     const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#5b9fd0'); q.addColorStop(0.32, '#8fc1e3'); q.addColorStop(0.5, '#d3e3ec'); q.addColorStop(1, '#d3e3ec');
     g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.5)';
     for (let k = 0; k < 16; k++) { const x = mrng() * w, y = h * (0.26 + mrng() * 0.17); for (let m = 0; m < 5; m++) { g.beginPath(); g.ellipse(x + (m - 2) * 15, y - (m % 2) * 4, 20, 4 + mrng() * 4, 0, 0, 7); g.fill(); } } // clouds
   }) }));
   world.add(sky);
 }
-// The race's own set: arrows on the road, fences, the start gate. Only in race mode.
+// The race's own set: fences, the start gate. Only in race mode.
 const raceSets = []; // one for each route, built when first driven
 function raceSet() {
   if (raceSets[track]) return raceSets[track];
   const set = raceSets[track] = new THREE.Group(); world.add(set);
   const g = new Geo(), solid = new Geo(), road = new Geo();
-  for (let s = 26; s < path.L - 10; s += 26) {
-    const q = pathAt(s), fx = Math.sin(q.h), fz = Math.cos(q.h), P = (u, w) => [q.x + fx * u - fz * w, 0.07, q.z + fz * u + fx * w], c = lit(Math.abs(q.bend) > 0.01 ? DAY.yellow : DAY.white);
-    for (const k of [-1, 1]) road.quad(P(-1, k * 1.8), P(-0.1, k * 1.8), P(1.7, 0), P(0.8, 0), c);
-  }
   const at = (f, u, y, o = 0) => [f.a.x + f.t.x * u + f.nx * o, y, f.a.z + f.t.z * u + f.nz * o];
-  path.fences.forEach((f, k) => { // round a corner: tall red boards whose arrows show the way; across a side street: a low striped barrier
+  path.fences.forEach((f, k) => { // round a corner: tall blue boards whose arrows show the way; across a side street: a low pale barrier
     if (f.bend) {
-      solid.quad(at(f, 0, 0), at(f, f.l, 0), at(f, f.l, 2.5), at(f, 0, 2.5), lit(k % 2 ? DAY.red : 0xc53128)); solid.quad(at(f, 0, 2.5, 0.05), at(f, f.l, 2.5, 0.05), at(f, f.l, 2.72, 0.05), at(f, 0, 2.72, 0.05), lit(DAY.white));
+      solid.quad(at(f, 0, 0), at(f, f.l, 0), at(f, f.l, 2.5), at(f, 0, 2.5), lit(0x2f7cff)); solid.quad(at(f, 0, 2.5, 0.05), at(f, f.l, 2.5, 0.05), at(f, f.l, 2.72, 0.05), at(f, 0, 2.72, 0.05), lit(DAY.white));
       const m = f.l / 2; // the fence runs the way the race goes
       for (const u of [m - 1.5, m + 0.4]) for (const [y0, y1] of [[0.55, 1.35], [2.15, 1.35]]) g.quad(at(f, u, y0, 0.08), at(f, u + 0.75, y0, 0.08), at(f, u + 1.65, y1, 0.08), at(f, u + 0.9, y1, 0.08), lit(DAY.white));
-    } else { const n = 10, w = f.l / n; for (let i = 0; i < n; i++) { const c = lit(i % 2 ? DAY.white : DAY.red); solid.quad(at(f, i * w, 0), at(f, (i + 1) * w, 0), at(f, (i + 1) * w, 1.15), at(f, i * w, 1.15), c); solid.quad(at(f, i * w, 1.15), at(f, (i + 1) * w, 1.15), at(f, (i + 1) * w, 1.15, -0.5), at(f, i * w, 1.15, -0.5), c); } }
+    } else { const n = 10, w = f.l / n; for (let i = 0; i < n; i++) { const c = lit(0xdfe3e8); solid.quad(at(f, i * w, 0), at(f, (i + 1) * w, 0), at(f, (i + 1) * w, 1.15), at(f, i * w, 1.15), c); solid.quad(at(f, i * w, 1.15), at(f, (i + 1) * w, 1.15), at(f, (i + 1) * w, 1.15, -0.5), at(f, i * w, 1.15, -0.5), c); } }
   });
   const gate = new Geo();
   const fx = Math.sin(START.h), fz = Math.cos(START.h), P = (u, w, y) => [START.x + fx * u - fz * w, y, START.z + fz * u + fx * w]; // the gate
@@ -1302,12 +1549,14 @@ const donerMat = basic();
 const kebabMesh = new THREE.InstancedMesh(donerShape, donerMat, KEBABS.length);
 kebabMesh.frustumCulled = false; world.add(kebabMesh);
 const _k = new THREE.Object3D();
-function drawKebabs() {
+function drawKebabs() { // only those near enough to see
+  let n = 0; const p = state.p;
   KEBABS.forEach((k, i) => {
-    const s = clamp((state.t - k.back) * 4 + 1, 0, 1) * (k.back > state.t ? 0 : 1) * (k.big ? 1.45 : 1.15);
-    _k.position.set(k.x, k.y + (CALM ? 0 : Math.sin(state.t * 2.4 + i) * 0.12), k.z); _k.rotation.y = state.t * 1.8 + i; _k.scale.setScalar(Math.max(s, 0.0001)); _k.updateMatrix(); kebabMesh.setMatrixAt(i, _k.matrix);
+    if (k.back > state.t || Math.abs(k.x - p.x) > 260 || Math.abs(k.z - p.z) > 260) return;
+    const s = clamp((state.t - k.back) * 4 + 1, 0, 1) * (k.big ? 1.45 : 1.15);
+    _k.position.set(k.x, k.y + (CALM ? 0 : Math.sin(state.t * 2.4 + i) * 0.12), k.z); _k.rotation.y = state.t * 1.8 + i; _k.scale.setScalar(Math.max(s, 0.0001)); _k.updateMatrix(); kebabMesh.setMatrixAt(n++, _k.matrix);
   });
-  kebabMesh.instanceMatrix.needsUpdate = true;
+  kebabMesh.count = n; kebabMesh.instanceMatrix.needsUpdate = true;
 }
 function makeCar(kind, color, bright) {
   const k = CARS[kind], g = new THREE.Group(), body = new THREE.Group(); g.add(body); g.rotation.order = 'YXZ';
@@ -1338,10 +1587,10 @@ function makeCar(kind, color, bright) {
     box(2.1, 0.36, 0.1, 0, 1.08, back + 0.02, paint); box(1.58, 0.1, 0.1, 0, 1.96, -0.65, dark); box(2.1, 0.22, 0.2, 0, 0.62, front + 0.1, dark); box(1.0, 0.1, 0.06, 0, 1.0, front + 0.08, trim);
   }
   bake(body);
-  const wheels = [], tyre = new THREE.CylinderGeometry(k.wheel, k.wheel, 0.28, 18).rotateZ(Math.PI / 2), spoke = new THREE.BoxGeometry(0.31, k.wheel * 1.35, 0.07);
+  const wheels = [], tyre = new THREE.CylinderGeometry(k.wheel, k.wheel, 0.28, 18).rotateZ(Math.PI / 2), rim = new THREE.CylinderGeometry(k.wheel * 0.62, k.wheel * 0.62, 0.3, 18).rotateZ(Math.PI / 2), hub = new THREE.BoxGeometry(0.315, k.wheel * 1.1, 0.06);
   for (const [zi, z] of k.ax.entries()) for (const s of [-1, 1]) {
     const pivot = new THREE.Group(), w = new THREE.Group(); pivot.position.set(s * (W2 - 0.1), k.wheel, z); pivot.add(w); g.add(pivot);
-    w.add(new THREE.Mesh(tyre, dark)); for (const a of [0, 1.05, 2.1]) { const q = new THREE.Mesh(spoke, trim); q.rotation.x = a; w.add(q); }
+    w.add(new THREE.Mesh(tyre, dark)); w.add(new THREE.Mesh(rim, trim)); for (const a of [0, 1.05, 2.1]) { const q = new THREE.Mesh(hub, dark); q.rotation.x = a; w.add(q); }
     bake(w); wheels.push({ pivot, w, front: zi === 0 });
   }
   const under = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 6.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowTex, color: 0x000000, transparent: true, opacity: 0.75, depthWrite: false })); under.position.set(-0.25, 0.09, -0.2); under.renderOrder = 3; g.add(under); // its shadow
@@ -1353,6 +1602,52 @@ function makeCar(kind, color, bright) {
   world.add(g);
   return { spits: [body.getObjectByName('spit')].filter(Boolean), g, wheels, tail, under, flames, body };
 }
+// The delivery set: chevrons in the air at the next turn, the orders with their prices, the customer and the patrol.
+const jobSet = (() => {
+  const g = new THREE.Group(); g.visible = false; world.add(g);
+  const flat = o => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, ...o });
+  const spotTex = canvasTex(256, 256, (x, w) => { const q = x.createRadialGradient(w / 2, w / 2, w * 0.2, w / 2, w / 2, w * 0.47); q.addColorStop(0, 'rgba(255,255,255,.05)'); q.addColorStop(1, 'rgba(255,255,255,.42)'); x.fillStyle = q; x.beginPath(); x.arc(w / 2, w / 2, w * 0.47, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 7; x.stroke(); });
+  const disc = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(20, 20).rotateX(-Math.PI / 2), flat({ map: spotTex, color: 0xffffff })); m.renderOrder = 4; g.add(m); return m; }, ring = disc();
+  const man = baked(); // someone waving with both arms
+  for (const x of [-0.22, 0.22]) man.add(new THREE.BoxGeometry(0.3, 1, 0.34).translate(x, 0.5, 0), 0x38506b, 1.2);
+  man.add(new THREE.BoxGeometry(0.95, 1.05, 0.5).translate(0, 1.5, 0), 0xffc62e, 1.2); man.add(new THREE.IcosahedronGeometry(0.36, 1).translate(0, 2.42, 0), 0xe0a882, 1.3); man.add(new THREE.BoxGeometry(0.62, 0.2, 0.62).translate(0, 2.74, 0), 0x4a3426, 1.3);
+  for (const x of [-1, 1]) man.add(new THREE.BoxGeometry(0.24, 1.15, 0.26).rotateZ(-x * 0.5).translate(x * 0.76, 2.35, 0), 0xe0a882, 1.2);
+  const person = new THREE.Mesh(man.done(), basic()); person.scale.setScalar(1.6); g.add(person);
+  const face = tex => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flat({ map: tex, depthTest: false, fog: false })); m.renderOrder = 12; g.add(m); return m; };
+  const pin = face(canvasTex(192, 256, (x, w) => { x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 14; x.fillStyle = '#2f7cff'; x.beginPath(); x.arc(w / 2, 92, 70, Math.PI * 0.82, Math.PI * 0.18); x.lineTo(w / 2, 226); x.closePath(); x.fill(); x.shadowBlur = 0; x.fillStyle = '#fff'; x.beginPath(); x.arc(w / 2, 90, 30, 0, 7); x.fill(); }));
+  // orders: a circle on the road, a doner and a price that turns to the driver and keeps its size far away
+  const packs = Array.from({ length: 8 }, () => {
+    const c = document.createElement('canvas'); c.width = 320; c.height = 144; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const q = { c, tex, was: '', ring: disc(), doner: new THREE.Mesh(donerShape, donerMat), tag: face(tex) }; q.doner.scale.setScalar(1.7); g.add(q.doner); return q;
+  });
+  function tag(q, words, hot) {
+    if (q.was === words + hot + lang) return; q.was = words + hot + lang; const x = q.c.getContext('2d'), h = hot ? 104 : 84; x.clearRect(0, 0, 320, 144); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 12; x.shadowOffsetY = 4;
+    x.fillStyle = hot ? '#d8352b' : '#fff'; x.beginPath(); x.roundRect ? x.roundRect(40, 12, 240, h, 34) : x.rect(40, 12, 240, h); x.fill(); x.beginPath(); x.moveTo(144, 10 + h); x.lineTo(176, 10 + h); x.lineTo(160, 28 + h); x.fill(); x.shadowColor = 'transparent';
+    x.fillStyle = hot ? '#fff' : '#14181e'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `700 ${hot ? 48 : 54}px ${FONT}`; x.fillText(words, 160, hot ? 48 : 56); if (hot) { x.font = `600 25px ${FONT}`; x.fillText(T('Kaçak', 'Black market'), 160, 89); } q.tex.needsUpdate = true;
+  }
+  const turnTex = canvasTex(128, 128, (x, w) => { x.lineCap = x.lineJoin = 'round'; for (const [c, l] of [['rgba(47,124,255,.35)', 40], ['#2f7cff', 28], ['#fff', 13]]) { x.strokeStyle = c; x.lineWidth = l; x.beginPath(); x.moveTo(48, 30); x.lineTo(82, w / 2); x.lineTo(48, w - 30); x.stroke(); } });
+  const turns = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 6.6), flat({ map: turnTex, fog: false })); m.renderOrder = 11; g.add(m); return m; });
+  const cops = [], o = new THREE.Object3D();
+  const cop = i => cops[i] || (cops[i] = (() => { const c = makeCar('sedan', 0xf2f5f8, false), lamp = (x, hex) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.24, 0.34), new THREE.MeshBasicMaterial({ color: hex })); m.position.set(x, 1.78, -0.28); c.body.add(m); return m; }; c.lamps = [lamp(-0.32, 0xff2a20), lamp(0.32, 0x2470ff)];
+    for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.34, 3.9), new THREE.MeshBasicMaterial({ color: 0x1f56b8 })); m.position.set(s * 0.94, 0.66, 0); c.body.add(m); } return c; })());
+  const foe = makeCar('sedan', 0xf08a24, false), roof = new THREE.Mesh(donerShape, donerMat), plate = (() => { const c = document.createElement('canvas'); c.width = 320; c.height = 144; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return { c, tex, was: '', tag: face(tex) }; })();
+  roof.scale.setScalar(0.62); roof.position.set(0, 1.55, -0.2); foe.body.add(roof); // the rival carries its own doner
+  return { draw(k) {
+    const st = state, foeOn = mode === 'job' && st.phase === 'job' && !!st.duel; foe.g.visible = foeOn; plate.tag.visible = foeOn && scene === 'play' && Math.hypot(st.duel.x - st.p.x, st.duel.z - st.p.z) > (st.duel.paid ? 6 : 16);
+    if (foeOn) { poseCar(foe, st.duel, k, true); const d = Math.hypot(st.duel.x - camera.position.x, st.duel.z - camera.position.z), w = clamp(d * 0.13, 3, 22); tag(plate, st.duel.paid ? '+' + money(st.duel.paid) : T('Rakip', 'Rival'), false); plate.tag.position.set(st.duel.x, 4.4 + d * 0.03, st.duel.z); plate.tag.scale.set(w, w * 0.45, 1); plate.tag.quaternion.copy(camera.quaternion); }
+    const on = mode === 'job' && st.phase === 'job'; g.visible = on; cops.forEach((c, i) => { if (!on || i >= st.cops.length) c.g.visible = false; }); if (!on) return;
+    const t = st.target, pulse = CALM ? 1 : 1 + Math.sin(st.t * 3) * 0.03, up = camera.aspect < 1 ? 1.25 : 1; ring.visible = person.visible = pin.visible = !!t && scene === 'play';
+    if (t) { const away = Math.hypot(t.x - camera.position.x, t.z - camera.position.z), q = clamp(away * 0.062, 3, 60) * up; ring.position.set(t.x, 0.07, t.z); ring.scale.setScalar(pulse); person.position.set(t.px, CALM ? 0 : Math.abs(Math.sin(st.t * 6)) * 0.4, t.pz); person.rotation.y = Math.atan2(st.p.x - t.px, st.p.z - t.pz);
+      pin.position.set(t.x, 7 + away * 0.05, t.z); pin.scale.set(q * 0.75, q, 1); pin.quaternion.copy(camera.quaternion); }
+    if (!t && st.lost) { person.visible = scene === 'play'; person.position.set(st.lost.px, CALM ? 0 : Math.abs(Math.sin(st.t * 6)) * 0.4, st.lost.pz); person.rotation.y = Math.atan2(st.duel.x - st.lost.px, st.duel.z - st.lost.pz); } // the customer, with the rival
+    packs.forEach((q, i) => { const d = st.packs[i], away = d ? Math.hypot(d.x - camera.position.x, d.z - camera.position.z) : 0, see = !!d && scene === 'play'; q.ring.visible = q.doner.visible = see; q.tag.visible = see && away < 330; if (!see) return;
+      q.ring.position.set(d.x, 0.07, d.z); q.ring.scale.setScalar(pulse); q.ring.material.color.setHex(d.hot ? 0xe5392e : 0xffffff); q.doner.position.set(d.x, 0.4, d.z); q.doner.rotation.y = st.t * 1.2;
+      const w = clamp(away * 0.15, 6, 32) * up; tag(q, money(d.pay), d.hot); q.tag.position.set(d.x, 6.4 + away * 0.04, d.z); q.tag.scale.set(w, w * 0.45, 1); q.tag.quaternion.copy(camera.quaternion); });
+    const u = st.turn, near = !!u && u.d < 200 && u.d > -4 && scene === 'play'; turns.forEach((m, i) => { m.visible = near; if (!near) return; const side = (u.right ? -1 : 1) * ((i - 1) * 6), cx = Math.cos(u.h), cz = -Math.sin(u.h);
+      m.position.set(u.x + Math.sin(u.h) * 15 + cx * side, 4.6, u.z + Math.cos(u.h) * 15 + cz * side); m.rotation.y = u.h + Math.PI; m.scale.x = u.right ? 1 : -1; m.material.opacity = clamp((200 - u.d) / 30, 0, 1) * (CALM ? 0.9 : 0.45 + 0.5 * Math.max(0, Math.sin(st.t * 6 - i * 1.1))); });
+    st.cops.forEach((c, i) => { const m = cop(i); poseCar(m, c, k, true); const f = Math.floor(st.t * 7 + i) % 2; m.lamps[0].material.color.setHex(f ? 0xff2a20 : 0x5a1512); m.lamps[1].material.color.setHex(f ? 0x142f66 : 0x3d86ff); });
+  } };
+})();
 const garageCars = []; // built when first shown
 function carModel(i) { return garageCars[i] || (garageCars[i] = makeCar(GARAGE[i].kind, GARAGE[i].color, true)); }
 let myCar = carModel(wallet.car);
@@ -1485,18 +1780,28 @@ let sceneWas = '';
 function drawOverlay() {
   if (scene !== sceneWas) { if (scene === 'play' || sceneWas === 'play') portal.drive(scene === 'play'); sceneWas = scene; music.level(); }
   root.classList.toggle('driving', scene === 'play');
-  const key = scene + mode + hard + quality() + fixed + lang + music.on + muted + wallet.cash + track + wallet.won + (scene === 'garage' ? shownCar + ':' + wallet.car + ':' + wallet.owned : '') + (scene === 'results' ? state.raceT + ':' + state.offer + state.noAd : '');
+  const key = scene + mode + hard + quality() + fixed + lang + music.on + muted + wallet.cash + track + wallet.won + (scene === 'shop' || scene === 'title' ? wallet.br + ':' + waiting() : '') + (scene === 'garage' ? shownCar + ':' + wallet.car + ':' + wallet.owned : '') + (scene === 'results' ? state.raceT + ':' + state.count + ':' + state.earned + ':' + state.offer + state.noAd : '');
   if (key === shown) return; shown = key;
-  overlay.hidden = !['title', 'pause', 'results', 'garage'].includes(scene); overlay.classList.toggle('garage', scene === 'garage');
+  overlay.hidden = !['title', 'pause', 'results', 'garage', 'shop'].includes(scene); overlay.classList.toggle('garage', scene === 'garage'); overlay.classList.toggle('shop', scene === 'shop');
   const b = (code, label, cls = 'alt') => `<button type="button" class="${cls}" data-k="${code}">${label}</button>`;
   const gfx = b('KeyG', T('Grafik: ', 'Graphics: ') + (fixed === null ? T('Otomatik (', 'Auto (') + LEVELS[auto].name + ')' : LEVELS[fixed].name)) + b('KeyU', music.on && !muted ? T('Müzik: açık', 'Music: on') : T('Müzik: kapalı', 'Music: off')) + b('KeyL', T('English', 'Türkçe'));
   const slow = SOFT && !CHEAP ? T('<p>Tarayıcın ekran kartını kullanmıyor, oyun yavaş olabilir. Tarayıcı ayarlarından donanım hızlandırmayı aç.</p>', '<p>Your browser is not using the graphics card, so the game may be slow. Turn on hardware acceleration in its settings.</p>') : '';
-  if (scene === 'title') overlay.innerHTML = `<h1>${'Kebab Drift'}</h1><p class="intro">${T('Şehir boş, yol senin. Nasıl sürmek istersin?', 'The city is empty and the road is yours. How do you want to drive?')}</p>
-    <div class="modes"><button type="button" class="mode" data-k="Digit1" aria-pressed="${mode === 'race'}"><b>${T('1. Yarış', '1. Race')}</b><span>${T('Üç rakibe karşı yarış. Peşini hiç bırakmazlar.', 'Race three rivals. They never let you go.')}</span></button>
-    <button type="button" class="mode" data-k="Digit2" aria-pressed="${mode === 'free'}"><b>${T('2. Serbest sürüş', '2. Free drive')}</b><span>${T('Rakip yok, kaybetmek yok. Rampadan atla, döner topla, rekorunu kır.', 'No rivals, no losing. Jump ramps, grab kebabs, beat your record.')}</span></button></div>
-    ${mode === 'race' ? `<div class="tracks">${TRACKS.map((t, i) => trackOpen(i) ? `<button type="button" class="alt" data-k="Digit${i + 3}" aria-pressed="${i === track}">${T(t.tr, t.en)}</button>`
+  if (scene === 'title') overlay.innerHTML = `<h1>${'Kebab Drift'}</h1><p class="${mode === 'job' ? '' : 'intro'}">${mode === 'job' ? T('Siparişi seç, döneri sıcak yetiştir, şehrin bütün şubelerini al.', 'Pick an order, deliver it hot, and buy every kebab shop in the city.') : T('Diğer modlar', 'Other modes')}</p>
+    ${mode === 'job' && wallet.jobs.length && wallet.day === today() ? `<p>${jobLine()}</p>` : ''}${mode === 'job' ? '' : `<div class="modes">${[['race', T('Pist yarışı', 'Track race'), T('Üç rakibe karşı üç tur.', 'Three laps, three rivals.')], ['free', T('Serbest sürüş', 'Free drive'), T('Rampadan atla, drift rekorunu kır.', 'Jump ramps, beat your drift record.')]]
+      .map(([m, name, about], i) => `<button type="button" class="mode" data-k="Digit${i + 2}" aria-pressed="${mode === m}"><b>${name}</b><span>${about}</span></button>`).join('')}</div>`}
+    ${mode === 'job' && jobRecord ? `<p class="cash">${T('Rekorun', 'Your best')}: <b>${money(jobRecord)}</b> (${T(RANKS[rankOf(jobRecord)][1], RANKS[rankOf(jobRecord)][2])})</p>` : ''}
+    ${mode === 'race' ? `<div class="tracks">${TRACKS.map((t, i) => trackOpen(i) ? `<button type="button" class="alt" data-k="Digit${i + 4}" aria-pressed="${i === track}">${T(t.tr, t.en)}</button>`
       : `<button type="button" class="alt" disabled>${LOCK}${T(t.tr, t.en)}</button>`).join('')}</div>` : ''}${mode === 'race' && !trackOpen(TRACKS.length - 1) ? `<p class="locked">${T('Bir pisti kazan, sıradaki açılsın.', 'Win a track to open the next one.')}</p>` : ''}${mode === 'race' ? `<div class="tracks level">${[['KeyE', T('Kolay', 'Easy'), !hard], ['KeyH', T('Zor', 'Hard'), hard]].map(([k, name, on]) => `<button type="button" class="alt" data-k="${k}" aria-pressed="${on}">${name}</button>`).join('')}</div>` : ''}
-    <div class="row">${b('Enter', T('Başla', 'Play'), 'go')}${b('KeyB', T('Garaj', 'Garage') + ' <em>' + money(wallet.cash) + '</em>', canBuy() || canUp() ? 'alt new' : 'alt')}${gfx}</div>${slow}${KEYS()}`;
+    <div class="row">${b('Enter', T('Başla', 'Play'), 'go')}${b('KeyK', T('Dükkânım', 'My shops') + (waiting() ? ' <em>+' + money(waiting()) + '</em>' : ''), waiting() > 50 || canBranch() ? 'alt new' : 'alt')}${b('KeyB', T('Garaj', 'Garage') + ' <em>' + money(wallet.cash) + '</em>', canBuy() || canUp() ? 'alt new' : 'alt')}${b('KeyO', mode === 'job' ? T('Diğer modlar', 'Other modes') : T('Dönerciye dön', 'Back to deliveries'))}${gfx}</div>${slow}${KEYS()}`;
+  if (scene === 'shop') {
+    const got = waiting(), n = wallet.br.length, bar = (v, of) => `<i><u style="width:${Math.round(100 * v / of)}%"></u></i>`;
+    overlay.innerHTML = `<h2>${T('Dükkânım', 'My shops')}</h2>
+      <div class="earned"><span><b>${money(got)}</b><p>${n ? T(`Sen yokken birikti. Saatte ${money(hourly())}, en çok ${tune.branch_hours} saat.`, `Earned while you were away. ${money(hourly())} an hour, for up to ${tune.branch_hours} hours.`) : T('Şube açarsan sen yokken de para biriktirir.', 'A branch earns money even while you are away.')}</p></span>${got ? b('KeyC', T('Topla', 'Collect'), 'go') : ''}</div>
+      <p class="cash">${T('Kasa', 'Cash')} <b>${money(wallet.cash)}</b></p>
+      <div class="two"><div><h3>${T('Şubeler', 'Branches')} ${n}/${BRANCHES.length}</h3><div class="rows">${BRANCHES.map((q, i) => `<div><span>${T(q.tr, q.en)}<small>${T(`Saatte ${money(q.hour)}`, `${money(q.hour)} an hour`)}</small></span>${wallet.br.includes(i) ? `<em>${T('Senin', 'Yours')}</em>` : `<button type="button" class="alt${i === n && q.price <= wallet.cash ? ' new' : ''}" data-k="Digit${i + 1}" ${i > n || q.price > wallet.cash ? 'disabled' : ''}>${money(q.price)}</button>`}</div>`).join('')}</div></div>
+      <div><h3>${T('Bugünün işleri', 'Today')}${wallet.streak ? T(`, ${wallet.streak} gündür tamam`, `, ${wallet.streak} day streak`) : ''}</h3><div class="rows">${wallet.jobs.map(j => { const q = DAILY[j.i]; return `<div><span>${T(q.tr, q.en).replace('#', q.money ? money(q.goal) : q.goal)}</span>${j.done ? '' : bar(j.n, q.goal)}<em>${j.done ? T('Tamam', 'Done') : money(q.pay)}</em></div>`; }).join('')}</div><p>${T('Üçünü de bitirirsen seri ödülü: ', 'Finish all three for a streak bonus: ')}${money(tune.streak_pay * Math.min(7, wallet.streak + (wallet.jobs.every(j => j.done) ? 0 : 1)))}</p></div></div>
+      <div class="row">${b('Enter', T('Mesaiye başla', 'Start a shift'), 'go')}${b('Escape', T('Geri', 'Back'))}</div>`;
+  }
   if (scene === 'garage') {
     const g = GARAGE[shownCar], mine = wallet.owned.includes(shownCar), short = g.price - wallet.cash;
     const bar = (u, k) => { // what the car has, then what its upgrades add, on one scale for all cars
@@ -1509,8 +1814,16 @@ function drawOverlay() {
       <div class="row">${mine ? shownCar === wallet.car ? `<span class="count">${T('Bu arabayı sürüyorsun', 'You are driving this one')}</span>` : b('Enter', T('Bunu sür', 'Drive this'), 'go') : short <= 0 ? b('Enter', T('Satın al ', 'Buy ') + money(g.price), 'go') : `<span class="count">${T('Fiyatı ' + money(g.price) + ', ' + money(short) + ' eksiğin var', 'Price ' + money(g.price) + ', you need ' + money(short) + ' more')}</span>`}${b('Escape', T('Geri', 'Back'))}</div>`;
     overlay.querySelector('[data-k=ArrowLeft]').setAttribute('aria-label', T('Önceki araba', 'Previous car')); overlay.querySelector('[data-k=ArrowRight]').setAttribute('aria-label', T('Sonraki araba', 'Next car'));
   }
-  if (scene === 'pause') overlay.innerHTML = `<h2>${T('Duraklatıldı', 'Paused')}</h2><div class="row">${b('Escape', T('Devam et', 'Resume'), 'go')}${b('KeyQ', touch ? T('Menüye dön', 'Menu') : T('Menüye dön (Q)', 'Menu (Q)'))}${gfx}</div>${KEYS()}`;
-  if (scene === 'results') overlay.innerHTML = `<h2 class="${state.place === 1 ? '' : 'lost'}">${state.gained}</h2>
+  if (scene === 'pause') overlay.innerHTML = `<h2>${T('Duraklatıldı', 'Paused')}</h2>${mode === 'job' ? `<p>${jobLine()}</p>` : ''}<div class="row">${b('Escape', T('Devam et', 'Resume'), 'go')}${b('KeyQ', touch ? T('Menüye dön', 'Menu') : T('Menüye dön (Q)', 'Menu (Q)'))}${gfx}</div>${KEYS()}`;
+  if (scene === 'results' && mode === 'job') { const k = rankOf(state.score), up = RANKS[k + 1]; overlay.innerHTML = `<h2>${T('Mesai bitti', 'Shift over')}</h2>
+    <p class="score"><b>${money(state.score)}</b> ${T(RANKS[k][1], RANKS[k][2])}</p>
+    <p>${state.score > state.best0 ? `<b class="best">${T('Yeni rekor!', 'New record!')}</b>` : T('Rekorun: ', 'Your best: ') + money(jobRecord)} ${up ? T(`${up[1]} olmana ${money(up[0] - state.score)} kaldı.`, `${money(up[0] - state.score)} more to become ${up[2]}.`) : ''}</p>
+    <p>${state.count} ${T('teslimat, en iyisi', state.count === 1 ? 'delivery, best' : 'deliveries, best')} ${money(state.top)}. Drift ${money(Math.max(0, state.earned - state.score))}.${state.foePrize ? T(` Rakip senden ${money(state.foePrize)} kaptı.`, ` The rival took ${money(state.foePrize)} from you.`) : ''}</p>
+    <p>${jobLine()}</p>
+    <p>${state.jobsDone ? `<b class="best">${T(state.jobsDone + ' günlük iş tamam!', state.jobsDone + ' daily job' + (state.jobsDone > 1 ? 's' : '') + ' done!')}</b>` : BRANCHES[wallet.br.length] ? T(`Sıradaki şube: ${BRANCHES[wallet.br.length].tr}, ${money(BRANCHES[wallet.br.length].price)}`, `Next branch: ${BRANCHES[wallet.br.length].en}, ${money(BRANCHES[wallet.br.length].price)}`) : T('Bütün şehir senin.', 'The whole city is yours.')}</p>
+    <p class="cash">${T('Kasa', 'Cash')} <b>${money(wallet.cash)}</b></p>${state.noAd ? `<p>${T('Şu an gösterilecek reklam yok.', 'No ad is available right now.')}</p>` : ''}
+    <div class="row" style="margin-top:16px">${b('Enter', T('Bir daha', 'Go again'), 'go')}${b('KeyK', canBranch() ? T('Şube aç', 'Open a branch') : T('Dükkânım', 'My shops'), canBranch() ? 'alt new' : 'alt')}${state.offer ? b('KeyV', T('Reklam izle: +', 'Watch an ad: +') + money(state.prize), 'alt new') : ''}${b('KeyB', canBuy() ? T('Yeni araba alabilirsin', 'You can buy a car') : canUp() ? T('Arabanı güçlendir', 'Upgrade your car') : T('Garaj', 'Garage'), canBuy() || canUp() ? 'alt new' : 'alt')}${b('KeyQ', T('Menü', 'Menu') + (touch ? '' : ' (Q)'))}</div>`; }
+  else if (scene === 'results') overlay.innerHTML = `<h2 class="${state.place === 1 ? '' : 'lost'}">${state.gained}</h2>
     <table>${state.table.map((r, i) => `<tr class="${r.me ? 'me' : ''}"><td>${i + 1}.</td><td>${r.me ? T('Sen', 'You') : r.name}</td><td>${r.time ? clockText(r.time) : T('yolda', 'on the road')}</td></tr>`).join('')}</table>
     <p class="laps">${T('En iyi turun', 'Best lap')} ${clockText(state.bestLap)}, ${T('en iyi driftin ' + state.best + ' puan', 'best drift ' + state.best + ' points')}.</p>
     <p class="cash">${T('Ödül', 'Prize')} ${money(state.prize)}, drift ${money(state.earned - state.prize - state.kebabCash)}, ${T('döner', 'kebabs')} ${money(state.kebabCash)}. ${T('Kasa', 'Cash')} <b>${money(wallet.cash)}</b></p>
@@ -1519,29 +1832,38 @@ function drawOverlay() {
 overlay.addEventListener('click', e => { const q = e.target.closest('[data-k]'); if (q) { hit.add(q.dataset.k); q.blur(); } });
 
 const MAP = { x: 24, y: H - 214, s: 190 };
-const mapX = v => MAP.x + (v + HALF + 15) / (2 * HALF + 30) * MAP.s, mapY = v => MAP.y + (v + HALF + 15) / (2 * HALF + 30) * MAP.s;
+let view = { x: 0, z: 0, half: 265 };
+const mapX = v => MAP.x + (v - view.x + view.half) / (2 * view.half) * MAP.s, mapY = v => MAP.y + (v - view.z + view.half) / (2 * view.half) * MAP.s;
 let mapPic = null, mapKey = '';
 function drawMap() {
   if (tall) Object.assign(MAP, { x: 22, y: 158, s: 80 });
   else if (touch) Object.assign(MAP, { x: 24, y: 88, s: 104 }); else Object.assign(MAP, { x: 24, y: H - 214, s: 190 }); // the thumbs need the corners
-  const k = canvas.width / W, key = [mode, track, MAP.x, MAP.s, k].join(), z = MAP.s / 190, side = MAP.s + 12;
-  if (key !== mapKey) { // the streets never change: drawn once, then copied
-    mapKey = key; mapPic = document.createElement('canvas'); mapPic.width = mapPic.height = Math.ceil(side * k);
-    const g = mapPic.getContext('2d'); g.setTransform(k, 0, 0, k, -(MAP.x - 6) * k, -(MAP.y - 6) * k);
-    g.fillStyle = 'rgba(22,28,35,.78)'; g.fillRect(MAP.x - 6, MAP.y - 6, side, side);
-    g.strokeStyle = '#6b7885'; g.lineWidth = 6 * z; g.beginPath();
-    for (let i = 0; i < N; i++) { g.moveTo(mapX(line(i)), mapY(-HALF - 8)); g.lineTo(mapX(line(i)), mapY(HALF + 8)); g.moveTo(mapX(-HALF - 8), mapY(line(i))); g.lineTo(mapX(HALF + 8), mapY(line(i))); } g.stroke();
-    for (const b of blocks) if (b.open) { g.fillStyle = '#6b7885'; g.fillRect(mapX(b.x - 38), mapY(b.z - 38), 76 / 530 * MAP.s, 76 / 530 * MAP.s); }
-    for (const q of RAMPS) { g.fillStyle = '#ffb03d'; g.save(); g.translate(mapX(q.x), mapY(q.z)); g.rotate(Math.atan2(q.dz, q.dx)); g.scale(z, z); g.fillRect(-4.5, -3, 9, 6); g.restore(); }
-    if (mode === 'race') {
-      g.strokeStyle = '#ff6a3d'; g.lineWidth = 3 * z; g.beginPath(); for (let n = 0; n <= path.count; n += 4) { const q = path.pts[n % path.count]; g.lineTo(mapX(q.x), mapY(q.z)); } g.closePath(); g.stroke();
-      g.fillStyle = '#fff'; g.fillRect(mapX(START.x) - 1.5 * z, mapY(START.z) - 6 * z, 3 * z, 12 * z);
+  const race = mode === 'race', k = canvas.width / W, key = [mode, track, MAP.s, k].join(), z = MAP.s / 190, half = race ? 265 : 200, all = HALF + 220, per = MAP.s / (2 * half); // per: logical pixels for a metre
+  if (key !== mapKey) { // the streets never change: the whole city is drawn once, then a window of it is copied
+    mapKey = key; mapPic = document.createElement('canvas'); mapPic.width = mapPic.height = Math.ceil(2 * all * per * k);
+    const g = mapPic.getContext('2d'), at = v => (v + all) * per; g.scale(k, k);
+    g.fillStyle = '#1b222b'; g.fillRect(0, 0, 2 * all * per, 2 * all * per);
+    g.strokeStyle = '#3d4854'; g.lineWidth = 7 * z; g.beginPath();
+    for (let i = 0; i < N; i++) { g.moveTo(at(line(i)), at(-HALF)); g.lineTo(at(line(i)), at(HALF)); g.moveTo(at(-HALF), at(line(i))); g.lineTo(at(HALF), at(line(i))); } g.stroke();
+    for (const b of blocks) if (b.open) { g.fillStyle = '#2f4038'; g.fillRect(at(b.x - 38), at(b.z - 38), 76 * per, 76 * per); }
+    for (const q of RAMPS) { g.fillStyle = '#5f8fe8'; g.save(); g.translate(at(q.x), at(q.z)); g.rotate(Math.atan2(q.dz, q.dx)); g.scale(z, z); g.fillRect(-4.5, -3, 9, 6); g.restore(); }
+    if (race) {
+      g.strokeStyle = '#2f7cff'; g.lineWidth = 4 * z; g.beginPath(); for (let n = 0; n <= path.count; n += 4) { const q = path.pts[n % path.count]; g.lineTo(at(q.x), at(q.z)); } g.closePath(); g.stroke();
+      g.fillStyle = '#fff'; g.fillRect(at(START.x) - 1.5 * z, at(START.z) - 6 * z, 3 * z, 12 * z);
     }
   }
-  ctx.drawImage(mapPic, MAP.x - 6, MAP.y - 6, side, side);
+  view = race ? { x: 0, z: 0, half } : { x: state.p.x, z: state.p.z, half };
+  const px = v => (v - half + all) * per * k, size = 2 * half * per * k;
   const m = Math.max(0.65, z);
-  if (mode === 'race') for (const q of state.rivals) marker(q, RIVALS[q.id].css, 5 * m);
-  marker(state.p, '#ffffff', 7 * m);
+  ctx.save(); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(MAP.x, MAP.y, MAP.s, MAP.s, MAP.s * 0.12) : ctx.rect(MAP.x, MAP.y, MAP.s, MAP.s); ctx.clip(); ctx.globalAlpha = 0.86; ctx.drawImage(mapPic, px(view.x), px(view.z), size, size, MAP.x, MAP.y, MAP.s, MAP.s); ctx.globalAlpha = 1;
+  if (race) for (const q of state.rivals) marker(q, RIVALS[q.id].css, 5 * m);
+  if (state.phase === 'job') {
+    ctx.strokeStyle = '#2f7cff'; ctx.lineJoin = 'round'; ctx.lineWidth = 4 * m; ctx.beginPath(); for (const q of state.way) ctx.lineTo(mapX(q.x), mapY(q.z)); ctx.stroke();
+    for (const t of state.target ? [state.target] : state.packs) { ctx.fillStyle = t.hot ? '#e5392e' : state.target ? '#2f7cff' : '#fff'; ctx.strokeStyle = state.target ? '#fff' : '#1b222b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mapX(t.x), mapY(t.z), 6 * m, 0, 7); ctx.fill(); ctx.stroke(); }
+    for (const c of state.cops) marker(c, '#ff4a3d', 6 * m);
+    if (state.duel) marker(state.duel, '#ffa53d', 6 * m);
+  }
+  marker(state.p, '#ffffff', 7 * m); ctx.restore();
 }
 function marker(c, col, s) { ctx.save(); ctx.translate(mapX(c.x), mapY(c.z)); ctx.rotate(Math.atan2(Math.cos(c.h), Math.sin(c.h))); ctx.fillStyle = col; ctx.strokeStyle = '#161c23'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s, 0); ctx.lineTo(-s * 0.8, -s * 0.75); ctx.lineTo(-s * 0.4, 0); ctx.lineTo(-s * 0.8, s * 0.75); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }
 // The next corner: a bent arrow and the metres left, from turn_warn metres before it until halfway round.
@@ -1550,57 +1872,75 @@ function nextTurn() {
   for (const c of path.corners) { const d = ((c.s - at + 24) % path.L + path.L) % path.L - 24; if (!best || d < best.d) best = { d, right: c.right }; }
   return best;
 }
-function drawTurn() {
-  const c = nextTurn(); if (!c || c.d > tune.turn_warn) return;
-  const near = c.d < 45, x = W / 2, y = tall ? 226 : touch ? 172 : 66, z = tall ? 0.8 : touch ? 0.95 : 1.25, d = c.right ? 1 : -1;
-  ctx.save(); ctx.translate(x, y); ctx.scale(z, z);
-  ctx.fillStyle = near ? '#e5392e' : 'rgba(24,31,40,.85)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-62, -34, 124, 68, 10) : ctx.rect(-62, -34, 124, 68); ctx.fill(); ctx.stroke();
-  ctx.save(); ctx.translate(c.d > 0 ? -28 : 0, 0); ctx.scale(d, 1); ctx.lineWidth = 9; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-14, 21); ctx.lineTo(-14, -2); ctx.quadraticCurveTo(-14, -11, -5, -11); ctx.lineTo(15, -11); ctx.moveTo(6, -21); ctx.lineTo(16, -11); ctx.lineTo(6, -1); ctx.stroke(); ctx.restore();
-  ctx.restore();
-  if (c.d > 0) text(Math.ceil(c.d / 10) * 10 + ' m', x + 26 * z, y + 2, 23 * z, '#fff', 'center', 800);
+function turnIcon(x, y, size, turn) { // a plain bent arrow on blue, or a straight one
+  card(x, y, size, size, size * 0.28, '#2f7cff'); ctx.save(); ctx.translate(x + size / 2, y + size / 2); ctx.scale(size / 52 * (turn && !turn.right ? -1 : 1), size / 52);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath();
+  if (turn) { ctx.moveTo(-10, 14); ctx.lineTo(-10, 0); ctx.quadraticCurveTo(-10, -8, -2, -8); ctx.lineTo(12, -8); ctx.moveTo(4, -16); ctx.lineTo(12, -8); ctx.lineTo(4, 0); } else { ctx.moveTo(0, 14); ctx.lineTo(0, -13); ctx.moveTo(-9, -4); ctx.lineTo(0, -13); ctx.lineTo(9, -4); }
+  ctx.stroke(); ctx.restore();
 }
-const fitSize = (s, size, edge = 24) => { ctx.font = `italic 800 ${size}px ${FONT}`; const w = ctx.measureText(s).width; return w > W - edge ? size * (W - edge) / w : size; };
+const metres = d => (d > 95 ? Math.round(d / 10) * 10 : Math.max(0, Math.ceil(d / 5) * 5)) + ' m';
+function drawTurn() { // race: the next corner
+  const c = nextTurn(); if (!c || c.d > tune.turn_warn) return;
+  const z = tall ? 0.7 : 1, x = W / 2, y = tall ? 206 : touch ? 142 : 20;
+  ctx.save(); ctx.translate(x, y); ctx.scale(z, z); card(-88, 0, 176, 72, 20); turnIcon(-78, 10, 52, c); text(metres(Math.max(0, c.d)), 24, 37, 28, '#fff', 'center'); ctx.restore();
+}
+const JOBS_TALL = false; // room for the list on an upright phone
+function drawJobs(mid) { // today's jobs and the next branch, beside the map or under the money
+  if (tall && !JOBS_TALL) return;
+  const st = state, b = BRANCHES[wallet.br.length], left = wallet.jobs.some(j => !j.done), rows = left ? wallet.jobs.map(j => { const q = DAILY[j.i], hit = st.jobHit && st.jobHit.i === j.i && st.t - st.jobHit.t < 4; return [jobName(q), j.done ? hit ? '+' + money(q.pay) : T('Tamam', 'Done') : Math.floor(j.n) + '/' + q.goal, j.done, hit]; }) : [[T('Günlük işler', 'Daily jobs'), T('Tamam', 'Done'), true]];
+  if (b) rows.push([T('Şube: ', 'Branch: ') + T(b.tr, b.en), wallet.cash >= b.price ? T('Alabilirsin', 'Buy it') : money(wallet.cash) + '/' + money(b.price), wallet.cash >= b.price]);
+  const z = tall ? 0.68 : touch ? Math.min(1.25, (mid - 352) / 330) : 1, w = 330, h = 27; ctx.save(); ctx.translate(tall ? 12 : touch ? 142 : 20, tall ? 156 : touch ? 92 : 104); ctx.scale(z, z);
+  card(0, 0, w, rows.length * h + 14, 16);
+  rows.forEach(([a, c, done, hit], i) => { const y = 7 + h * (i + 0.5); if (hit) card(5, y - h / 2, w - 10, h, 10, 'rgba(46,160,90,.92)'); text(a, 14, y, 15, done && !hit ? '#a9b4be' : '#fff', 'left', 500); text(c, w - 14, y, 15, done && !hit ? '#7fdc9b' : '#fff', 'right', 600); });
+  ctx.restore();
+}
+function drawShift(x) { // three cards in a row: what the order pays, where to go, how long the shift still lasts
+  const st = state, z = tall ? 0.57 : 1, y = tall ? 248 : touch ? 10 : 20, o = st.order, left = Math.max(0, Math.ceil(st.clock)), low = st.clock < 10;
+  ctx.save(); ctx.translate(x, y); ctx.scale(z, z);
+  card(-275, 0, 132, 72, 20); card(-133, 0, 266, 72, 20, st.turn && st.turn.d < 70 ? 'rgba(47,124,255,.95)' : undefined); card(143, 0, 132, 72, 20, low && Math.floor(st.t * 3) % 2 ? 'rgba(214,48,40,.85)' : undefined);
+  if (o) { text(money(worth()), -209, 29, 29, '#fff', 'center'); card(-257, 53, 96, 6, 3, 'rgba(255,255,255,.22)'); card(-257, 53, Math.max(6, 96 * st.warm), 6, 3, st.warm > 0.55 ? '#ff7a45' : st.warm > 0.2 ? '#ffc062' : '#7db6ff'); }
+  else { text(T('Sipariş', 'No order'), -209, 27, 19, '#fff', 'center', 600); text(T('seç', 'picked'), -209, 49, 16, '#c6ced6', 'center', 500); }
+  const t = st.turn && st.turn.d < 260 ? st.turn : null; turnIcon(-123, 10, 52, t);
+  text(t ? metres(Math.max(0, t.d)) : T('Düz git', 'Straight on'), -57, 26, t ? 29 : 23, '#fff'); text((o ? T('Müşteri ', 'Customer ') : T('Sipariş ', 'Order ')) + metres(st.len), -57, 53, 16, '#c6ced6', 'left', 500);
+  text(String(left), 209, 28, 34, '#fff', 'center'); text(st.worked >= tune.job_shift ? T('son siparişler', 'last orders') : T('saniye', 'seconds'), 209, 54, 15, '#c6ced6', 'center', 500);
+  if (st.plusT > 0) toast(st.plus, 209, 98, 20, 'rgba(46,160,90,.92)');
+  if (st.duel && !st.duel.bye && !st.duel.paid) { const d = Math.round(st.duel.len - st.len), front = d >= 0; card(-133, 82, 266, 34, 17, front ? 'rgba(46,160,90,.92)' : 'rgba(224,110,30,.95)'); text(Math.abs(d) < 4 ? T('Yan yanasınız', 'Side by side') : front ? T(`Öndesin, ${d} m`, `You lead by ${d} m`) : T(`Rakip ${-d} m önde`, `Rival leads by ${-d} m`), 0, 100, 17, '#fff', 'center', 600); }
+  if (st.held > 0.05) { card(-133, 82, 266, 34, 17); card(-133, 82, Math.max(34, 266 * st.held), 34, 17, 'rgba(224,49,40,.95)'); text(T('Yakalanıyorsun, kaç!', 'Get away!'), 0, 100, 17, '#fff', 'center', 600); }
+  ctx.restore();
+}
+const fitSize = (s, size, edge = 24) => { ctx.font = `700 ${size}px ${FONT}`; const w = ctx.measureText(s).width; return w > W - edge ? size * (W - edge) / w : size; };
 function drawHud() {
-  const st = state, p = st.p;
-  ctx.save(); 
+  const st = state, p = st.p, job = st.phase === 'job';
+  ctx.save();
   drawMap();
   // speed and nitro
-  const kmh = String(Math.round(Math.abs(p.v) * 3.6)), mid = touch && !tall ? W * 0.4 : W / 2;
-  if (tall) { text(kmh, 64, 84, 32, '#fff', 'right', 800, 'italic'); text(T('km/sa', 'km/h'), 70, 89, 14, '#c6ced6'); }
-  else if (touch) { text(kmh, mid + 14, 38, 52, '#fff', 'right', 800, 'italic'); text(T('km/sa', 'km/h'), mid + 22, 45, 24, '#c6ced6'); }
-  else { text(kmh, W - 92, H - 88, 84, '#fff', 'right', 800, 'italic'); text(T('km/sa', 'km/h'), W - 82, H - 76, 22, '#c6ced6'); }
-  ctx.save(); if (tall) { ctx.translate(16, 110); ctx.scale(0.34, 0.45); } else if (touch) { ctx.translate(mid - 90, 80); ctx.scale(0.72, 0.8); }
-  const x = touch ? 0 : W - 306, y = touch ? 0 : H - 38, w = 282, full = st.nitro;
-  ctx.fillStyle = 'rgba(22,28,35,.85)'; ctx.beginPath(); ctx.moveTo(x + 8, y - 11); ctx.lineTo(x + w + 6, y - 11); ctx.lineTo(x + w - 6, y + 13); ctx.lineTo(x - 6, y + 13); ctx.fill();
-  for (let k = 0; k < 12; k++) { const a = x + 6 + k * 23, on = full * 12 > k; ctx.fillStyle = on ? (p.boost ? '#fff' : '#ffc62e') : '#3a4550'; ctx.beginPath(); ctx.moveTo(a + 5, y - 7); ctx.lineTo(a + 23, y - 7); ctx.lineTo(a + 18, y + 9); ctx.lineTo(a, y + 9); ctx.fill(); }
-  if (!tall) text('N', x - 24, y + 1, 26, full > 0.1 ? '#ffc62e' : '#98a3ad', 'center', 800);
+  const kmh = String(Math.round(Math.abs(p.v) * 3.6)), unit = T('km/sa', 'km/h');
+  const mid = touch && !tall ? W * 0.4 : W / 2;
+  const bar = (x, y, w, h) => { card(x, y, w, h, h / 2, 'rgba(14,18,25,.45)'); card(x, y, Math.max(h, w * st.nitro), h, h / 2, p.boost ? '#fff' : '#2f7cff'); };
+  if (tall) { text(kmh, 16, 92, 28, '#fff'); ctx.font = `700 28px ${FONT}`; text(unit, 22 + ctx.measureText(kmh).width, 96, 12, '#fff', 'left', 500); bar(16, 112, 92, 6); }
+  else if (touch) { const y = job ? 104 : 34; text(kmh, mid - 38, y, 36, '#fff', 'right'); text(unit, mid - 30, y + 6, 17, '#fff', 'left', 500); bar(mid + 28, y - 3, 130, 9); }
+  else { text(kmh, W - 84, H - 72, 68, '#fff', 'right', 700); text(unit, W - 76, H - 58, 18, '#fff', 'left', 500); bar(W - 244, H - 32, 220, 9); text('Nitro', W - 254, H - 27, 15, '#fff', 'right', 500); }
+  // the race, the shift, or the score
+  const z = tall ? 0.72 : touch ? 0.9 : 1, box = (a, b2, c) => { ctx.save(); ctx.translate(tall ? 12 : touch ? 14 : 20, tall ? 14 : touch ? 10 : 20); ctx.scale(z, z); ctx.font = `700 32px ${FONT}`; const w = Math.max(132, ctx.measureText(a).width + 36, (ctx.font = `500 16px ${FONT}`, ctx.measureText(b2).width + 36)); card(0, 0, w, 72, 20); text(a, 18, 28, 32, c || '#fff'); text(b2, 18, 54, 16, '#c6ced6', 'left', 500); ctx.restore(); };
+  const next = job && RANKS[rankOf(st.prize) + 1];
+  if (job) { box(money(st.prize), next ? T(`Hedef ${money(next[0])}, ${next[1]}`, `Goal ${money(next[0])}, ${next[2]}`) : T('Döner Kralı', 'Kebab King')); drawJobs(mid); }
+  else if (st.phase === 'race' || st.phase === 'count' || st.phase === 'done') box(st.place + ' / 4', T('Tur ', 'Lap ') + st.lap + '/' + TRACKS[track].laps + '   ' + clockText(st.raceT));
+  else box('Drift ' + Math.round(st.total), T('Rekor ', 'Best ') + record);
   ctx.restore();
-  // the race, or the score
-  if (st.phase === 'race' || st.phase === 'count' || st.phase === 'done') {
-    if (touch) {
-      const y = tall ? 34 : 40, z = tall ? 0.88 : 1.3;
-      text(st.place + '.', 16, y, 40 * z, st.place === 1 ? '#ffc62e' : '#fff', 'left', 800, 'italic'); text('/ 4', 16 + 38 * z, y + 7 * z, 17 * z, '#c6ced6');
-      text(T('Tur ', 'Lap ') + st.lap + '/' + TRACKS[track].laps, 16 + 72 * z, y - 6 * z, 17 * z, '#fff'); text(clockText(st.raceT), 16 + 72 * z, y + 13 * z, 16 * z, '#c6ced6');
-    } else { text(st.place + '.', 24, 58, 80, st.place === 1 ? '#ffc62e' : '#fff', 'left', 800, 'italic'); text('/ 4', 104, 74, 28, '#c6ced6');
-    text(T('Tur ', 'Lap ') + st.lap + ' / ' + TRACKS[track].laps, 24, 118, 28, '#fff'); text(clockText(st.raceT), 24, 150, 24, '#c6ced6'); }
-  } else if (touch) {
-    const z = tall ? 1 : 1.35;
-    text('Drift ' + Math.round(st.total), 16, 28 * z, 19 * z, '#fff', 'left', 800, 'italic'); text(T('Rekor ', 'Best ') + record, 16, 50 * z, 14 * z, '#c6ced6');
-  } else {
-    text('Drift ' + Math.round(st.total), 24, 44, 36, '#fff', 'left', 800, 'italic'); text(T('Rekor ', 'Best ') + record, 24, 80, 24, '#c6ced6');
-  }
-  ctx.restore();
-  if (st.chain > 30 && !touch) { text(String(Math.round(st.chain)), W / 2, 158, 60, '#ff8a62', 'center', 800, 'italic'); text('DRIFT', W / 2, 200, 22, '#fff', 'center'); }
-  if (st.msgT > 0 && !touch) text(st.msg, W / 2, 248, fitSize(st.msg, 36), '#fff', 'center', 800, 'italic');
-  if (st.phase === 'count') { const n = Math.ceil(st.count - 0.6); if (n > 0 && n < 4) text(String(n), W / 2, tall ? 285 : touch ? 205 : 270, tall ? 70 : touch ? 96 : 150, '#fff', 'center', 800, 'italic'); }
+  const row = job ? 150 : 128;
+  if (st.chain > 30 && !touch) text('Drift  +' + Math.round(st.chain), W / 2, row + 76, 30, '#fff', 'center');
+  if (st.msgT > 0 && !touch) toast(st.msg, W / 2, row + 24, 22);
+  if (st.phase === 'count') { const n = Math.ceil(st.count - 0.6); if (n > 0 && n < 4) text(String(n), W / 2, tall ? 285 : touch ? 205 : 270, tall ? 70 : touch ? 96 : 150, '#fff', 'center'); }
   document.getElementById('trace').hidden = !nearGate();
   if (st.phase === 'race') drawTurn();
+  if (st.phase === 'job') drawShift(touch && !tall ? mid : W / 2);
   // one line of help at a time, taught by doing
   let tip = '', warn = false;
   const first = (st.phase === 'count' || st.phase === 'race') && st.lap === 1 && !wallet.won.length; // a new player learns the keys on the first lap, until a race is won
   if (st.phase === 'race' && st.offT > 1.2) tip = touch ? T('Rotadan çıktın: Yola dön\'e bas', 'Off the route: tap Reset') : T('Rotadan çıktın: R ile dön', 'Off the route: press R');
   else if (st.phase === 'race' && st.wrongT > 1) tip = T('Ters yöndesin', 'Wrong way');
   warn = tip;
+  if (job && !warn) tip = Math.abs(st.p.v) < 6 && st.count < 2 ? touch ? T('GAZ\'a basılı tut, dönüşler yukarıda yazar', 'Hold GAS, the turns are shown at the top') : T('Yukarı ok ya da W: gaz. Dönüşler yukarıda yazar', 'Up arrow or W: gas. The turns are shown at the top') : jobRecord < 600 && st.count < 5 ? (!st.order ? T('Fiyatı yazan halkalardan birinden geç', 'Drive through a ring with a price') : st.count < 1 ? T('Müşteriye sıcak yetiştir, bahşişi kap', 'Get it there hot for a tip') : st.count < 3 ? (touch ? T('Virajda yön + DRIFT, düzde NİTRO', 'Corners: steer + DRIFT. Straights: NITRO') : T('Virajda Space: drift. Düz yolda N: nitro', 'Space in corners: drift. N on straights: nitro')) : T('Yoldaki dönerler süre kazandırır', 'Kebabs on the road give you time')) : '';
   if (warn) { /* nothing else to say now */ }
   else if (nearGate()) tip = touch ? '' : T('Enter: yarışı başlat', 'Enter: start the race');
   else if (st.phase === 'roam' || st.phase === 'free' || first) {
@@ -1613,8 +1953,8 @@ function drawHud() {
   if (first && !warn && st.phase === 'race' && st.t - st.tipAt > 8) tip = ''; // a racer has seen it by now
   if (touch) { // one small line, off the road: a warning, then news, then the running drift, then a hint that leaves by itself
     const line = warn || (st.msgT > 0 ? st.msg : st.chain > 30 ? 'Drift +' + Math.round(st.chain) : st.t - st.tipAt < 4 ? tip : '');
-    if (line) text(line, tall ? 16 : mid, tall ? 140 : 116, fitSize(line, tall ? 15 : 24, tall ? W - 125 : W * 0.64), warn ? '#ffd166' : st.msgT > 0 || st.chain > 30 ? '#ffd98a' : '#fff', tall ? 'left' : 'center', 700);
-  } else if (tip) text(tip, W / 2, H - 60, fitSize(tip, 28), '#fff', 'center', 600);
+    if (line) tall ? text(line, 16, 140, fitSize(line, 14, tall ? W - 125 : W * 0.64), '#fff', 'left', 600) : toast(line, mid, st.phase === 'job' ? 152 : 96, 21);
+  } else if (tip) toast(tip, W / 2, H - 56, 20);
 }
 const _v = new THREE.Vector3(); let hudTurn = 0;
 function drawFrame() {
@@ -1623,7 +1963,7 @@ function drawFrame() {
   if (hud) ctx.clearRect(0, 0, W, H);
   const race = mode === 'race' || scene === 'figures'; { const now = raceSet(); for (const q of raceSets) if (q) q.visible = q === now && race && scene !== 'figures'; now.getObjectByName('fences').visible = fencesUp(); }
   if (scene === 'figures') {
-    const x0 = line(3), z0 = line(3) + 50; // four abreast on a street, three-quarter view
+    const x0 = mid(3), z0 = mid(3) + 50; // four abreast on a street, three-quarter view
     [[myCar, 'Sen'], ...rivalCars.map((c, i) => [c, RIVALS[i].name])].forEach(([m, name], i) => {
       const c = newCar(x0 + 6 - i * 4, z0, 0.6); poseCar(m, c, 1, true);
     });
@@ -1648,11 +1988,16 @@ function drawFrame() {
     const dx = px - camera.position.x, dz = pz - camera.position.z, d = Math.hypot(dx, dz) || 1; camera.lookAt(px + dx / d * 6, py + 1.25, pz + dz / d * 6);
   }
   if (camera.aspect < 1 && scene !== 'garage') camera.fov = Math.min(98, 2 * Math.atan(Math.tan(camera.fov * 0.42 * Math.PI / 180) / camera.aspect) * 180 / Math.PI); // upright: keep the road's width in view
-  camera.updateProjectionMatrix(); drawEffects(); drawKebabs(); render3D();
+  camera.updateProjectionMatrix(); jobSet.draw(k); drawEffects(); drawKebabs(); render3D();
   if (live && hud) drawHud();
   drawOverlay(); driveSound();
 }
-function render3D() { renderer.render(world, camera); }
+let sift = 0;
+function render3D() {
+  sky.position.copy(camera.position);
+  if (sift++ % 12 === 0) for (const m of tiles) { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; m.visible = Math.hypot(b.center.x - camera.position.x, b.center.z - camera.position.z) < 640 + b.radius * 0.5; }
+  renderer.render(world, camera);
+}
 
 // ---- Loop: fixed step, frame time clamped ---------------------------------------------
 function step() {
@@ -1696,6 +2041,8 @@ function boot() {
   if (params.get('mode') === 'free') mode = 'free';
   reset();
   scene = params.get('scene') || 'title';
+  const fresh = store('neon-surus-mesai') === null && !wallet.wins && !wallet.won.length && !wallet.cash; // the very first visit opens on the road, without a menu
+  if (scene === 'title' && (params.get('ilk') === '1' || fresh && params.get('manual') !== '1')) startJob(true);
   fit(); prepare();
   last = clock.now();
   if (params.get('manual') === '1') drawFrame();

@@ -42,6 +42,36 @@ window.CONFIG = {
   rival_upgrade_share: { value: 0.35, min: 0, max: 1, step: 0.05 }, // the same for the speed bought as upgrades: most of it stays the player's
   easy_win: { value: 200, min: 20, max: 1000, step: 10 },       // m ahead at the line: such a win counts twice
   turn_warn: { value: 130, min: 40, max: 250, step: 5 },        // m before a corner its sign comes up
+  // Delivery
+  job_clock: { value: 45, min: 15, max: 200, step: 1 },         // s of a shift at the start
+  job_clock_max: { value: 60, min: 15, max: 300, step: 5 },     // and the most the clock can hold
+  job_offers: { value: 6, min: 2, max: 8, step: 1 },            // orders to pick from
+  job_pace: { value: 34, min: 15, max: 70, step: 1 },           // m/s the time for a delivery is worked out with
+  job_cool: { value: 1.7, min: 0.8, max: 4, step: 0.1 },        // times that until a kebab is cold
+  job_ahead: { value: 65, min: 0, max: 200, step: 5 },         // m of road wanted before the first turn to a customer
+  job_extra: { value: 3, min: 0, max: 30, step: 1 },            // s added to every delivery's time
+  job_shift: { value: 120, min: 20, max: 900, step: 10 },       // s of work after which nothing adds time: a shift lasts at most this and job_clock_max
+  job_pay: { value: 20, min: 0, max: 500, step: 5 },            // for an order, and more by the metre
+  job_rate: { value: 0.17, min: 0, max: 2, step: 0.01 },
+  job_black: { value: 1.8, min: 1, max: 6, step: 0.1 },           // times that for a black-market one
+  duel_each: { value: 3, min: 3, max: 12, step: 1 },            // every how many orders a rival goes for the same customer
+  duel_pay: { value: 2, min: 1, max: 5, step: 0.5 },            // times the pay for the first one there
+  duel_speed: { value: 47, min: 20, max: 70, step: 1 },         // m/s of the rival
+  duel_new: { value: 6, min: 0, max: 20, step: 1 },             // m/s less until the player has once earned the first rank
+  duel_harder: { value: 2, min: 0, max: 8, step: 0.5 },         // m/s more after each win in a row
+  duel_hang: { value: 0.004, min: 0, max: 0.02, step: 0.001 },  // how much it slows down for each metre it leads, or hurries when behind
+  kebab_time: { value: 1, min: 0, max: 10, step: 1 },           // s for a kebab on the road, and for one over a ramp
+  kebab_air_time: { value: 3, min: 0, max: 20, step: 1 },
+  cop_speed: { value: 45, min: 20, max: 80, step: 1 },          // m/s of a patrol car, before it speeds up with the run
+  cop_max: { value: 5, min: 0, max: 8, step: 1 },               // patrol cars at once
+  cop_spill: { value: 0.12, min: 0, max: 1, step: 0.02 },       // share of the heat lost when one hits the player
+  cop_fine: { value: 5, min: 0, max: 30, step: 1 },             // s off the shift when caught
+  cop_calm: { value: 2, min: 0, max: 10, step: 0.1 },           // s after a hit in which no other counts
+  cop_hold: { value: 1.3, min: 0.5, max: 5, step: 0.1 },        // s next to one, nearly standing, until it has the player
+  // The shops
+  branch_hours: { value: 8, min: 1, max: 48, step: 1 },         // h a branch goes on earning while nobody collects
+  branch_bonus: { value: 0.05, min: 0, max: 0.5, step: 0.01 },  // more pay for every order, for each branch
+  streak_pay: { value: 200, min: 0, max: 5000, step: 50 },      // for all three daily jobs, times the days in a row, up to 7
   // Money
   upgrade_dearer: { value: 0.3, min: 0, max: 1, step: 0.05 },   // how much more an upgrade costs for each car further on in the garage
   prize_1: { value: 800, min: 0, max: 5000, step: 10 },
@@ -91,6 +121,24 @@ window.UPGRADES = [
   { key: 'drift', step: 0.12, tr: 'Driftle nitro', en: 'Drift nitro' },
 ];
 window.UPGRADE_COST = [300, 600, 1000, 1600, 2500];
+// Branches, opened in this order. hour: what each earns in an hour, also while the game is closed.
+window.BRANCHES = [
+  { tr: 'Köşe Büfe', en: 'Corner Stand', price: 500, hour: 40 },
+  { tr: 'Çarşı Dönercisi', en: 'Market Grill', price: 1800, hour: 90 },
+  { tr: 'Sahil Şubesi', en: 'Seaside Branch', price: 5000, hour: 200 },
+  { tr: 'Plaza Şubesi', en: 'Tower Branch', price: 12000, hour: 420 },
+  { tr: 'Döner Sarayı', en: 'Kebab Palace', price: 30000, hour: 900 },
+];
+// The daily jobs: three of these each day. #: the goal; money: written as money.
+window.DAILY = [
+  { key: 'deliver', goal: 12, pay: 300, tr: '# teslimat yap', en: 'Make # deliveries' },
+  { key: 'hot', goal: 8, pay: 350, tr: '# döneri sıcak teslim et', en: 'Deliver # kebabs hot' },
+  { key: 'black', goal: 2, pay: 400, tr: '# kaçak döner teslim et', en: 'Deliver # black-market kebabs' },
+  { key: 'shift', goal: 800, money: true, pay: 400, tr: 'Bir mesaide # kazan', en: 'Earn # in one shift' },
+  { key: 'kebab', goal: 25, pay: 250, tr: 'Yoldan # döner topla', en: 'Pick up # kebabs on the road' },
+  { key: 'drift', goal: 3000, pay: 300, tr: '# drift puanı yap', en: 'Score # drift points' },
+  { key: 'duel', goal: 1, pay: 400, tr: 'Rakip dönerciyi # kez geç', en: 'Beat the rival car # time' },
+];
 // The race routes: corners as street numbers on the 6 by 6 grid, driven in this order and back to the first.
 // gate: metres from the first corner to the arch; lead: how far before it a cruise starts. corner: share of their speed the rivals keep in a bend. Winning one opens the next.
 window.TRACKS = [
