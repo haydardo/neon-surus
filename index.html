@@ -126,7 +126,7 @@
     .touch #overlay .row { gap: 8px; } .touch #overlay .row > .go { flex: 1 1 100%; } .touch #overlay .row > .alt:not(.arrow) { flex: 1 1 auto; } .touch #overlay .row > .count { flex: 1 1 auto; } .touch #overlay .row > .arrow + .count { flex: none; }
     .touch #overlay .row > button { min-height: 44px; } .touch #overlay.shop > .row { bottom: -16px; margin: 0 -20px; padding: 8px 20px 16px; } .touch #overlay.shop > .row > .go { flex: 1 1 60%; }
   }
-  .gain { position: fixed; left: 0; top: 0; z-index: 3; padding: .3em .7em; border-radius: 99px; background: #22a55b; color: #fff; font-weight: 800; font-size: clamp(26px, 3.4vmax, 44px); line-height: 1; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 18px rgba(0,0,0,.35); }
+  .gain { position: fixed; left: 0; top: 0; z-index: 3; padding: .3em .7em; border-radius: 99px; background: #22a55b; color: #fff; font-weight: 800; font-size: clamp(30px, 4vmax, 52px); line-height: 1; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 18px rgba(0,0,0,.35); }
   .gain.cash { background: #e8622c; }
   /* YouTube's player: always in sight, with nothing over it */
   #music { position: fixed; z-index: 2; top: 16px; right: 16px; width: 256px; background: #222a33; border: 1px solid #55626e; border-radius: 4px; overflow: hidden;
@@ -142,7 +142,8 @@
   .touch #music.closed #ytbox, .touch #mute, .touch #mbar input { display: none; }
   .touch #ytbox, .touch #ytbox iframe, .touch #ytmsg { width: 200px; height: 200px; } .touch #ytbox { border-radius: 12px; overflow: hidden; } .touch #ytmsg { font-size: 15px; }
   .touch #mbar { padding: 4px 0 0; } .touch #mbar button.ontouch { display: block; height: 28px; padding: 0 12px; font-size: 13px; border-radius: 14px; background: rgba(16,20,27,.6); border: 1px solid rgba(255,255,255,.28); }
-  .touch.driving #music.closed { display: none; } /* the road stays clear: the button is in the menus and the pause */
+  .touch.driving #music.closed { top: calc(25vh + 5px + var(--safe-area-inset-top, 0px)); } .touch.driving #music.closed #mbar { padding: 0; } @media (orientation: landscape) { .touch.driving #music.closed { top: calc(8px + var(--safe-area-inset-top, 0px)); } } /* upright it sits under the map, clear of the cards */
+  @media (min-width: 600px) and (min-height: 600px) { .touch #mbar button.ontouch { height: 44px; padding: 0 20px; font-size: 18px; border-radius: 22px; } }
   @media (orientation: portrait) { .touch.video #overlay, .touch.video #overlay.garage { padding-top: 250px; } }
   @media (orientation: landscape) { .touch.video #music { flex-direction: row-reverse; gap: 6px; } .touch.video #mbar { padding: 0; } .touch.video #overlay, .touch.video #overlay.shop { padding-right: 330px; } .touch.video #overlay.shop > .two { display: block; } .touch.video .stats { gap: 9px 10px; grid-template-columns: auto minmax(50px, 150px) auto auto; } .touch.video .stats .up { min-width: 70px; padding: 5px 6px; } .touch.video #overlay.shop > .row { margin-right: 0; } }
   /* Notches and round corners: in its phone app the game site sets how much of each edge they cover. Elsewhere it is 0. */
@@ -188,7 +189,7 @@ addEventListener('error', e => {
 });
 </script>
 <script src="vendor/three.js?v=05a2ff32"></script>
-<script src="config.js?v=9b39c284"></script>
+<script src="config.js?v=0334a1dc"></script>
 <script>
 'use strict';
 // ---- Built to be checked ----------------------------------------------------------------
@@ -359,13 +360,30 @@ function startAudio() {
   }
   if (audio.ac.state !== 'running') audio.ac.resume();
 }
+// The engine: a ten-cylinder exhaust. A short recording is worked out firing by firing, played faster as the revs rise, driven hard on the
+// gas, and sent through pipes whose own tones stay where they are. The two saws on top are the howl near the red line.
+const ENGINE_RPM = 6000; // the revs that recording is made at
+const GEAR_TOP = [11, 20, 29, 38, 49, 68, 96]; // m/s at the red line in each gear
+function exhaustLoop(ac) {
+  const turns = 28, n = Math.round(ac.sampleRate * turns * 120 / ENGINE_RPM), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0), gap = n / (turns * 10), q = makeRng(77);
+  const pot = Array.from({ length: 10 }, (_, k) => (k % 2 ? 0.5 : 1) * (0.92 + q() * 0.16)); // two banks, no two cylinders quite alike
+  for (let k = 0; k < turns * 10; k++) {
+    const a = pot[k % 10] * (0.93 + q() * 0.14), at = k * gap + (q() - 0.5) * gap * 0.05;
+    for (let i = 0; i < gap * 3.5; i++) { const x = i / gap; d[(Math.floor(at) + i) % n] += a * (Math.exp(-x * 2.3) * Math.sin(x * 6.6) + Math.exp(-x * 5) * (q() - 0.5) * 0.7); }
+  }
+  let mean = 0, top = 0; for (const v of d) mean += v / n; for (let i = 0; i < n; i++) { d[i] -= mean; top = Math.max(top, Math.abs(d[i])); } for (let i = 0; i < n; i++) d[i] /= top;
+  return buf;
+}
 function buildEngine() {
   const { ac, out } = audio;
-  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500;
-  const eg = ac.createGain(); eg.gain.value = 0; lp.connect(eg); eg.connect(out);
-  const oscs = [['sawtooth', 1], ['square', 0.5], ['sawtooth', 1.01]].map(([type, k]) => {
-    const o = ac.createOscillator(); o.type = type; o.frequency.value = 50 * k; o.connect(lp); o.start(); return { o, k };
-  });
+  const gain = v => { const g = ac.createGain(); g.gain.value = v; return g; }, filter = (type, f, q) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
+  const src = ac.createBufferSource(); src.buffer = exhaustLoop(ac); src.loop = true; src.playbackRate.value = 0.2;
+  const push = gain(1), drive = ac.createWaveShaper(), pipe = gain(1), lp = filter('lowpass', 900, 0.8), eg = gain(0), curve = new Float32Array(1025);
+  for (let i = 0; i < 1025; i++) { const x = i / 512 - 1; curve[i] = Math.tanh(x * 3.2 + 0.25) - Math.tanh(0.25); } drive.curve = curve; drive.oversample = '2x';
+  src.connect(push).connect(drive);
+  drive.connect(gain(0.34)).connect(pipe); for (const [f, q, v] of [[150, 1.1, 0.7], [420, 2.2, 0.9], [980, 2.6, 0.85], [2300, 1.8, 0.5]]) { drive.connect(filter('bandpass', f, q)).connect(gain(v)).connect(pipe); }
+  const saws = [1, 0.5].map((k, i) => { const o = ac.createOscillator(), g = gain(0); o.type = 'sawtooth'; o.frequency.value = 80; o.connect(g).connect(pipe); o.start(); return { o, g, k, v: i ? 0.2 : 0.12 }; });
+  pipe.connect(lp).connect(eg).connect(out); src.start();
   const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = frng() * 2 - 1;
   const noise = (type, f, q) => {
@@ -373,7 +391,7 @@ function buildEngine() {
     const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
     const g = ac.createGain(); g.gain.value = 0; src.connect(fl); fl.connect(g); g.connect(out); src.start(); return { g, fl };
   };
-  audio.engine = { lp, eg, oscs, skid: noise('bandpass', 1500, 3), wind: noise('lowpass', 700, 0.5), jet: noise('bandpass', 420, 0.8) };
+  audio.engine = { src, push, lp, eg, saws, buf, rpm: 1100, gear: 0, cut: 0, gas: false, skid: noise('bandpass', 1500, 3), wind: noise('lowpass', 700, 0.5), jet: noise('bandpass', 420, 0.8) };
 }
 // ---- Music: YouTube's official player (IFrame API). The game never waits for it. ----------
 const music = (() => {
@@ -454,17 +472,30 @@ function tone(freq, dur, type = 'square', vol = 0.3, slide = 1) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
 }
+function crack(at, vol) { // one pop from the exhaust
+  if (quiet()) return; const { ac, out, engine: e } = audio, n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  n.buffer = e.buf; f.type = 'bandpass'; f.frequency.value = 260 + frng() * 520; f.Q.value = 0.9; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol * tune.engine_volume, at + 0.004); g.gain.exponentialRampToValueAtTime(0.001, at + 0.07);
+  n.connect(f).connect(g).connect(out); n.start(at, frng() * 1.8, 0.09);
+}
 let soundAt = 0;
 function driveSound() {
   if (!audio || !audio.engine || audio.ac.currentTime - soundAt < 0.05 && audio.ac.currentTime >= soundAt) return;
   soundAt = audio.ac.currentTime;
   const e = audio.engine, t = audio.ac.currentTime, on = scene === 'play', p = state.p;
-  const v = Math.abs(p.v), gear = clamp(Math.floor(v / 13), 0, 4), rev = clamp((v - gear * 13) / 13, 0, 1.2);
-  const f = 46 + gear * 9 + rev * 62 + (p.boost ? 22 : 0) - (p.drifting ? 8 : 0);
-  const set = (param, val, k = 0.05) => param.setTargetAtTime(val, t, k);
-  e.oscs.forEach(({ o, k }) => set(o.frequency, f * k));
-  set(e.lp.frequency, 320 + v * 22 + (p.gas ? 500 : 0));
-  set(e.eg.gain, on ? 0.16 + (p.gas ? 0.09 : 0) : 0);
+  const v = Math.abs(p.v), set = (param, val, k = 0.04) => param.setTargetAtTime(val, t, k), was = e.gear;
+  while (e.gear < GEAR_TOP.length - 1 && v > GEAR_TOP[e.gear]) e.gear++;
+  while (e.gear > 0 && v < GEAR_TOP[e.gear - 1] * 0.86) e.gear--;
+  const gas = on && (p.gas || p.boost), up = e.gear > was, high = e.rpm > 5200;
+  let want = clamp(8500 * v / GEAR_TOP[e.gear], 1100, 8700); if (p.air && gas) want = 8600; else if (p.drifting) want = Math.min(8600, want * 1.12 + 500); else if (gas && v < 6) want = Math.max(want, 4200); // wheels off the road or spinning
+  e.rpm += (want - e.rpm) * (up ? 0.8 : 0.42);
+  if (up && gas) { e.cut = t + 0.075; crack(t + 0.06, 0.5); } // a shift: the gas is cut for a moment, and it cracks
+  if (e.gas && !gas && high && on) for (let k = 0, w = 0.05; k < 5; k++, w += 0.05 + frng() * 0.13) crack(t + w, 0.55 - k * 0.07); // off the gas: unburnt fuel pops in the pipes
+  e.gas = gas;
+  const r = e.rpm / 8500, fire = e.rpm / 12;
+  set(e.src.playbackRate, e.rpm * (1 + (frng() - 0.5) * 0.014) / ENGINE_RPM, 0.03); set(e.push.gain, gas ? 0.75 + r * 0.6 : 0.3, 0.05);
+  for (const q of e.saws) { set(q.o.frequency, fire * q.k, 0.03); set(q.g.gain, q.v * r * r * (gas ? 1 : 0.25), 0.05); }
+  set(e.lp.frequency, gas ? 1500 + r * r * 6500 : 700 + r * 1500, 0.06);
+  set(e.eg.gain, !on ? 0 : t < e.cut ? 0.08 : (gas ? 0.3 + r * 0.16 : 0.17 + r * 0.06) * tune.engine_volume, t < e.cut ? 0.008 : 0.04);
   set(e.skid.g.gain, on && p.drifting && !p.air ? 0.1 + 0.25 * Math.abs(p.slip) : 0);
   set(e.wind.g.gain, on ? (v / 64) ** 2 * 0.4 : 0);
   set(e.jet.g.gain, on && p.boost ? 0.9 : 0);
@@ -963,7 +994,7 @@ function flyGain(label, name) {
   for (const e of document.querySelectorAll('.gain')) if (e.dataset.name === name && e.getAnimations().some(a => a.currentTime < 420)) e.remove(); // the newer one takes over
   const e = document.createElement('div'); e.className = 'gain ' + name; e.dataset.name = name; e.textContent = label; document.body.append(e);
   const at = (x, y, k) => `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${k})`, x = (v.x + 1) / 2 * innerWidth, y = clamp((1 - v.y) / 2, 0.24, 0.6) * innerHeight;
-  e.animate([{ transform: at(x, y + 24, 0.3), opacity: 0 }, { transform: at(x, y, 1.2), opacity: 1, offset: 0.14 }, { transform: at(x, y, 1), opacity: 1, offset: 0.24 }, { transform: at(x, y - 10, 1), opacity: 1, offset: 0.55, easing: 'cubic-bezier(.5,0,.8,.5)' }, { transform: at(to[0], to[1], 0.5), opacity: 0.6 }], { duration: 900, fill: 'forwards' }).onfinish = () => e.remove();
+  e.animate([{ transform: at(x, y + 24, 0.3), opacity: 0 }, { transform: at(x, y, 1.2), opacity: 1, offset: 0.14 }, { transform: at(x, y, 1), opacity: 1, offset: 0.24 }, { transform: at(x, y - 10, 1), opacity: 1, offset: 0.62, easing: 'cubic-bezier(.5,0,.8,.5)' }, { transform: at(to[0], to[1], 0.5), opacity: 0.6 }], { duration: 1200, fill: 'forwards' }).onfinish = () => e.remove();
 }
 function eatKebabs() {
   const st = state, p = st.p;
@@ -1093,7 +1124,7 @@ const t = st.target, pay = Math.round(st.order.pay); c.pause = 1.6; c.paid = pay
 const worth = () => Math.round(state.order.pay * (state.warm > 0.55 ? 1.25 : clamp(0.35 + state.warm * 1.2, 0.35, 1))); // hot: a tip on top; cold: a third is still paid
 function addTime(n) { // less and less through the shift, never above the full clock, nothing after job_shift
   const st = state, more = Math.round(Math.min(n, tune.job_clock_max - st.clock)); if (more < 1 || st.worked >= tune.job_shift) return false; // a full clock: the kebab pays cash instead
-  st.clock += more; st.gained = more + (st.plusT > 0 ? st.gained : 0); st.plus = '+' + st.gained + T(' sn', ' s'); st.plusT = 1.8; flyGain('+' + more + T(' sn', ' s'), 'clock'); return true;
+  st.clock += more; st.gained = more + (st.plusT > 0 ? st.gained : 0); st.plus = '+' + st.gained + T(' sn', ' s'); st.plusT = 1.8; flyGain('+' + more + T(' saniye', more > 1 ? ' seconds' : ' second'), 'clock'); return true;
 }
 function deliver() {
   const st = state, rank = rankOf(st.prize), t = st.target, pay = earn(worth()), g = st.warm > 0.55 ? 0 : st.warm > 0.2 ? 1 : 2; st.count++; st.prize += pay; st.top = Math.max(st.top, pay); did('deliver', 1); if (!g) did('hot', 1); if (st.order.hot) did('black', 1); const won = st.order.duel; if (won) { st.beat++; did('duel', 1); } did('shift', st.prize, true); const now = rankOf(st.prize);
@@ -1649,7 +1680,26 @@ function drawKebabs() { // only those near enough to see
     const s = clamp((state.t - k.back) * 4 + 1, 0, 1) * (k.big ? 1.45 : 1.15);
     _k.position.set(k.x, k.y + (CALM ? 0 : Math.sin(state.t * 2.4 + i) * 0.12), k.z); _k.rotation.y = state.t * 1.8 + i; _k.scale.setScalar(Math.max(s, 0.0001)); _k.updateMatrix(); kebabMesh.setMatrixAt(n++, _k.matrix);
   });
-  kebabMesh.count = n; kebabMesh.instanceMatrix.needsUpdate = true;
+  kebabMesh.count = n; kebabMesh.instanceMatrix.needsUpdate = true; drawGifts();
+}
+// Over each kebab on a shift: what it gives. The time while the clock can still take it, else the cash.
+const gifts = [false, true].map(big => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 96; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.9, 1.09), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false }), KEBABS.length); m.frustumCulled = false; m.count = 0; m.renderOrder = 4; world.add(m); return { m, c, t, big, text: '' };
+});
+function drawGifts() {
+  const st = state, p = st.p, live = scene === 'play' && st.phase === 'job', time = st.worked < tune.job_shift && st.clock <= tune.job_clock_max - 1;
+  for (const q of gifts) {
+    let n = 0; if (live) {
+      const text = time ? '+' + (q.big ? tune.kebab_air_time : tune.kebab_time) + T(' sn', ' s') : '+' + money(q.big ? tune.kebab_air_cash : tune.kebab_cash);
+      if (text !== q.text) { q.text = text; const g = q.c.getContext('2d'); g.clearRect(0, 0, 256, 96); g.fillStyle = time ? '#22a55b' : '#e8622c'; g.beginPath(); g.roundRect ? g.roundRect(6, 8, 244, 80, 40) : g.rect(6, 8, 244, 80); g.fill();
+        let x = 128; if (time) { g.strokeStyle = '#fff'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.arc(54, 48, 22, 0, 7); g.moveTo(54, 35); g.lineTo(54, 48); g.lineTo(63, 53); g.stroke(); x = 158; }
+        g.fillStyle = '#fff'; g.font = `800 52px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x, 51); q.t.needsUpdate = true; }
+      for (const k of KEBABS) { if (k.big !== q.big || k.back > st.t) continue; const d = Math.hypot(k.x - p.x, k.z - p.z); if (d > 110) continue;
+        _k.position.set(k.x, k.y + (k.big ? 4.1 : 3.3), k.z); _k.quaternion.copy(camera.quaternion); _k.scale.setScalar(clamp((110 - d) / 20, 0.01, 1) * (0.95 + d / 45)); _k.updateMatrix(); q.m.setMatrixAt(n++, _k.matrix); }
+    }
+    q.m.count = n; q.m.visible = n > 0; q.m.instanceMatrix.needsUpdate = true;
+  }
 }
 // ---- The modern car: a body lofted from smooth curves, with real paint, glass and a reflected city --------------
 const envTex = (() => { // what the paint reflects: sky, a sun, a row of houses and the road, all round
