@@ -187,7 +187,7 @@ addEventListener('error', e => {
 });
 </script>
 <script src="vendor/three.js?v=05a2ff32"></script>
-<script src="config.js?v=03cd31b7"></script>
+<script src="config.js?v=2be6fea8"></script>
 <script>
 'use strict';
 // ---- Built to be checked ----------------------------------------------------------------
@@ -733,9 +733,7 @@ function driveCar(p, dt, locked) {
     let turn = lerp(tune.turn_slow, tune.turn_fast, clamp(speed / tune.top_speed, 0, 1)) * Math.max(p.gas ? 0.35 : 0, Math.min(1, speed / 7)); // nose to a wall, the gas still swings it free
     if (sliding) turn = tune.drift_turn;
     else if (p.braking && p.v > 0) turn *= tune.brake_turn;
-    else if (touch) turn *= lerp(1, tune.arrow_turn, clamp(speed / tune.top_speed, 0, 1));
     p.h -= p.steer * turn * Math.sign(p.v || 1) * dt;
-    if (touch && !right && !sliding && p.v > 6) { const off = wrapA(Math.round(p.h / (Math.PI / 2)) * (Math.PI / 2) - p.h); if (Math.abs(off) < tune.arrow_angle) p.h += off * damp(tune.arrow_straight, dt); } // only while no arrow is held: it never steers against the thumb
     // Travel follows the nose: fast with grip, slowly in a slide. The slide is capped, so it never spins.
     let slip = wrapA(p.h - p.a);
     if (Math.abs(slip) > tune.drift_max_slip) { slip = Math.sign(slip) * tune.drift_max_slip; p.h = p.a + slip; }

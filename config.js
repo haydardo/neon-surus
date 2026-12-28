@@ -15,9 +15,6 @@ window.CONFIG = {
   turn_fast: { value: 1.25, min: 0.5, max: 3, step: 0.05 },     // rad/s at top speed
   brake_turn: { value: 1.35, min: 1, max: 2, step: 0.05 },      // turn multiplier while braking
   steer_smooth: { value: 9, min: 2, max: 25, step: 0.5 },       // how fast the wheel follows the key, 1/s
-  arrow_turn: { value: 1.3, min: 1, max: 2.5, step: 0.05 },     // on a phone an arrow turns the car this many times as sharply as a key, at speed
-  arrow_straight: { value: 5, min: 0, max: 10, step: 0.5 },     // with no arrow held the nose settles along the street, 1/s
-  arrow_angle: { value: 0.6, min: 0, max: 0.78, step: 0.02 },   // rad off the street up to which it does
   wheel_slide_brake: { value: 0.6, min: 0, max: 1, step: 0.05 }, // part of the brake that still works in that slide
   wheel_slide_speed: { value: 14, min: 9, max: 40, step: 1 },   // m/s it needs for that
   grip: { value: 9, min: 3, max: 20, step: 0.5 },               // how fast travel follows the nose, 1/s
