@@ -2023,14 +2023,17 @@ const trailMesh = (() => {
   g.setIndex(idx); const m = new THREE.Mesh(g, basic({ side: THREE.DoubleSide, transparent: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 3; world.add(m); return m;
 })();
 function clearTrail() { if (typeof trail === 'undefined') return; trail.born.fill(-99); trail.last = null; }
-const PUFFS = 260, puffs = { n: 0, p: new Float32Array(PUFFS * 3), c: new Float32Array(PUFFS * 4), v: new Float32Array(PUFFS * 3), col: new Float32Array(PUFFS * 3), life: new Float32Array(PUFFS), full: new Float32Array(PUFFS).fill(1) };
+const PUFFS = 260, puffs = { n: 0, p: new Float32Array(PUFFS * 3), c: new Float32Array(PUFFS * 4), v: new Float32Array(PUFFS * 3), col: new Float32Array(PUFFS * 3), size: new Float32Array(PUFFS), spark: new Uint8Array(PUFFS), life: new Float32Array(PUFFS), full: new Float32Array(PUFFS).fill(1) };
 const puffMesh = (() => {
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(puffs.p, 3)); g.setAttribute('color', new THREE.BufferAttribute(puffs.c, 4));
-  const m = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.7, map: glowTex, vertexColors: true, transparent: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 5; world.add(m); return m;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(puffs.p, 3)); g.setAttribute('color', new THREE.BufferAttribute(puffs.c, 4)); g.setAttribute('grow', new THREE.BufferAttribute(puffs.size, 1));
+  // tyre smoke swells and thins out as it hangs in the air; sparks and confetti are small, fast and fall
+  const cloud = canvasTex(128, 128, (x, w) => { const q = makeRng(9); for (let i = 0; i < 30; i++) { const a = q() * 7, d = q() * 27, X = w / 2 + Math.cos(a) * d, Y = w / 2 + Math.sin(a) * d, z = 13 + q() * 18, e = x.createRadialGradient(X, Y - z * 0.2, 0, X, Y, z), k = Math.min(255, 205 + Math.floor((1 - Y / w) * 80)); e.addColorStop(0, `rgba(${k},${k},${k},.3)`); e.addColorStop(1, `rgba(${k},${k},${k},0)`); x.fillStyle = e; x.fillRect(0, 0, w, w); } });
+  const mat = new THREE.PointsMaterial({ size: 1, map: cloud, vertexColors: true, transparent: true, depthWrite: false }); mat.onBeforeCompile = q => { q.vertexShader = 'attribute float grow;\n' + q.vertexShader.replace('gl_PointSize = size;', 'gl_PointSize = size * grow;'); };
+  const m = new THREE.Points(g, mat); m.frustumCulled = false; m.renderOrder = 5; world.add(m); return m;
 })();
 function puff(x, y, z, r, g, b, speed, life) {
   const k = puffs.n++ % PUFFS, i = k * 3;
-  puffs.p.set([x, y, z], i); puffs.v.set([(frng() - 0.5) * speed, frng() * speed * 0.6, (frng() - 0.5) * speed], i); puffs.col.set([r, g, b], i); puffs.life[k] = puffs.full[k] = life * (0.6 + frng() * 0.6);
+  puffs.p.set([x, y, z], i); puffs.v.set([(frng() - 0.5) * speed, frng() * speed * 0.6, (frng() - 0.5) * speed], i); puffs.col.set([r, g, b], i); puffs.spark[k] = speed > 4 ? 1 : 0; puffs.life[k] = puffs.full[k] = life * (0.6 + frng() * 0.6);
 }
 function effects(dt) {
   const p = state.p, bx = p.x - Math.sin(p.h) * 1.35, bz = p.z - Math.cos(p.h) * 1.35, rx = -Math.cos(p.h), rz = Math.sin(p.h);
@@ -2044,19 +2047,20 @@ function effects(dt) {
       }
       trailMesh.geometry.attributes.position.needsUpdate = true; trail.last = now;
     } else if (!trail.last) trail.last = now;
-    if (Math.floor(state.t * 30) !== Math.floor((state.t - dt) * 30)) for (const q of now) puff(q[0], 0.85, q[1], 0.93, 0.93, 0.92, 2.4, 0.8);
+    for (const q of now) { const i = puffs.n % PUFFS * 3; puff(q[0], 0.55, q[1], 0.97, 0.97, 0.97, 2.4, 1.05); puffs.v[i] += Math.sin(p.a) * p.v * 0.42; puffs.v[i + 2] += Math.cos(p.a) * p.v * 0.42; } // it is dragged along behind the car
   } else trail.last = null;
   for (let k = 0; k < PUFFS; k++) {
     if (puffs.life[k] <= 0) continue;
     puffs.life[k] -= dt; const i = k * 3, f = Math.max(0, puffs.life[k] / puffs.full[k]);
     for (let q = 0; q < 3; q++) { puffs.p[i + q] += puffs.v[i + q] * dt; puffs.c[k * 4 + q] = puffs.col[i + q]; }
-    puffs.c[k * 4 + 3] = f * 0.7;
+    if (puffs.spark[k]) { puffs.v[i + 1] -= 13 * dt; if (puffs.p[i + 1] < 0.1) { puffs.p[i + 1] = 0.1; puffs.v[i + 1] *= -0.4; } puffs.size[k] = 0.34 + f * 0.3; puffs.c[k * 4 + 3] = Math.min(1, f * 2.5); }
+    else { const drag = 1 - 1.8 * dt; puffs.v[i] *= drag; puffs.v[i + 2] *= drag; puffs.size[k] = 1.3 + (1 - f) * 2.9; puffs.c[k * 4 + 3] = f * 0.72 * Math.min(1, (1 - f) * 7 + 0.3); }
   }
 }
 function drawEffects() {
   const c = trailMesh.geometry.attributes.color;
   for (let k = 0; k < TRAIL; k++) { const f = clamp(1 - (state.t - trail.born[k]) / 6, 0, 1) * 0.6; for (let v = 0; v < 4; v++) c.array[k * 16 + v * 4 + 3] = f; }
-  c.needsUpdate = true; puffMesh.geometry.attributes.position.needsUpdate = puffMesh.geometry.attributes.color.needsUpdate = true;
+  c.needsUpdate = true; puffMesh.geometry.attributes.grow.needsUpdate = puffMesh.geometry.attributes.position.needsUpdate = puffMesh.geometry.attributes.color.needsUpdate = true;
 }
 
 // ---- Drawing ---------------------------------------------------------------------------------------------
