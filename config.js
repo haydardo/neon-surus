@@ -15,27 +15,9 @@ window.CONFIG = {
   turn_fast: { value: 1.25, min: 0.5, max: 3, step: 0.05 },     // rad/s at top speed
   brake_turn: { value: 1.35, min: 1, max: 2, step: 0.05 },      // turn multiplier while braking
   steer_smooth: { value: 9, min: 2, max: 25, step: 0.5 },       // how fast the wheel follows the key, 1/s
-  wheel_lock: { value: 75, min: 45, max: 180, step: 5 },        // degrees of the wheel on the screen for full lock
-  wheel_travel: { value: 62, min: 25, max: 140, step: 1 },      // pixels the thumb slides for full lock, a third more on a tablet
-  wheel_curve: { value: 1.5, min: 1, max: 3, step: 0.1 },       // above 1: small movements turn the car gently, full lock stays full
-  wheel_turn: { value: 1.5, min: 1, max: 2, step: 0.05 },       // times sharper than with keys at full lock, so that a corner fits in the street
-  wheel_smooth: { value: 14, min: 4, max: 40, step: 1 },        // how fast the car follows that wheel, 1/s
-  wheel_assist: { value: 5, min: 0, max: 12, step: 0.5 },       // how fast the nose lines up with the street as the wheel comes back, 1/s
-  wheel_ease: { value: 40, min: 0, max: 60, step: 1 },          // m/s2 the car slows by itself at full lock, so that it makes the corner
-  wheel_ease_speed: { value: 16, min: 10, max: 60, step: 1 },   // down to this speed, m/s
-  wheel_hold: { value: 0.7, min: 0, max: 2, step: 0.05 },      // s the nose waits in line with the new street when the thumb is late; hold on for a U-turn
-  arrow_tap: { value: 0.4, min: 0.1, max: 0.49, step: 0.01 },   // an arrow counts as the wheel turned this far at once: a tap changes lanes
-  arrow_hold: { value: 0.2, min: 0.05, max: 0.8, step: 0.01 },  // s after which it counts as fully turned: held, it takes the next corner
-  help_on: { value: 1, min: 0, max: 1, step: 1 },               // 1: on a phone the car keeps to its street and takes the corner the wheel asks for; 0: the wheel alone
-  help_lean: { value: 0.42, min: 0.1, max: 0.8, step: 0.02 },   // rad the nose turns off the street at most between corners
-  help_follow: { value: 7, min: 2, max: 15, step: 0.5 },        // how fast the nose goes where the wheel points, 1/s
-  help_ask: { value: 0.5, min: 0.2, max: 0.95, step: 0.05 },    // turned past this part of the lock, the wheel asks for the next corner
-  help_turn: { value: 2.3, min: 1, max: 4, step: 0.1 },         // rad/s in that corner
-  help_speed: { value: 19, min: 10, max: 40, step: 1 },         // m/s it takes the corner at
-  help_wait: { value: 2, min: 0.3, max: 5, step: 0.1 },       // s the wheel must be held on after a corner before it asks for another
-  help_late: { value: 9, min: 0, max: 14, step: 1 },            // m past the middle of the crossing where a late thumb is still heard
-  help_far: { value: 60, min: 15, max: 90, step: 1 },           // m before the corner where it starts to slow down for it
-  wheel_slide: { value: 0.55, min: 0.1, max: 1, step: 0.05 },   // turned past this part of the lock, the brake makes the car slide
+  arrow_turn: { value: 1.3, min: 1, max: 2.5, step: 0.05 },     // on a phone an arrow turns the car this many times as sharply as a key, at speed
+  arrow_straight: { value: 5, min: 0, max: 10, step: 0.5 },     // with no arrow held the nose settles along the street, 1/s
+  arrow_angle: { value: 0.6, min: 0, max: 0.78, step: 0.02 },   // rad off the street up to which it does
   wheel_slide_brake: { value: 0.6, min: 0, max: 1, step: 0.05 }, // part of the brake that still works in that slide
   wheel_slide_speed: { value: 14, min: 9, max: 40, step: 1 },   // m/s it needs for that
   grip: { value: 9, min: 3, max: 20, step: 0.5 },               // how fast travel follows the nose, 1/s
