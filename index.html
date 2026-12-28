@@ -140,7 +140,7 @@
   .touch #mbar { padding: 4px 0 0; } .touch #mbar button.ontouch { display: block; height: 28px; padding: 0 12px; font-size: 13px; border-radius: 14px; background: rgba(16,20,27,.6); border: 1px solid rgba(255,255,255,.28); }
   .touch.driving #music.closed { display: none; } /* the road stays clear: the button is in the menus and the pause */
   @media (orientation: portrait) { .touch.video #overlay, .touch.video #overlay.garage { padding-top: 250px; } }
-  @media (orientation: landscape) { .touch.video #music { flex-direction: row-reverse; gap: 6px; } .touch.video #mbar { padding: 0; } .touch.video #overlay, .touch.video #overlay.shop { padding-right: 330px; } .touch.video #overlay.shop > .two { display: block; } .touch.video #overlay.shop > .row { margin-right: 0; } }
+  @media (orientation: landscape) { .touch.video #music { flex-direction: row-reverse; gap: 6px; } .touch.video #mbar { padding: 0; } .touch.video #overlay, .touch.video #overlay.shop { padding-right: 330px; } .touch.video #overlay.shop > .two { display: block; } .touch.video .stats { gap: 9px 10px; grid-template-columns: auto minmax(50px, 150px) auto auto; } .touch.video .stats .up { min-width: 70px; padding: 5px 6px; } .touch.video #overlay.shop > .row { margin-right: 0; } }
   /* Notches and round corners: in its phone app the game site sets how much of each edge they cover. Elsewhere it is 0. */
   #safe { position: fixed; visibility: hidden; pointer-events: none; top: var(--safe-area-inset-top, 0px); right: var(--safe-area-inset-right, 0px); bottom: var(--safe-area-inset-bottom, 0px); left: var(--safe-area-inset-left, 0px); }
   #overlay { border: 0 solid transparent; border-width: var(--safe-area-inset-top, 0px) 0 var(--safe-area-inset-bottom, 0px) var(--safe-area-inset-left, 0px); background-origin: border-box !important; }
@@ -1852,7 +1852,7 @@ function fit() {
   const sw = touch ? Math.max(1, safe.clientWidth) : w; // the width clear of a notch
   W = tall ? Math.round(H * sw / h) : Math.max(1280, Math.round(H * sw / h)); // a phone's HUD takes the whole screen, either way up
   const s = hudScale = Math.min(sw / W, h / H), r = s * Math.min(devicePixelRatio || 1, CHEAP ? 2 : touch ? 2.5 : q.hud);
-  const HH = touch && scene !== 'figures' ? (tall ? videoUp() ? shiftTop() + 150 : 330 : 270) : H; // a phone's HUD is a strip along the top: sharp text, few pixels
+  const HH = touch && scene !== 'figures' ? (tall ? videoUp() ? sideLow() + 80 : 330 : 270) : H; // a phone's HUD is a strip along the top: sharp text, few pixels
   canvas.width = Math.round(W * r); canvas.height = Math.round(HH * r);
   canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(HH * s) + 'px';
   ctx.setTransform(r, 0, 0, r, 0, 0); 
@@ -1951,7 +1951,7 @@ let view = { x: 0, z: 0, half: 265 };
 const mapX = v => MAP.x + (v - view.x + view.half) / (2 * view.half) * MAP.s, mapY = v => MAP.y + (v - view.z + view.half) / (2 * view.half) * MAP.s;
 let mapPic = null, mapKey = '';
 function drawMap() {
-  if (tall) Object.assign(MAP, videoUp() ? { x: 22, y: 158, s: 80 } : { x: W - 92, y: state.phase === 'job' ? 94 : 12, s: 80 });
+  if (tall) Object.assign(MAP, side() ? { x: 12, y: 10 + (state.phase === 'job' ? 160 : 56) * sideZ(), s: 76 * sideZ() } : { x: W - 92, y: state.phase === 'job' ? 100 : 12, s: 80 });
   else if (touch) Object.assign(MAP, { x: 24, y: 88, s: 104 }); else Object.assign(MAP, { x: 24, y: H - 214, s: 190 }); // the thumbs need the corners
   const race = mode === 'race', k = canvas.width / W, key = [mode, track, MAP.s, k].join(), z = MAP.s / 190, half = race ? 265 : 200, all = HALF + 220, per = MAP.s / (2 * half); // per: logical pixels for a metre
   if (key !== mapKey) { // the streets never change: the whole city is drawn once, then a window of it is copied
@@ -1996,31 +1996,39 @@ function turnIcon(x, y, size, turn) { // a plain bent arrow on blue, or a straig
 const metres = d => (d > 95 ? Math.round(d / 10) * 10 : Math.max(0, Math.ceil(d / 5) * 5)) + ' m';
 function drawTurn() { // race: the next corner
   const c = nextTurn(); if (!c || c.d > tune.turn_warn) return;
-  const z = tall ? 0.7 : 1, x = W / 2, y = tall ? videoUp() ? shiftTop() : 104 : touch ? 142 : 20;
+  const z = tall ? 0.7 : 1, x = W / 2, y = tall ? side() ? sideLow() : 104 : touch ? 142 : 20;
   ctx.save(); ctx.translate(x, y); ctx.scale(z, z); card(-88, 0, 176, 72, 20); turnIcon(-78, 10, 52, c); text(metres(Math.max(0, c.d)), 24, 37, 28, '#fff', 'center'); ctx.restore();
 }
 const videoUp = () => touch && music.open; // the friends' version can have a video in a phone's top right corner
-const shiftTop = () => tall && videoUp() ? Math.max(248, 248 / hudScale) : 10, pillTop = () => tall && !videoUp() ? 198 : 0; // upright: the shift on top, then money, speed and map, then the jobs, then the news
-const hudLow = () => !touch ? 136 : tall ? videoUp() ? shiftTop() + 90 : state.phase === 'job' ? 226 : 160 : 136; // labels in the city stay below this line
+const side = () => tall && videoUp(), sideZ = () => Math.min(1, ((innerWidth - 216) / hudScale - 12) / 172), sideLow = () => 252 / hudScale; // upright with the video: everything in a column on its left, the road stays clear
+const pillTop = () => side() ? sideLow() : 210; // upright: the shift on top, then money, speed and map, then the jobs, then the news
+const hudLow = () => !touch ? 136 : tall ? side() ? sideLow() + 28 : state.phase === 'job' ? 240 : 160 : 136; // labels in the city stay below this line
 function drawJobs(mid) { // today's jobs and the next branch, beside the map or under the money
-  if (tall && videoUp()) return;
+  if (side()) return;
   const st = state, b = BRANCHES[wallet.br.length], left = wallet.jobs.some(j => !j.done), rows = left ? wallet.jobs.map(j => { const q = DAILY[j.i], hit = st.jobHit && st.jobHit.i === j.i && st.t - st.jobHit.t < 4; return [jobName(q), j.done ? hit ? '+' + money(q.pay) : T('Tamam', 'Done') : Math.floor(j.n) + '/' + q.goal, j.done, hit]; }) : [[T('Günlük işler', 'Daily jobs'), T('Tamam', 'Done'), true]];
   if (b) rows.push([T('Şube: ', 'Branch: ') + T(b.tr, b.en), wallet.cash >= b.price ? T('Alabilirsin', 'Buy it') : money(wallet.cash) + '/' + money(b.price), wallet.cash >= b.price]);
-  const z = tall ? 0.62 : touch ? clamp((mid - 400) / 330, 0.6, 1.15) : 1, w = 330, h = 27; ctx.save(); ctx.translate(tall ? 12 : touch ? 142 : 20, tall ? 114 : touch ? 92 : 104); ctx.scale(z, z);
+  const z = tall ? 0.62 : touch ? clamp((mid - 400) / 330, 0.6, 1.15) : 1, w = 330, h = 27; ctx.save(); ctx.translate(tall ? 12 : touch ? 142 : 20, tall ? 125 : touch ? 92 : 104); ctx.scale(z, z);
   card(0, 0, w, rows.length * h + 14, 16);
   rows.forEach(([a, c, done, hit], i) => { const y = 7 + h * (i + 0.5); if (hit) card(5, y - h / 2, w - 10, h, 10, 'rgba(46,160,90,.92)'); text(a, 14, y, 15, done && !hit ? '#a9b4be' : '#fff', 'left', 500); text(c, w - 14, y, 15, done && !hit ? '#7fdc9b' : '#fff', 'right', 600); });
   ctx.restore();
 }
 function drawShift(x) { // three cards in a row: what the order pays, where to go, how long the shift still lasts
-  const st = state, z = tall ? Math.min(0.68, (W - 16) / 560) : 1, y = touch ? shiftTop() : 20, pill = pillTop() ? (pillTop() - y) / z : 82, o = st.order, left = Math.max(0, Math.ceil(st.clock)), low = st.clock < 10;
+  const st = state, z = tall ? Math.min(0.68, (W - 16) / 560) : 1, y = touch ? 10 : 20, pill = tall ? (pillTop() - y) / z : 82, o = st.order, left = Math.max(0, Math.ceil(st.clock)), low = st.clock < 10;
   ctx.save(); ctx.translate(x, y); ctx.scale(z, z);
-  card(-275, 0, 132, 72, 20); card(-133, 0, 266, 72, 20, st.turn && st.turn.d < 70 ? 'rgba(47,124,255,.95)' : undefined); card(143, 0, 132, 72, 20, low && Math.floor(st.t * 3) % 2 ? 'rgba(214,48,40,.85)' : undefined);
-  if (o) { text(money(worth()), -209, 29, 29, '#fff', 'center'); card(-257, 53, 96, 6, 3, 'rgba(255,255,255,.22)'); card(-257, 53, Math.max(6, 96 * st.warm), 6, 3, st.warm > 0.55 ? '#ff7a45' : st.warm > 0.2 ? '#ffc062' : '#7db6ff'); }
-  else { text(T('Sipariş', 'No order'), -209, 27, 19, '#fff', 'center', 600); text(T('seç', 'picked'), -209, 49, 16, '#c6ced6', 'center', 500); }
-  const t = st.turn && st.turn.d < 260 ? st.turn : null; turnIcon(-123, 10, 52, t);
-  text(t ? metres(Math.max(0, t.d)) : T('Düz git', 'Straight on'), -57, 26, t ? 29 : 23, '#fff'); text((o ? T('Müşteri ', 'Customer ') : T('Sipariş ', 'Order ')) + metres(st.len), -57, 53, 16, '#c6ced6', 'left', 500);
-  text(String(left), 209, 28, 34, '#fff', 'center'); text(st.worked >= tune.job_shift ? T('son siparişler', 'last orders') : T('saniye', 'seconds'), 209, 54, 15, '#c6ced6', 'center', 500);
-  if (st.plusT > 0) toast(st.plus, 209, 98, 20, 'rgba(46,160,90,.92)');
+  const t = st.turn && st.turn.d < 260 ? st.turn : null, wide = tall && !o ? 142 : 0, far = t ? metres(Math.max(0, t.d)) : T('Düz git', 'Straight on'), to = (o ? T('Müşteri ', 'Customer ') : T('Sipariş ', 'Order ')) + metres(st.len), soon = st.turn && st.turn.d < 70 ? 'rgba(47,124,255,.95)' : undefined, alarm = low && Math.floor(st.t * 3) % 2 ? 'rgba(214,48,40,.85)' : undefined, end = st.worked >= tune.job_shift ? T('son siparişler', 'last orders') : T('saniye', 'seconds');
+  const pay = (x, y, w) => { text(money(worth()), x + w / 2, y + 29, 29, '#fff', 'center'); card(x + 18, y + 53, w - 36, 6, 3, 'rgba(255,255,255,.22)'); card(x + 18, y + 53, Math.max(6, (w - 36) * st.warm), 6, 3, st.warm > 0.55 ? '#ff7a45' : st.warm > 0.2 ? '#ffc062' : '#7db6ff'); };
+  if (side()) { // in the column: the turn, then the clock and what the order pays
+    ctx.save(); ctx.setTransform(ctx.getTransform().scale(1 / z).translate(-x, -y)); ctx.translate(12, y); ctx.scale(sideZ(), sideZ());
+    card(0, 0, 172, 52, 15, soon); turnIcon(8, 8, 36, t); text(far, 54, 19, t ? 21 : 17, '#fff'); text(to, 54, 39, 12, '#c6ced6', 'left', 500);
+    ctx.translate(0, 60); ctx.scale(0.6, 0.6); card(0, 0, 136, 72, 20, alarm); text(String(left), 68, 28, 34, '#fff', 'center'); text(end, 68, 54, 16, '#c6ced6', 'center', 500); if (o) { card(150, 0, 136, 72, 20); pay(150, 0, 136); }
+    if (st.plusT > 0) toast(st.plus, 244, 122, 22, 'rgba(46,160,90,.92)'); ctx.restore();
+  } else {
+    if (o) { card(-275, 0, 132, 72, 20); pay(-275, 0, 132); }
+    card(-133 - wide, 0, 266 + wide, 72, 20, soon); card(143, 0, 132, 72, 20, alarm); turnIcon(-123 - wide, 10, 52, t);
+    text(far, -57 - wide, 26, t ? 29 : 23, '#fff'); text(to, -57 - wide, 53, 16, '#c6ced6', 'left', 500);
+    text(String(left), 209, 28, 34, '#fff', 'center'); text(end, 209, 54, 15, '#c6ced6', 'center', 500);
+    if (st.plusT > 0) toast(st.plus, 209, 98, 20, 'rgba(46,160,90,.92)');
+  }
   if (st.duel && !st.duel.bye && !st.duel.paid) { const d = Math.round(st.duel.len - st.len), front = d >= 0; card(-133, pill, 266, 34, 17, front ? 'rgba(46,160,90,.92)' : 'rgba(224,110,30,.95)'); text(Math.abs(d) < 4 ? T('Yan yanasınız', 'Side by side') : front ? T(`Öndesin, ${d} m`, `You lead by ${d} m`) : T(`Rakip ${-d} m önde`, `Rival leads by ${-d} m`), 0, pill + 18, 17, '#fff', 'center', 600); }
   if (st.held > 0.05) { card(-133, pill, 266, 34, 17); card(-133, pill, Math.max(34, 266 * st.held), 34, 17, 'rgba(224,49,40,.95)'); text(T('Yakalanıyorsun, kaç!', 'Get away!'), 0, pill + 18, 17, '#fff', 'center', 600); }
   ctx.restore();
@@ -2034,12 +2042,12 @@ function drawHud() {
   const kmh = String(Math.round(Math.abs(p.v) * 3.6)), unit = T('km/sa', 'km/h');
   const mid = touch && !tall && videoUp() ? W * 0.4 : W / 2;
   const bar = (x, y, w, h) => { card(x, y, w, h, h / 2, 'rgba(14,18,25,.45)'); card(x, y, Math.max(h, w * st.nitro), h, h / 2, p.boost ? '#fff' : '#2f7cff'); };
-  const boxTop = tall ? videoUp() || !job ? 12 : 64 : touch ? 10 : 20, speedTall = (x, y) => { text(kmh, x, y, 28, '#fff'); ctx.font = `700 28px ${FONT}`; text(unit, x + 5 + ctx.measureText(kmh).width, y + 4, 12, '#fff', 'left', 500); bar(x, y + 20, 80, 6); };
+  const boxTop = tall ? side() ? 10 + (job ? 112 : 0) * sideZ() : !job ? 12 : 70 : touch ? 10 : 20, speedTall = (x, y, q = 1) => { ctx.save(); ctx.translate(x, y); ctx.scale(q, q); text(kmh, 0, 0, 28, '#fff'); ctx.font = `700 28px ${FONT}`; text(unit, 5 + ctx.measureText(kmh).width, 4, 12, '#fff', 'left', 500); bar(0, 20, 80, 6); ctx.restore(); };
   if (tall) { /* beside the money, below */ }
   else if (touch) { const y = job ? 104 : 34; text(kmh, mid - 38, y, 36, '#fff', 'right'); text(unit, mid - 30, y + 6, 17, '#fff', 'left', 500); bar(mid + 28, y - 3, 130, 9); }
   else { text(kmh, W - 84, H - 72, 68, '#fff', 'right', 700); text(unit, W - 76, H - 58, 18, '#fff', 'left', 500); bar(W - 244, H - 32, 220, 9); text('Nitro', W - 254, H - 27, 15, '#fff', 'right', 500); }
   // the race, the shift, or the score
-  const z = tall ? 0.62 : touch ? 0.9 : 1, box = (a, b2, c) => { ctx.save(); ctx.translate(tall ? 12 : touch ? 14 : 20, boxTop); ctx.scale(z, z); ctx.font = `700 32px ${FONT}`; const w = Math.max(132, ctx.measureText(a).width + 36, (ctx.font = `500 16px ${FONT}`, ctx.measureText(b2).width + 36)); card(0, 0, w, 72, 20); text(a, 18, 28, 32, c || '#fff'); text(b2, 18, 54, 16, '#c6ced6', 'left', 500); ctx.restore(); if (tall) videoUp() ? speedTall(16, 92) : speedTall(24 + w * z, boxTop + 16); };
+  const z = tall ? side() ? 0.56 * sideZ() : 0.62 : touch ? 0.9 : 1, box = (a, b2, c) => { ctx.save(); ctx.translate(tall ? 12 : touch ? 14 : 20, boxTop); ctx.scale(z, z); ctx.font = `700 32px ${FONT}`; const w = Math.max(132, ctx.measureText(a).width + 36, (ctx.font = `500 16px ${FONT}`, ctx.measureText(b2).width + 36)); card(0, 0, w, 72, 20); text(a, 18, 28, 32, c || '#fff'); text(b2, 18, 54, 16, '#c6ced6', 'left', 500); ctx.restore(); if (tall) side() ? speedTall(MAP.x + MAP.s + 8, MAP.y + 18 * sideZ(), sideZ()) : speedTall(24 + w * z, boxTop + 16); };
   const next = job && RANKS[rankOf(st.prize) + 1];
   if (job) { box(money(st.prize), next ? T(`Hedef ${money(next[0])}, ${next[1]}`, `Goal ${money(next[0])}, ${next[2]}`) : T('Döner Kralı', 'Kebab King')); drawJobs(mid); }
   else if (st.phase === 'race' || st.phase === 'count' || st.phase === 'done') box(st.place + ' / 4', T('Tur ', 'Lap ') + st.lap + '/' + TRACKS[track].laps + '   ' + clockText(st.raceT));
@@ -2071,7 +2079,7 @@ function drawHud() {
   if (first && !warn && st.phase === 'race' && st.t - st.tipAt > 8) tip = ''; // a racer has seen it by now
   if (touch) { // one small line, off the road: a warning, then news, then the running drift, then a hint that leaves by itself
     const line = warn || (st.msgT > 0 ? st.msg : st.chain > 30 ? 'Drift +' + Math.round(st.chain) : st.t - st.tipAt < 4 ? tip : '');
-    if (line) tall ? toast(line, W / 2, videoUp() ? shiftTop() + (job ? 104 : 74) : !job ? 176 : st.held > 0.05 || st.duel && !st.duel.bye && !st.duel.paid ? 238 : 212, 14) : toast(line, mid, job ? videoUp() ? 204 : 152 : 96, 21);
+    if (line) tall ? toast(line, W / 2, side() ? sideLow() + (st.held > 0.05 || st.duel && !st.duel.bye && !st.duel.paid ? 42 : 14) : !job ? 176 : st.held > 0.05 || st.duel && !st.duel.bye && !st.duel.paid ? 250 : 226, 14) : toast(line, mid, job ? videoUp() ? 204 : 152 : 96, 21);
   } else if (tip) toast(tip, W / 2, H - 56, 20);
 }
 const _v = new THREE.Vector3(); let hudTurn = 0;
