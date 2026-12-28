@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- The game on a phone, always lying down. No page may turn an iPhone's screen, so this one shows the game in a frame and turns that:
+     held upright the frame lies on its side; once the phone turns too, the frame stands straight and nothing reloads. -->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Kebab Drift</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #161c23; touch-action: none; }
+  #oyun { position: fixed; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<iframe id="oyun" title="Kebab Drift" allow="autoplay; fullscreen; encrypted-media; screen-wake-lock"></iframe>
+<script>
+const f = document.getElementById('oyun'), q = new URLSearchParams(location.search); q.set('ic', '1');
+function lay() {
+  const w = innerWidth, h = innerHeight, up = h > w;
+  f.style.width = (up ? h : w) + 'px'; f.style.height = (up ? w : h) + 'px'; f.style.transform = up ? `translateX(${w}px) rotate(90deg)` : 'none';
+}
+lay(); addEventListener('resize', lay); addEventListener('orientationchange', () => setTimeout(lay, 300));
+for (const t of ['gesturestart', 'touchmove']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
+f.onload = () => f.contentWindow.focus(); f.src = 'index.html?' + q;
+</script>
+</body>
+</html>

@@ -7,6 +7,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
+<script>
+if (window === window.top && Math.min(screen.width, screen.height) < 600 && (matchMedia('(pointer: coarse)').matches || /Android|iPhone|Mobile/i.test(navigator.userAgent)) && !/[?&](manual|dik)=1/.test(location.search)) location.replace('yatay.html' + location.search);
+</script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Kebab Drift</title>
 <style>
@@ -66,17 +69,18 @@
     background: rgba(28,35,43,.6); border: 2px solid rgba(235,240,245,.7); border-radius: 14px; touch-action: none; }
   #touch button.on { background: rgba(255,198,46,.55); border-color: #fff; }
   /* A steering wheel for the left thumb; nitro over two pedals for the right one. The sizes are in the variables. */
-  #touch { --wheel: 152px; --ped: 92px; --nit: 50px; --col: 84px; --gap: 8px; --x: 14px; --y: 14px; --font: 17px; }
-  #steer { position: fixed; left: var(--x); bottom: var(--y); width: var(--wheel); height: var(--wheel); border-radius: 50%; touch-action: none; }
-  #steer svg { display: block; width: 100%; height: 100%; overflow: visible; transition: transform .16s ease-out; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); pointer-events: none; } #steer.on svg { transition: none; }
+  #touch { --wheel: 112px; --ped: 92px; --nit: 50px; --col: 84px; --gap: 8px; --x: 14px; --y: 14px; --font: 17px; }
+  #steer { position: fixed; left: 0; bottom: 0; width: 42vw; height: calc(var(--y) + var(--wheel) + 6px); touch-action: none; } /* the thumb may land anywhere in it */
+  #steer svg { position: absolute; left: var(--x); bottom: var(--y); width: var(--wheel); height: var(--wheel); overflow: visible; transition: transform .16s ease-out; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); pointer-events: none; } #steer.on svg { transition: none; }
   #steer .rim { fill: none; stroke: rgba(16,20,27,.8); stroke-width: 15; } #steer .edge { fill: none; stroke: rgba(255,255,255,.5); stroke-width: 1.5; } #steer .in { fill: rgba(16,20,27,.8); } #steer .mark { fill: none; stroke: #f2542d; stroke-width: 15; } #steer .hub { fill: #f2542d; }
   #steer.slide .rim { stroke: rgba(242,84,45,.85); } #steer.slide .mark { stroke: #fff; }
   #pads { position: fixed; right: var(--x); bottom: var(--y); display: grid; grid-template-columns: var(--col) var(--col); gap: var(--gap); touch-action: none; }
   #touch #pads button { position: static; width: 100%; height: var(--ped); font-size: var(--font); } #touch #pads #tnitro { grid-column: 1 / 3; height: var(--nit); } #touch #pads #tgas { font-size: calc(var(--font) * 1.25); }
   #touch #pads #tbrake.slide { background: rgba(242,150,30,.85); }
-  @media (orientation: landscape) and (max-height: 599px) { #touch { --col: 78px; } #pads { grid-template-columns: repeat(3, var(--col)); } #touch #pads #tnitro { grid-column: auto; height: var(--ped); } } /* one row: the friends' version has a video above it */
+  @media (orientation: landscape) and (max-height: 599px) { #touch { --col: 76px; --wheel: clamp(92px, 100vh - 188px, 112px); --y: clamp(8px, 100vh - 282px, 14px); --ped: clamp(56px, 100vh - 210px, 92px); } #pads { grid-template-columns: repeat(3, var(--col)); } #touch #pads #tnitro { grid-column: auto; height: var(--ped); } } /* one row: the friends' version has a video above it */
   #touch .small { height: 34px; padding: 0 10px; font-size: 14px; border-radius: 8px; bottom: calc(var(--y) + var(--wheel) + 10px); }
   #touch #tpause { left: var(--x); } #touch #treset { left: calc(var(--x) + 90px); }
+  @media (orientation: landscape) and (max-height: 599px) { #touch #tpause { left: calc(var(--map, 100px) + 22px); } #touch #treset { left: calc(var(--map, 100px) + 114px); } } /* beside the map */
   #touch #trace { right: 270px; top: 28%; padding: 12px 24px; font-size: 21px; color: #1c0d06; background: var(--hot); border: 0; white-space: nowrap; }
   #touch #trace[hidden] { display: none; }
   @media (max-height: 710px) {
@@ -93,7 +97,7 @@
     .touch .mode[aria-pressed=false] span { display: none; }
     .touch h1 { font-size: 50px; } .touch .modes { flex-direction: column; margin: 12px 0; gap: 10px; } .touch .mode { flex: none; padding: 10px 14px; } .touch .mode span { font-size: 16px; } .touch p { font-size: 17px; }
     .touch .row { gap: 8px; } .touch .alt { font-size: 17px; padding: 12px 14px; }
-    #touch { --wheel: min(44vw, 176px); --col: min(21vw, 86px); --ped: 100px; --nit: 54px; --gap: 7px; --x: 12px; --y: 18px; } #touch .small { height: 32px; padding: 0 8px; font-size: 12px; } #touch #treset { left: calc(var(--x) + 74px); }
+    #touch { --wheel: min(33vw, 128px); --col: min(21vw, 86px); --ped: 100px; --nit: 54px; --gap: 7px; --x: 12px; --y: 18px; } #touch .small { height: 32px; padding: 0 8px; font-size: 12px; } #touch #treset { left: calc(var(--x) + 74px); }
     #touch #trace { right: auto; left: 50%; top: 44%; transform: translateX(-50%); }
   }
   @media (max-height: 345px) and (max-width: 640px) { .touch #overlay .ontouch, .touch .laps { display: none; } .touch h1 { font-size: 34px; } .touch h2 { font-size: 26px; margin-bottom: 2px; } .touch .go { white-space: nowrap; font-size: 18px !important; } }
@@ -112,7 +116,7 @@
   h3 { margin: 12px 0 6px; font-size: 15px; font-weight: 600; color: var(--dim); } .rows { display: grid; gap: 6px; margin: 0 0 10px; } .rows > div { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; min-height: 26px; background: rgba(255,255,255,.08); border-radius: 12px; font-size: 16px; }
   .rows span { flex: 1; } .rows small { display: block; font-size: 13px; color: var(--dim); } .rows .alt, .touch .rows .alt { padding: 7px 12px; font-size: 14px; border-radius: 9px; } .rows .alt:disabled { opacity: .5; } .rows em { padding: 0 8px; font-size: 14px; } .rows i { width: 74px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; } .rows u { display: block; height: 100%; background: #7fdc9b; }
   .earned { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; } .earned b { font-size: 30px; letter-spacing: -.03em; }
-  @media (orientation: portrait) and (max-height: 620px) { #touch { --wheel: min(44vw, 150px); --ped: 82px; --nit: 46px; --y: 12px; } }
+  @media (orientation: portrait) and (max-height: 620px) { #touch { --wheel: min(33vw, 110px); --ped: 82px; --nit: 46px; --y: 12px; } }
   #touch button { border-radius: 20px; border: 1px solid rgba(255,255,255,.28) !important; background: rgba(16,20,27,.5); font-weight: 600; } #touch button.on { background: rgba(255,255,255,.4); } #touch #tgas { background: rgba(242,84,45,.72); } #touch #tnitro { background: rgba(47,124,255,.6); } #touch #trace { background: #f2542d; color: #fff; }
   @media (max-height: 710px) { h1 { font-size: 38px; } h2 { font-size: 28px; } .mode b { font-size: 16px; } .mode span { font-size: 13px; } .go { font-size: 18px; } .alt { font-size: 14px; } .tracks .alt { font-size: 13px; } .keys { font-size: 13px; } p { font-size: 14px; } .rows { gap: 4px; } .rows > div { padding: 4px 6px 4px 12px; font-size: 14px; } h3 { margin: 6px 0 4px; } }
   @media (min-width: 620px) { .touch #overlay.shop { padding-right: 24px; } #overlay.shop > .two { max-width: 900px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } #overlay.shop { background: rgba(13,17,23,.82); } }
@@ -127,11 +131,11 @@
     .touch #overlay .row > button { min-height: 44px; } .touch #overlay.shop > .row { bottom: -16px; margin: 0 -20px; padding: 8px 20px 16px; } .touch #overlay.shop > .row > .go { flex: 1 1 60%; }
   }
   .gain { position: fixed; left: 0; top: 0; z-index: 3; padding: .3em .7em; border-radius: 99px; background: #22a55b; color: #fff; font-weight: 800; font-size: clamp(30px, 4vmax, 52px); line-height: 1; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 18px rgba(0,0,0,.35); }
-  .gain.cash { background: #e8622c; }
+  .gain.cash { background: #e8622c; } @media (max-height: 599px) { .gain { font-size: clamp(19px, 6.5vh, 30px); } }
   /* YouTube's player: always in sight, with nothing over it */
-  #music { position: fixed; z-index: 2; top: 16px; right: 16px; width: 256px; background: #222a33; border: 1px solid #55626e; border-radius: 4px; overflow: hidden;
+  #music { position: fixed; z-index: 2; top: 16px; right: 16px; width: 200px; background: #222a33; border: 1px solid #55626e; border-radius: 4px; overflow: hidden;
     opacity: .999; /* not fully opaque: the browser then draws the 3D canvas behind it, and leaves no black hole in it */ }
-  #ytbox, #ytbox iframe { display: block; width: 256px; height: 200px; border: 0; background: #161c23; }
+  #ytbox, #ytbox iframe { display: block; width: 200px; height: 200px; /* the smallest YouTube allows */ border: 0; background: #161c23; }
   #ytmsg { box-sizing: border-box; height: 200px; padding: 18px; display: flex; flex-direction: column; justify-content: center; font-size: 17px; line-height: 1.35; color: var(--dim); }
   #ytmsg a { color: var(--sun); }
   #mbar { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
@@ -142,10 +146,11 @@
   .touch #music.closed #ytbox, .touch #mute, .touch #mbar input { display: none; }
   .touch #ytbox, .touch #ytbox iframe, .touch #ytmsg { width: 200px; height: 200px; } .touch #ytbox { border-radius: 12px; overflow: hidden; } .touch #ytmsg { font-size: 15px; }
   .touch #mbar { padding: 4px 0 0; } .touch #mbar button.ontouch { display: block; height: 28px; padding: 0 12px; font-size: 13px; border-radius: 14px; background: rgba(16,20,27,.6); border: 1px solid rgba(255,255,255,.28); }
-  .touch.driving #music.closed { top: calc(25vh + 5px + var(--safe-area-inset-top, 0px)); } .touch.driving #music.closed #mbar { padding: 0; } @media (orientation: landscape) { .touch.driving #music.closed { top: calc(8px + var(--safe-area-inset-top, 0px)); } } /* upright it sits under the map, clear of the cards */
+  .touch.driving #music.closed { top: auto; bottom: calc(190px + var(--safe-area-inset-bottom, 0px)); } @media (orientation: portrait) and (max-height: 620px) { .touch.driving #music.closed { bottom: calc(158px + var(--safe-area-inset-bottom, 0px)); } } .touch.driving #music.closed #mbar { padding: 0; } @media (orientation: landscape) { .touch.driving #music.closed { top: calc(8px + var(--safe-area-inset-top, 0px)); bottom: auto; } } /* upright it sits over the nitro button, clear of the map */
   @media (min-width: 600px) and (min-height: 600px) { .touch #mbar button.ontouch { height: 44px; padding: 0 20px; font-size: 18px; border-radius: 22px; } }
-  @media (min-width: 600px) and (min-height: 600px) and (orientation: portrait) { .touch.driving #music.closed { top: calc(max(25vh + 24px, min(35vw, 29.2vh) + 1.7vh + 10px) + var(--safe-area-inset-top, 0px)); } } /* under the bigger map */
+  @media (min-width: 600px) and (min-height: 600px) and (orientation: portrait) { .touch.driving #music.closed { bottom: auto; top: calc(max(25vh + 24px, min(35vw, 29.2vh) + 1.7vh + 10px) + var(--safe-area-inset-top, 0px)); } } /* under the bigger map */
   @media (orientation: portrait) { .touch.video #overlay, .touch.video #overlay.garage { padding-top: 250px; } }
+  @media (orientation: landscape) and (max-height: 599px) { .touch.video #touch { --ped: clamp(48px, 100vh - 228px, 92px); } } @media (orientation: landscape) and (max-height: 599px) and (min-width: 730px) { .touch.video.driving #music { align-items: flex-start; } } /* the pedals end below the video, its button leaves the road */
   @media (orientation: landscape) { .touch.video #music { flex-direction: row-reverse; gap: 6px; } .touch.video #mbar { padding: 0; } .touch.video #overlay, .touch.video #overlay.shop { padding-right: 330px; } .touch.video #overlay.shop > .two { display: block; } .touch.video .stats { gap: 9px 10px; grid-template-columns: auto minmax(50px, 150px) auto auto; } .touch.video .stats .up { min-width: 70px; padding: 5px 6px; } .touch.video #overlay.shop > .row { margin-right: 0; } }
   /* Notches and round corners: in its phone app the game site sets how much of each edge they cover. Elsewhere it is 0. */
   #safe { position: fixed; visibility: hidden; pointer-events: none; top: var(--safe-area-inset-top, 0px); right: var(--safe-area-inset-right, 0px); bottom: var(--safe-area-inset-bottom, 0px); left: var(--safe-area-inset-left, 0px); }
@@ -156,7 +161,7 @@
   @media (orientation: landscape) { #touch #trace { margin-right: var(--safe-area-inset-right, 0px); } }
   @media (orientation: portrait) { #overlay { border-right-width: var(--safe-area-inset-right, 0px); } }
   @media (min-width: 600px) and (min-height: 600px) { /* a tablet: buttons for whole thumbs, a little higher, where the hands hold it */
-    #touch { --wheel: min(38vw, 290px); --col: min(19vw, 146px); --ped: 172px; --nit: 96px; --gap: 12px; --x: 24px; --y: 44px; --font: 23px; } #touch button { border-radius: 28px; }
+    #touch { --wheel: min(27vw, 205px); --col: min(19vw, 146px); --ped: 172px; --nit: 96px; --gap: 12px; --x: 24px; --y: 44px; --font: 23px; } #touch button { border-radius: 28px; }
     #touch .small { height: 54px; padding: 0 14px; font-size: 17px; border-radius: 18px; } #touch #tpause { min-width: 112px; } #touch #treset { left: calc(var(--x) + 124px); }
     #touch #trace { padding: 18px 34px; font-size: 26px; }
   }
@@ -190,7 +195,7 @@ addEventListener('error', e => {
 });
 </script>
 <script src="vendor/three.js?v=05a2ff32"></script>
-<script src="config.js?v=54c3bfe5"></script>
+<script src="config.js?v=7254eee3"></script>
 <script>
 'use strict';
 // ---- Built to be checked ----------------------------------------------------------------
@@ -266,15 +271,14 @@ function setTouch(on) { touch = on; root.classList.toggle('touch', on); }
 const releases = [];
 let wheel = 0, wheelSlide = false; // the wheel on the screen, -1 (left) to 1 (right); with it turned, the brake throws the car into a slide
 {
-  const steer = document.getElementById('steer'), face = steer.firstElementChild; let finger = null, turned = 0, last = 0, lastX = 0, rim = true;
+  const steer = document.getElementById('steer'), face = steer.firstElementChild; let finger = null, turned = 0, lastX = 0, lastY = 0, grip = 0;
   const show = () => { face.style.transform = `rotate(${turned}deg)`; const a = Math.abs(turned) / tune.wheel_lock; wheel = Math.sign(turned) * clamp((a - 0.04) / 0.96, 0, 1); };
-  const angle = e => { const b = steer.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2; return { deg: Math.atan2(y, x) * 180 / Math.PI, far: Math.hypot(x, y) / (b.width / 2), size: b.width }; };
   const off = () => { finger = null; turned = 0; steer.classList.remove('on'); show(); };
-  steer.addEventListener('pointerdown', e => { if (finger !== null) return; e.preventDefault(); finger = e.pointerId; try { steer.setPointerCapture(finger); } catch (_) { /* the finger already left */ } const q = angle(e); rim = q.far > 0.45; last = q.deg; lastX = e.clientX; steer.classList.add('on'); });
-  steer.addEventListener('pointermove', e => { // held by the rim it goes round with the thumb; held in the middle a slide to the side turns it
-    if (e.pointerId !== finger) return; const q = angle(e); let d = 0;
-    if (rim) { if (q.far > 0.25) d = ((q.deg - last + 540) % 360) - 180; } else d = (e.clientX - lastX) / (q.size * 0.42) * tune.wheel_lock;
-    last = q.deg; lastX = e.clientX; turned = clamp(turned + d, -tune.wheel_lock, tune.wheel_lock); show();
+  // The thumb goes down anywhere on the left and slides to the side. Held by its left or right rim, pulling it up or down turns it too.
+  steer.addEventListener('pointerdown', e => { if (finger !== null) return; e.preventDefault(); finger = e.pointerId; try { steer.setPointerCapture(finger); } catch (_) { /* the finger already left */ } const b = face.parentElement.querySelector('svg').getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 2 - 1, y = (e.clientY - b.top) / b.height * 2 - 1; grip = Math.abs(x) > 0.6 && Math.hypot(x, y) < 1.2 ? Math.sign(x) * 0.7 : 0; lastX = e.clientX; lastY = e.clientY; steer.classList.add('on'); });
+  steer.addEventListener('pointermove', e => {
+    if (e.pointerId !== finger) return; const d = (e.clientX - lastX + (e.clientY - lastY) * grip) / (tune.wheel_travel * (pad() ? 1.35 : 1)) * tune.wheel_lock;
+    lastX = e.clientX; lastY = e.clientY; turned = clamp(turned + d, -tune.wheel_lock, tune.wheel_lock); show();
   });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) steer.addEventListener(t, e => { if (e.pointerId === finger) off(); });
   releases.push(off);
@@ -401,7 +405,7 @@ const music = (() => {
   }
   function apply() {
     btn.textContent = on ? T('Şarkıyı sustur', 'Mute the song') : T('Şarkıyı aç', 'Unmute the song');
-    shut.textContent = closed ? T('Şarkıyı aç', 'Open the song') : T('Şarkıyı kapat', 'Close the song');
+    shut.textContent = closed ? T('Şarkıyı aç', 'Open the song') : T('Kapat', 'Close');
     panel.classList.toggle('closed', closed); root.classList.toggle('video', touch && !closed);
     if (!ready) return;
     on && !hush ? player.unMute() : player.mute();
@@ -432,7 +436,7 @@ const music = (() => {
       if (failed) return;
       box.innerHTML = '<div id="yt"></div>';
       player = new YT.Player('yt', {
-        width: 256, height: 200, videoId: ID, playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+        width: 200, height: 200, videoId: ID, playerVars: { playsinline: 1, rel: 0, origin: location.origin },
         events: {
           onReady: () => { ready = true; clearTimeout(wait); apply(); if (want) player.playVideo(); },
           onStateChange: e => { if (e.data === YT.PlayerState.ENDED) { player.seekTo(0, true); player.playVideo(); } },
@@ -717,7 +721,7 @@ const slideReady = p => touch && !p.air && p.v > tune.wheel_slide_speed && (whee
 function driveCar(p, dt, locked) {
   const car = myRide();
   p.ox = p.x; p.oz = p.z; p.oy = p.y; p.oh = p.h;
-  const keys = (held('ArrowRight', 'KeyD') ? 1 : 0) - (held('ArrowLeft', 'KeyA') ? 1 : 0), right = locked ? 0 : keys || wheel;
+  const keys = (held('ArrowRight', 'KeyD') ? 1 : 0) - (held('ArrowLeft', 'KeyA') ? 1 : 0), right = locked ? 0 : keys || Math.sign(wheel) * Math.abs(wheel) ** tune.wheel_curve;
   wheelSlide = !locked && slideReady(p) && held('ArrowDown'); // on a phone: the brake in a corner is the drift, and it keeps the gas on
   p.braking = held('ArrowDown', 'KeyS') && !wheelSlide;
   p.gas = held('ArrowUp', 'KeyW') || (touch && !p.braking && held('Space', 'KeyN')) || wheelSlide; // on a phone nitro keeps the gas on: one thumb is enough
@@ -741,9 +745,17 @@ function driveCar(p, dt, locked) {
     let turn = lerp(tune.turn_slow, tune.turn_fast, clamp(speed / tune.top_speed, 0, 1)) * Math.max(p.gas ? 0.35 : 0, Math.min(1, speed / 7)); // nose to a wall, the gas still swings it free
     if (sliding) turn = tune.drift_turn;
     else if (p.braking && p.v > 0) turn *= tune.brake_turn;
-    p.h -= p.steer * turn * Math.sign(p.v || 1) * dt;
-    if (touch && !keys && !sliding && p.v > 8) { // the wheel near its middle: the nose eases into line with the street. Every street runs along an axis
-      const off = wrapA(Math.round(p.h / (Math.PI / 2)) * Math.PI / 2 - p.h), k = clamp(1 - Math.abs(wheel) / 0.35, 0, 1) * clamp((0.6 - Math.abs(off)) / 0.25, 0, 1); p.h += off * k * damp(tune.wheel_assist, dt);
+    if (touch && !keys && !sliding) turn *= lerp(1, tune.wheel_turn, Math.abs(p.steer));
+    const h0 = p.h; p.h -= p.steer * turn * Math.sign(p.v || 1) * dt;
+    if (touch && !keys) { // a corner on a phone: once the nose is in line with the new street it waits there a moment, so a late thumb does not swing it into the wall
+      const a = Math.abs(wheel), way = -Math.sign(wheel), c = p.corner;
+      if (a < 0.4 || p.v < 5 || c && c.way !== way) p.corner = null;
+      else if (!c && a > 0.5) { const q = Math.PI / 2; let to = Math.round(h0 / q) * q; if ((to - h0) * way < 0.7) to += way * q; p.corner = { way, to, wait: tune.wheel_hold }; }
+      else if (c && c.wait > 0 && (p.h - c.to) * way >= 0) { p.h = Math.abs(h0 - c.to) < 0.12 ? c.to : p.h; c.wait -= dt; }
+    }
+    if (touch && !keys && !sliding && p.v > 8) { // the less the wheel is turned, the more the nose eases into line with the street. Every street runs along an axis
+      const off = wrapA(Math.round(p.h / (Math.PI / 2)) * Math.PI / 2 - p.h), a = Math.abs(wheel); p.h += off * clamp(1 - a / 0.75, 0, 1) * clamp((0.78 - Math.abs(off)) / 0.2, 0, 1) * damp(tune.wheel_assist, dt);
+      if (a > 0.6 && !p.boost && p.v > tune.wheel_ease_speed) p.v = Math.max(tune.wheel_ease_speed, p.v - tune.wheel_ease * (a - 0.6) / 0.4 * dt - (p.gas ? tune.accel * car.accel * Math.max(0, 1.04 - (p.v / top) ** 2) * (a - 0.6) / 0.4 * dt : 0));
     }
     // Travel follows the nose: fast with grip, slowly in a slide. The slide is capped, so it never spins.
     let slip = wrapA(p.h - p.a);
@@ -968,15 +980,16 @@ for (let i = 0; i < N; i++) for (let j = 0; j < N - 1; j++) for (const [x, z, al
 }
 for (const q of RAMPS) KEBABS.push({ x: q.x, z: q.z, y: tune.ramp_height + 1.6, big: true, back: 0 });
 function setKebabs() { for (const k of KEBABS) k.back = 0; }
-// What a kebab or a delivery gave: it pops up over the car and flies to the card it is added to.
+// What a kebab or a delivery gave: it pops up beside the car, never on the road ahead, and flies to the card it is added to.
 const cardAt = { clock: null, cash: null }; // where those cards are on the screen, in page pixels
 function markCard(name, x, y) { const m = ctx.getTransform(), k = canvas.clientWidth / canvas.width, b = canvas.getBoundingClientRect(); cardAt[name] = [b.left + (m.a * x + m.e) * k, b.top + (m.d * y + m.f) * k]; }
 function flyGain(label, name) {
-  const p = state.p, to = cardAt[name], v = new THREE.Vector3(p.x, p.y + 3.4, p.z).project(camera); if (!to || v.z > 1 || !document.body.animate) return;
-  for (const e of document.querySelectorAll('.gain')) if (e.dataset.name === name && e.getAnimations().some(a => a.currentTime < 420)) e.remove(); // the newer one takes over
+  const p = state.p, to = cardAt[name], v = new THREE.Vector3(p.x, p.y + 0.7, p.z).project(camera); if (!to || v.z > 1 || !document.body.animate) return;
+  for (const e of document.querySelectorAll('.gain')) if (e.dataset.name === name && e.getAnimations().some(a => a.currentTime < 380)) e.remove(); // the newer one takes over
   const e = document.createElement('div'); e.className = 'gain ' + name; e.dataset.name = name; e.textContent = label; document.body.append(e);
-  const at = (x, y, k) => `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${k})`, x = (v.x + 1) / 2 * innerWidth, y = clamp((1 - v.y) / 2, 0.24, 0.6) * innerHeight;
-  e.animate([{ transform: at(x, y + 24, 0.3), opacity: 0 }, { transform: at(x, y, 1.2), opacity: 1, offset: 0.14 }, { transform: at(x, y, 1), opacity: 1, offset: 0.24 }, { transform: at(x, y - 10, 1), opacity: 1, offset: 0.62, easing: 'cubic-bezier(.5,0,.8,.5)' }, { transform: at(to[0], to[1], 0.5), opacity: 0.6 }], { duration: 1200, fill: 'forwards' }).onfinish = () => e.remove();
+  const at = (x, y, k) => `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${k})`, cx = (v.x + 1) / 2 * innerWidth, half = e.offsetWidth / 2, side = to[0] < cx ? -1 : 1;
+  const x = clamp(cx + side * (innerHeight * 0.13 + half), half + 8, innerWidth - half - 8 - (videoUp() && !tall ? 212 : 0)), y = clamp((1 - v.y) / 2, 0.3, touch && !tall && !pad() ? 0.55 : 0.75) * innerHeight + (name === 'cash' ? e.offsetHeight + 8 : 0);
+  e.animate([{ transform: at(x, y + 14, 0.4), opacity: 0 }, { transform: at(x, y, 1), opacity: 1, offset: 0.14 }, { transform: at(x, y, 0.9), opacity: 1, offset: 0.45, easing: 'cubic-bezier(.5,0,.8,.5)' }, { transform: at(to[0], to[1], 0.5), opacity: 0.6 }], { duration: 850, fill: 'forwards' }).onfinish = () => e.remove();
 }
 function eatKebabs() {
   const st = state, p = st.p;
@@ -1664,7 +1677,7 @@ function drawKebabs() { // only those near enough to see
   });
   kebabMesh.count = n; kebabMesh.instanceMatrix.needsUpdate = true; drawGifts();
 }
-// Over each kebab on a shift: what it gives. The time while the clock can still take it, else the cash.
+// Over each kebab on a shift: what it gives. Close to the car it shrinks away, so it never hides the road. The time while the clock can still take it, else the cash.
 const gifts = [false, true].map(big => {
   const c = document.createElement('canvas'); c.width = 256; c.height = 96; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.9, 1.09), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false }), KEBABS.length); m.frustumCulled = false; m.count = 0; m.renderOrder = 4; world.add(m); return { m, c, t, big, text: '' };
@@ -1678,7 +1691,7 @@ function drawGifts() {
         let x = 128; if (time) { g.strokeStyle = '#fff'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.arc(54, 48, 22, 0, 7); g.moveTo(54, 35); g.lineTo(54, 48); g.lineTo(63, 53); g.stroke(); x = 158; }
         g.fillStyle = '#fff'; g.font = `800 52px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x, 51); q.t.needsUpdate = true; }
       for (const k of KEBABS) { if (k.big !== q.big || k.back > st.t) continue; const d = Math.hypot(k.x - p.x, k.z - p.z); if (d > 110) continue;
-        _k.position.set(k.x, k.y + (k.big ? 4.1 : 3.3), k.z); _k.quaternion.copy(camera.quaternion); _k.scale.setScalar(clamp((110 - d) / 20, 0.01, 1) * (0.95 + d / 45)); _k.updateMatrix(); q.m.setMatrixAt(n++, _k.matrix); }
+        _k.position.set(k.x, k.y + (k.big ? 4.1 : 3.3), k.z); _k.quaternion.copy(camera.quaternion); _k.scale.setScalar(clamp((110 - d) / 20, 0.01, 1) * clamp((d - 10) / 14, 0.01, 1) * (0.95 + d / 45)); _k.updateMatrix(); q.m.setMatrixAt(n++, _k.matrix); }
     }
     q.m.count = n; q.m.visible = n > 0; q.m.instanceMatrix.needsUpdate = true;
   }
@@ -2065,8 +2078,10 @@ function fit() {
   tall = touch && h > w;
   const sw = touch ? Math.max(1, safe.clientWidth) : w; // the width clear of a notch
   W = tall ? Math.round(H * sw / h) : Math.max(1280, Math.round(H * sw / h)); // a phone's HUD takes the whole screen, either way up
-  const s = hudScale = Math.min(sw / W, h / H), r = s * Math.min(devicePixelRatio || 1, CHEAP ? 2 : touch ? 2.5 : q.hud);
-  const HH = touch && scene !== 'figures' ? (tall ? videoUp() ? sideLow() + 80 : 330 : pad() ? 300 : 270) : H; // a phone's HUD is a strip along the top: sharp text, few pixels
+  if (touch && !tall && !pad()) W = Math.max(1280, Math.round(sw / 0.56)); // a phone on its side: the browser's bars may leave very little height, the text must not shrink with it
+  const s = hudScale = touch && !tall && !pad() ? sw / W : Math.min(sw / W, h / H), r = s * Math.min(devicePixelRatio || 1, CHEAP ? 2 : touch ? 3 : q.hud);
+  const HH = touch && scene !== 'figures' ? (tall ? videoUp() ? sideLow() + (pad() ? 80 : sideMap() + 70) : 330 : 300) : H; // a phone's HUD is a strip along the top: sharp text, few pixels
+  if (touch && !tall && !pad()) root.style.setProperty('--map', Math.round(sideways() * s) + 'px'); // the two small buttons stand beside the map
   canvas.width = Math.round(W * r); canvas.height = Math.round(HH * r);
   canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(HH * s) + 'px';
   ctx.setTransform(r, 0, 0, r, 0, 0); 
@@ -2100,9 +2115,9 @@ if (window.ResizeObserver) new ResizeObserver(() => { if (touch) fit(); }).obser
 
 const overlay = document.getElementById('overlay'); let shown = '';
 const clockText = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
-const KEYS = () => T(`<p class="ontouch">Virajda direksiyon çevrikken FREN'e bas: araba kayar, nitro dolar. Yan çevirirsen yolu daha geniş görürsün.</p><div class="keys onkeys"><b>Yön tuşları / WASD</b><span>sür, fren yap, dön</span><b>Space</b><span>basılı tut, drift at (nitroyu doldurur)</span>
+const KEYS = () => T(`<p class="ontouch">Virajda direksiyon çevrikken FREN'e bas: araba kayar, nitro dolar.</p><div class="keys onkeys"><b>Yön tuşları / WASD</b><span>sür, fren yap, dön</span><b>Space</b><span>basılı tut, drift at (nitroyu doldurur)</span>
   <b>N</b><span>nitro</span><b>R</b><span>yola geri dön</span><b>P / M</b><span>duraklat / bütün sesi kapat</span></div>`,
-  `<p class="ontouch">Press BRAKE with the wheel turned to drift, which fills the nitro. Turn the phone sideways to see more road.</p><div class="keys onkeys"><b>Arrows / WASD</b><span>drive, brake, steer</span><b>Space</b><span>hold to drift (fills the nitro)</span>
+  `<p class="ontouch">Press BRAKE with the wheel turned to drift, which fills the nitro.</p><div class="keys onkeys"><b>Arrows / WASD</b><span>drive, brake, steer</span><b>Space</b><span>hold to drift (fills the nitro)</span>
   <b>N</b><span>nitro</span><b>R</b><span>back to the road</span><b>P / M</b><span>pause / all sound off</span></div>`);
 const LOCK = '<svg viewBox="0 0 20 24"><path d="M5 11V7a5 5 0 0 1 10 0v4"/><path d="M2 11h16v11H2z" fill="currentColor"/></svg>';
 let sceneWas = '';
@@ -2166,10 +2181,13 @@ const mapX = v => MAP.x + (v - view.x + view.half) / (2 * view.half) * MAP.s, ma
 let mapPic = null, mapKey = '';
 // A tablet has room for a real map. Upright it takes the top right corner and the cards move left; sideways it stands over the wheel.
 const pad = () => touch && innerWidth >= 600 && innerHeight >= 600, padMap = () => clamp(Math.round(W * 0.35), 170, 210), padCards = () => (W - padMap() - 34) / 560;
+// A phone upright: right of the money and the jobs, or under the open video. Sideways: over the wheel, as big as fits.
+const sideways = () => clamp((innerHeight - clamp(innerHeight - 188, 92, 112) - 24) / hudScale - 88, 104, 200);
+const upMap = () => { const job = state.phase === 'job', s = Math.min(136, W - 266); return !job ? { x: W - 132, y: 12, s: 120 } : s > 104 ? { x: W - 12 - s, y: 68, s } : { x: W - 12 - Math.min(106, W - 233), y: 100, s: Math.min(106, W - 233) }; }, sideMap = () => 112 / hudScale;
 function drawMap() {
   if (pad()) Object.assign(MAP, tall ? side() ? { x: 200, y: 10, s: clamp((innerWidth - 216) / hudScale - 212, 76, 155) } : { x: W - padMap() - 12, y: 12, s: padMap() } : { x: 24, y: 88, s: clamp((innerHeight - 408) / hudScale - 88, 104, 200) });
-  else if (tall) Object.assign(MAP, side() ? { x: 12, y: 10 + (state.phase === 'job' ? 160 : 56) * sideZ(), s: 76 * sideZ() } : { x: W - 92, y: state.phase === 'job' ? 100 : 12, s: 80 });
-  else if (touch) Object.assign(MAP, { x: 24, y: 88, s: 104 }); else Object.assign(MAP, { x: 24, y: H - 214, s: 190 }); // the thumbs need the corners
+  else if (tall) Object.assign(MAP, side() ? { x: W - 12 - sideMap(), y: sideLow() + 62, s: sideMap() } : upMap());
+  else if (touch) Object.assign(MAP, { x: 24, y: 88, s: sideways() }); else Object.assign(MAP, { x: 24, y: H - 214, s: 190 }); // the thumbs need the corners
   const race = mode === 'race', k = canvas.width / W, key = [mode, track, MAP.s, k].join(), z = MAP.s / 190, half = race ? 265 : 200, all = HALF + 220, per = MAP.s / (2 * half); // per: logical pixels for a metre
   if (key !== mapKey) { // the streets never change: the whole city is drawn once, then a window of it is copied
     mapKey = key; mapPic = document.createElement('canvas'); mapPic.width = mapPic.height = Math.ceil(2 * all * per * k);
@@ -2224,7 +2242,8 @@ function drawJobs(mid) { // today's jobs and the next branch, beside the map or 
   if (side() || pad() && !tall && videoUp()) return; // no room beside the video
   const st = state, b = BRANCHES[wallet.br.length], left = wallet.jobs.some(j => !j.done), rows = left ? wallet.jobs.map(j => { const q = DAILY[j.i], hit = st.jobHit && st.jobHit.i === j.i && st.t - st.jobHit.t < 4; return [jobName(q), j.done ? hit ? '+' + money(q.pay) : T('Tamam', 'Done') : Math.floor(j.n) + '/' + q.goal, j.done, hit]; }) : [[T('Günlük işler', 'Daily jobs'), T('Tamam', 'Done'), true]];
   if (b) rows.push([T('Şube: ', 'Branch: ') + T(b.tr, b.en), wallet.cash >= b.price ? T('Alabilirsin', 'Buy it') : money(wallet.cash) + '/' + money(b.price), wallet.cash >= b.price]);
-  const from = MAP.x + MAP.s + 14, z = tall ? 0.62 : pad() ? clamp((mid - 192 - from) / 330, 0.5, 1.15) : touch ? clamp((mid - 400) / 330, 0.6, 1.15) : 1, w = 330, h = 27; ctx.save(); ctx.translate(tall ? 12 : pad() ? from : touch ? 142 : 20, tall ? 125 : touch ? 92 : 104); ctx.scale(z, z);
+  const from = MAP.x + MAP.s + 14, room = (mid - 285 - from) / 330, z = tall ? 0.62 : pad() ? clamp((mid - 192 - from) / 330, 0.5, 1.15) : touch ? Math.min(room, 1.15) : 1, w = 330, h = 27; ctx.save(); ctx.translate(tall ? 12 : touch ? from : 20, tall ? 125 : touch ? 92 : 104); ctx.scale(z, z);
+  if (touch && !tall && !pad() && room < 0.85) { ctx.restore(); return; } // too small to read: the map matters more
   card(0, 0, w, rows.length * h + 14, 16);
   rows.forEach(([a, c, done, hit], i) => { const y = 7 + h * (i + 0.5); if (hit) card(5, y - h / 2, w - 10, h, 10, 'rgba(46,160,90,.92)'); text(a, 14, y, 15, done && !hit ? '#a9b4be' : '#fff', 'left', 500); text(c, w - 14, y, 15, done && !hit ? '#7fdc9b' : '#fff', 'right', 600); });
   ctx.restore();
@@ -2266,7 +2285,7 @@ function drawHud() {
   else if (touch) { const y = job ? 104 : 34; text(kmh, mid - 38, y, 36, '#fff', 'right'); text(unit, mid - 30, y + 6, 17, '#fff', 'left', 500); bar(mid + 28, y - 3, 130, 9); }
   else { text(kmh, W - 84, H - 72, 68, '#fff', 'right', 700); text(unit, W - 76, H - 58, 18, '#fff', 'left', 500); bar(W - 244, H - 32, 220, 9); text('Nitro', W - 254, H - 27, 15, '#fff', 'right', 500); }
   // the race, the shift, or the score
-  const z = tall ? side() ? 0.56 * sideZ() : 0.62 : touch ? 0.9 : 1, box = (a, b2, c) => { ctx.save(); ctx.translate(tall ? 12 : touch ? 14 : 20, boxTop); ctx.scale(z, z); ctx.font = `700 32px ${FONT}`; const w = Math.max(132, ctx.measureText(a).width + 36, (ctx.font = `500 16px ${FONT}`, ctx.measureText(b2).width + 36)); card(0, 0, w, 72, 20); markCard('cash', w / 2, 36); text(a, 18, 28, 32, c || '#fff'); text(b2, 18, 54, 16, '#c6ced6', 'left', 500); ctx.restore(); if (tall) side() ? pad() ? speedTall(12, 188) : speedTall(MAP.x + MAP.s + 8, MAP.y + 18 * sideZ(), sideZ()) : speedTall(24 + w * z, boxTop + 16); };
+  const z = tall ? side() ? 0.56 * sideZ() : 0.62 : touch ? 0.9 : 1, box = (a, b2, c) => { ctx.save(); ctx.translate(tall ? 12 : touch ? 14 : 20, boxTop); ctx.scale(z, z); ctx.font = `700 32px ${FONT}`; const w = Math.max(132, ctx.measureText(a).width + 36, (ctx.font = `500 16px ${FONT}`, ctx.measureText(b2).width + 36)); card(0, 0, w, 72, 20); markCard('cash', w / 2, 36); text(a, 18, 28, 32, c || '#fff'); text(b2, 18, 54, 16, '#c6ced6', 'left', 500); ctx.restore(); if (tall) side() ? pad() ? speedTall(12, 188) : speedTall(12, 10 + (job ? 178 : 74) * sideZ(), sideZ()) : speedTall(24 + w * z, boxTop + 16); };
   const next = job && RANKS[rankOf(st.prize) + 1];
   if (job) { box(money(st.prize), next ? T(`Hedef ${money(next[0])}, ${next[1]}`, `Goal ${money(next[0])}, ${next[2]}`) : T('Döner Kralı', 'Kebab King')); drawJobs(mid); }
   else if (st.phase === 'race' || st.phase === 'count' || st.phase === 'done') box(st.place + ' / 4', T('Tur ', 'Lap ') + st.lap + '/' + TRACKS[track].laps + '   ' + clockText(st.raceT));
@@ -2286,7 +2305,7 @@ function drawHud() {
   if (st.phase === 'race' && st.offT > 1.2) tip = touch ? T('Rotadan çıktın: Yola dön\'e bas', 'Off the route: tap Reset') : T('Rotadan çıktın: R ile dön', 'Off the route: press R');
   else if (st.phase === 'race' && st.wrongT > 1) tip = T('Ters yöndesin', 'Wrong way');
   warn = tip;
-  if (job && !warn) tip = Math.abs(st.p.v) < 6 && st.count < 2 ? touch ? T('GAZ\'a basılı tut, dönüşler yukarıda yazar', 'Hold GAS, the turns are shown at the top') : T('Yukarı ok ya da W: gaz. Dönüşler yukarıda yazar', 'Up arrow or W: gas. The turns are shown at the top') : jobRecord < 600 && st.count < 5 ? (!st.order ? T('Fiyatı yazan halkalardan birinden geç', 'Drive through a ring with a price') : st.count < 1 ? T('Müşteriye sıcak yetiştir, bahşişi kap', 'Get it there hot for a tip') : st.count < 3 ? (touch ? T('Virajda direksiyonu çevir, FREN\'e bas: drift', 'Corners: turn the wheel and press BRAKE to drift') : T('Virajda Space: drift. Düz yolda N: nitro', 'Space in corners: drift. N on straights: nitro')) : T('Yoldaki dönerler süre kazandırır', 'Kebabs on the road give you time')) : '';
+  if (job && !warn) tip = Math.abs(st.p.v) < 6 && st.count < 2 ? touch ? T('GAZ\'a basılı tut, dönüşler yukarıda yazar', 'Hold GAS, the turns are shown at the top') : T('Yukarı ok ya da W: gaz. Dönüşler yukarıda yazar', 'Up arrow or W: gas. The turns are shown at the top') : jobRecord < 600 && st.count < 5 ? (!st.order ? T('Fiyatı yazan halkalardan birinden geç', 'Drive through a ring with a price') : st.count < 1 ? touch ? T('Direksiyon: sol parmağını sağa sola kaydır', 'Steer: slide your left thumb sideways') : T('Müşteriye sıcak yetiştir, bahşişi kap', 'Get it there hot for a tip') : st.count < 3 ? (touch ? T('Virajda direksiyonu çevir, FREN\'e bas: drift', 'Corners: turn the wheel and press BRAKE to drift') : T('Virajda Space: drift. Düz yolda N: nitro', 'Space in corners: drift. N on straights: nitro')) : T('Yoldaki dönerler süre kazandırır', 'Kebabs on the road give you time')) : '';
   if (warn) { /* nothing else to say now */ }
   else if (nearGate()) tip = touch ? '' : T('Enter: yarışı başlat', 'Enter: start the race');
   else if (st.phase === 'roam' || st.phase === 'free' || first) {
