@@ -15,6 +15,12 @@ window.CONFIG = {
   turn_fast: { value: 1.25, min: 0.5, max: 3, step: 0.05 },     // rad/s at top speed
   brake_turn: { value: 1.35, min: 1, max: 2, step: 0.05 },      // turn multiplier while braking
   steer_smooth: { value: 9, min: 2, max: 25, step: 0.5 },       // how fast the wheel follows the key, 1/s
+  wheel_lock: { value: 75, min: 45, max: 180, step: 5 },        // degrees of the wheel on the screen for full lock
+  wheel_smooth: { value: 24, min: 4, max: 40, step: 1 },        // how fast the car follows that wheel, 1/s
+  wheel_assist: { value: 3, min: 0, max: 12, step: 0.5 },       // how fast the nose lines up with the street when the wheel is let go, 1/s
+  wheel_slide: { value: 0.55, min: 0.1, max: 1, step: 0.05 },   // turned past this part of the lock, the brake makes the car slide
+  wheel_slide_brake: { value: 0.6, min: 0, max: 1, step: 0.05 }, // part of the brake that still works in that slide
+  wheel_slide_speed: { value: 14, min: 9, max: 40, step: 1 },   // m/s it needs for that
   grip: { value: 9, min: 3, max: 20, step: 0.5 },               // how fast travel follows the nose, 1/s
   // Drift
   drift_grip: { value: 2.1, min: 0.8, max: 6, step: 0.1 },      // grip while Space is held, 1/s
