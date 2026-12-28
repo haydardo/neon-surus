@@ -103,6 +103,7 @@ window.CONFIG = {
   // Sound
   volume: { value: 0.35, min: 0, max: 1, step: 0.05 },          // engine and effects
   engine_volume: { value: 1, min: 0, max: 2, step: 0.05 },      // the engine and its exhaust alone
+  engine_top: { value: 430, min: 250, max: 800, step: 10 },     // Hz of the firing at the red line; the recording itself reaches about 430
   music_volume: { value: 60, min: 0, max: 100, step: 5 },       // the YouTube player's own scale
 };
 // How rivals left behind chase the player, by the difficulty picked in the menu. notice: how fast they answer a change of the player's speed, 1/s.
