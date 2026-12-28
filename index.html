@@ -68,19 +68,20 @@ if (window === window.top && Math.min(screen.width, screen.height) < 600 && (mat
   #touch button { position: fixed; display: flex; align-items: center; justify-content: center; padding: 0; color: #fff; font-weight: 800; font-size: 17px;
     background: rgba(28,35,43,.6); border: 2px solid rgba(235,240,245,.7); border-radius: 14px; touch-action: none; }
   #touch button.on { background: rgba(255,198,46,.55); border-color: #fff; }
-  /* A steering wheel for the left thumb; nitro over two pedals for the right one. The sizes are in the variables. */
-  #touch { --wheel: 112px; --ped: 92px; --nit: 50px; --col: 84px; --gap: 8px; --x: 14px; --y: 14px; --font: 17px; }
-  #steer { position: fixed; left: 0; bottom: 0; width: 42vw; height: calc(var(--y) + var(--wheel) + 6px); touch-action: none; } /* the thumb may land anywhere in it */
-  #steer svg { position: absolute; left: var(--x); bottom: var(--y); width: var(--wheel); height: var(--wheel); overflow: visible; transition: transform .16s ease-out; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); pointer-events: none; } #steer.on svg { transition: none; }
+  /* The left half of the screen steers: a big wheel comes up under the thumb. The car drives by itself; the right thumb has the brake and the nitro. */
+  #touch { --wheel: 170px; --ped: 104px; --col: 104px; --gap: 10px; --x: 14px; --y: 14px; --font: 18px; --icon: 44px; }
+  #steer { position: fixed; left: 0; top: 0; bottom: 0; width: 50vw; touch-action: none; }
+  #steer svg { position: absolute; left: var(--x); top: calc(100% - var(--y) - var(--wheel)); width: var(--wheel); height: var(--wheel); overflow: visible; opacity: .42; transition: transform .16s ease-out, opacity .2s; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); pointer-events: none; } #steer.on svg { opacity: .92; transition: opacity .1s; }
   #steer .rim { fill: none; stroke: rgba(16,20,27,.8); stroke-width: 15; } #steer .edge { fill: none; stroke: rgba(255,255,255,.5); stroke-width: 1.5; } #steer .in { fill: rgba(16,20,27,.8); } #steer .mark { fill: none; stroke: #f2542d; stroke-width: 15; } #steer .hub { fill: #f2542d; }
   #steer.slide .rim { stroke: rgba(242,84,45,.85); } #steer.slide .mark { stroke: #fff; }
   #pads { position: fixed; right: var(--x); bottom: var(--y); display: grid; grid-template-columns: var(--col) var(--col); gap: var(--gap); touch-action: none; }
-  #touch #pads button { position: static; width: 100%; height: var(--ped); font-size: var(--font); } #touch #pads #tnitro { grid-column: 1 / 3; height: var(--nit); } #touch #pads #tgas { font-size: calc(var(--font) * 1.25); }
+  #touch #pads button { position: static; width: 100%; height: var(--ped); font-size: var(--font); }
   #touch #pads #tbrake.slide { background: rgba(242,150,30,.85); }
-  @media (orientation: landscape) and (max-height: 599px) { #touch { --col: 76px; --wheel: clamp(92px, 100vh - 188px, 112px); --y: clamp(8px, 100vh - 282px, 14px); --ped: clamp(56px, 100vh - 210px, 92px); } #pads { grid-template-columns: repeat(3, var(--col)); } #touch #pads #tnitro { grid-column: auto; height: var(--ped); } } /* one row: the friends' version has a video above it */
-  #touch .small { height: 34px; padding: 0 10px; font-size: 14px; border-radius: 8px; bottom: calc(var(--y) + var(--wheel) + 10px); }
-  #touch #tpause { left: var(--x); } #touch #treset { left: calc(var(--x) + 90px); }
-  @media (orientation: landscape) and (max-height: 599px) { #touch #tpause { left: calc(var(--map, 100px) + 22px); } #touch #treset { left: calc(var(--map, 100px) + 114px); } } /* beside the map */
+  #touch .icon { top: calc(var(--icontop, 8px) + var(--safe-area-inset-top, 0px)); width: var(--icon); height: var(--icon); padding: 0; border-radius: 14px; display: grid; place-items: center; } #touch .icon svg { width: calc(var(--icon) * .5); height: calc(var(--icon) * .5); fill: #fff; pointer-events: none; }
+  #touch #tpause { right: calc(8px + var(--safe-area-inset-right, 0px)); } #touch #tmusic { right: calc(16px + var(--icon) + var(--safe-area-inset-right, 0px)); } #tmusic .no { display: none; } #tmusic.off .no { display: block; } #tmusic.off { opacity: .6; }
+  #touch #treset { left: 50%; bottom: calc(var(--y) + var(--safe-area-inset-bottom, 0px)); transform: translateX(-50%); height: 48px; padding: 0 16px; font-size: 16px; white-space: nowrap; } #touch #treset[hidden] { display: none; } /* only when the car is stuck */
+  @media (orientation: landscape) and (max-height: 599px) { #touch { --wheel: clamp(120px, 52vh, 170px); --ped: clamp(72px, 34vh, 104px); } }
+  @media (orientation: landscape) and (max-height: 350px) { #steer svg { left: calc(var(--map, 100px) + 26px); } } /* a very low screen: at rest it stands beside the map */
   #touch #trace { right: 270px; top: 28%; padding: 12px 24px; font-size: 21px; color: #1c0d06; background: var(--hot); border: 0; white-space: nowrap; }
   #touch #trace[hidden] { display: none; }
   @media (max-height: 710px) {
@@ -97,7 +98,7 @@ if (window === window.top && Math.min(screen.width, screen.height) < 600 && (mat
     .touch .mode[aria-pressed=false] span { display: none; }
     .touch h1 { font-size: 50px; } .touch .modes { flex-direction: column; margin: 12px 0; gap: 10px; } .touch .mode { flex: none; padding: 10px 14px; } .touch .mode span { font-size: 16px; } .touch p { font-size: 17px; }
     .touch .row { gap: 8px; } .touch .alt { font-size: 17px; padding: 12px 14px; }
-    #touch { --wheel: min(33vw, 128px); --col: min(21vw, 86px); --ped: 100px; --nit: 54px; --gap: 7px; --x: 12px; --y: 18px; } #touch .small { height: 32px; padding: 0 8px; font-size: 12px; } #touch #treset { left: calc(var(--x) + 74px); }
+    #touch { --wheel: min(42vw, 170px); --col: min(22vw, 96px); --ped: 104px; --gap: 8px; --x: 12px; --y: 20px; --font: 16px; } #touch #tmusic { display: none; } #touch #treset { bottom: calc(var(--y) + var(--ped) + 14px); }
     #touch #trace { right: auto; left: 50%; top: 44%; transform: translateX(-50%); }
   }
   @media (max-height: 345px) and (max-width: 640px) { .touch #overlay .ontouch, .touch .laps { display: none; } .touch h1 { font-size: 34px; } .touch h2 { font-size: 26px; margin-bottom: 2px; } .touch .go { white-space: nowrap; font-size: 18px !important; } }
@@ -116,8 +117,8 @@ if (window === window.top && Math.min(screen.width, screen.height) < 600 && (mat
   h3 { margin: 12px 0 6px; font-size: 15px; font-weight: 600; color: var(--dim); } .rows { display: grid; gap: 6px; margin: 0 0 10px; } .rows > div { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; min-height: 26px; background: rgba(255,255,255,.08); border-radius: 12px; font-size: 16px; }
   .rows span { flex: 1; } .rows small { display: block; font-size: 13px; color: var(--dim); } .rows .alt, .touch .rows .alt { padding: 7px 12px; font-size: 14px; border-radius: 9px; } .rows .alt:disabled { opacity: .5; } .rows em { padding: 0 8px; font-size: 14px; } .rows i { width: 74px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; } .rows u { display: block; height: 100%; background: #7fdc9b; }
   .earned { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; } .earned b { font-size: 30px; letter-spacing: -.03em; }
-  @media (orientation: portrait) and (max-height: 620px) { #touch { --wheel: min(33vw, 110px); --ped: 82px; --nit: 46px; --y: 12px; } }
-  #touch button { border-radius: 20px; border: 1px solid rgba(255,255,255,.28) !important; background: rgba(16,20,27,.5); font-weight: 600; } #touch button.on { background: rgba(255,255,255,.4); } #touch #tgas { background: rgba(242,84,45,.72); } #touch #tnitro { background: rgba(47,124,255,.6); } #touch #trace { background: #f2542d; color: #fff; }
+  @media (orientation: portrait) and (max-height: 620px) { #touch { --wheel: min(42vw, 140px); --ped: 88px; --y: 12px; } }
+  #touch button { border-radius: 20px; border: 1px solid rgba(255,255,255,.28) !important; background: rgba(16,20,27,.5); font-weight: 600; } #touch button.on { background: rgba(255,255,255,.4); } #touch #tbrake { background: rgba(242,84,45,.72); } #touch #tnitro { background: rgba(47,124,255,.6); } #touch #trace { background: #f2542d; color: #fff; }
   @media (max-height: 710px) { h1 { font-size: 38px; } h2 { font-size: 28px; } .mode b { font-size: 16px; } .mode span { font-size: 13px; } .go { font-size: 18px; } .alt { font-size: 14px; } .tracks .alt { font-size: 13px; } .keys { font-size: 13px; } p { font-size: 14px; } .rows { gap: 4px; } .rows > div { padding: 4px 6px 4px 12px; font-size: 14px; } h3 { margin: 6px 0 4px; } }
   @media (min-width: 620px) { .touch #overlay.shop { padding-right: 24px; } #overlay.shop > .two { max-width: 900px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } #overlay.shop { background: rgba(13,17,23,.82); } }
   @media (orientation: portrait) { .touch h1 { font-size: 40px; } .touch p { font-size: 15px; } .touch .alt { font-size: 15px; } .touch .mode span { font-size: 14px; } .touch #overlay { background: linear-gradient(180deg, rgba(13,17,23,.3) 0, rgba(13,17,23,.93) 250px); } }
@@ -141,28 +142,25 @@ if (window === window.top && Math.min(screen.width, screen.height) < 600 && (mat
   #mbar { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
   #mbar button { padding: 6px 10px; font-size: 16px; background: #34404b; border: 1px solid #6b7885; border-radius: 3px; white-space: nowrap; } #mbar button.ontouch { display: none; }
   #mbar input { flex: 1; min-width: 0; accent-color: var(--hot); }
-  /* A phone: closed until asked for, a small button. Open, it keeps the 200 x 200 YouTube asks for, and everything else makes room. */
+  /* A phone or a tablet: the clip belongs to the menus, closed until asked for. On the road it is paused and gone, and the game plays its own song. */
   .touch #music { opacity: 1; top: calc(8px + var(--safe-area-inset-top, 0px)); right: calc(8px + var(--safe-area-inset-right, 0px)); width: auto; display: flex; flex-direction: column; align-items: flex-end; background: none; border: 0; overflow: visible; }
-  .touch #music.closed #ytbox, .touch #mute, .touch #mbar input { display: none; }
-  .touch #ytbox, .touch #ytbox iframe, .touch #ytmsg { width: 200px; height: 200px; } .touch #ytbox { border-radius: 12px; overflow: hidden; } .touch #ytmsg { font-size: 15px; }
-  .touch #mbar { padding: 4px 0 0; } .touch #mbar button.ontouch { display: block; height: 28px; padding: 0 12px; font-size: 13px; border-radius: 14px; background: rgba(16,20,27,.6); border: 1px solid rgba(255,255,255,.28); }
-  .touch.driving #music.closed { top: auto; bottom: calc(190px + var(--safe-area-inset-bottom, 0px)); } @media (orientation: portrait) and (max-height: 620px) { .touch.driving #music.closed { bottom: calc(158px + var(--safe-area-inset-bottom, 0px)); } } .touch.driving #music.closed #mbar { padding: 0; } @media (orientation: landscape) { .touch.driving #music.closed { top: calc(8px + var(--safe-area-inset-top, 0px)); bottom: auto; } } /* upright it sits over the nitro button, clear of the map */
+  .touch.driving #music, .touch #music.closed #ytbox, .touch #mute, .touch #mbar input { display: none; }
+  .touch #ytbox { border-radius: 12px; overflow: hidden; } .touch #ytmsg { font-size: 15px; }
+  .touch #mbar { padding: 4px 0 0; } .touch #mbar button.ontouch { display: block; height: 32px; padding: 0 12px; font-size: 13px; border-radius: 16px; background: rgba(16,20,27,.6); border: 1px solid rgba(255,255,255,.28); }
   @media (min-width: 600px) and (min-height: 600px) { .touch #mbar button.ontouch { height: 44px; padding: 0 20px; font-size: 18px; border-radius: 22px; } }
-  @media (min-width: 600px) and (min-height: 600px) and (orientation: portrait) { .touch.driving #music.closed { bottom: auto; top: calc(max(25vh + 24px, min(35vw, 29.2vh) + 1.7vh + 10px) + var(--safe-area-inset-top, 0px)); } } /* under the bigger map */
   @media (orientation: portrait) { .touch.video #overlay, .touch.video #overlay.garage { padding-top: 250px; } }
-  @media (orientation: landscape) and (max-height: 599px) { .touch.video #touch { --ped: clamp(48px, 100vh - 228px, 92px); } } @media (orientation: landscape) and (max-height: 599px) and (min-width: 730px) { .touch.video.driving #music { align-items: flex-start; } } /* the pedals end below the video, its button leaves the road */
   @media (orientation: landscape) { .touch.video #music { flex-direction: row-reverse; gap: 6px; } .touch.video #mbar { padding: 0; } .touch.video #overlay, .touch.video #overlay.shop { padding-right: 330px; } .touch.video #overlay.shop > .two { display: block; } .touch.video .stats { gap: 9px 10px; grid-template-columns: auto minmax(50px, 150px) auto auto; } .touch.video .stats .up { min-width: 70px; padding: 5px 6px; } .touch.video #overlay.shop > .row { margin-right: 0; } }
   /* Notches and round corners: in its phone app the game site sets how much of each edge they cover. Elsewhere it is 0. */
   #safe { position: fixed; visibility: hidden; pointer-events: none; top: var(--safe-area-inset-top, 0px); right: var(--safe-area-inset-right, 0px); bottom: var(--safe-area-inset-bottom, 0px); left: var(--safe-area-inset-left, 0px); }
   #overlay { border: 0 solid transparent; border-width: var(--safe-area-inset-top, 0px) 0 var(--safe-area-inset-bottom, 0px) var(--safe-area-inset-left, 0px); background-origin: border-box !important; }
   .touch #game { top: var(--safe-area-inset-top, 0px); margin-left: calc((var(--safe-area-inset-left, 0px) - var(--safe-area-inset-right, 0px)) / 2); }
-  #steer, #touch .small { margin: 0 0 var(--safe-area-inset-bottom, 0px) var(--safe-area-inset-left, 0px); }
+  #steer { margin: 0 0 var(--safe-area-inset-bottom, 0px) var(--safe-area-inset-left, 0px); }
   #pads { margin: 0 var(--safe-area-inset-right, 0px) var(--safe-area-inset-bottom, 0px) 0; }
   @media (orientation: landscape) { #touch #trace { margin-right: var(--safe-area-inset-right, 0px); } }
   @media (orientation: portrait) { #overlay { border-right-width: var(--safe-area-inset-right, 0px); } }
   @media (min-width: 600px) and (min-height: 600px) { /* a tablet: buttons for whole thumbs, a little higher, where the hands hold it */
-    #touch { --wheel: min(27vw, 205px); --col: min(19vw, 146px); --ped: 172px; --nit: 96px; --gap: 12px; --x: 24px; --y: 44px; --font: 23px; } #touch button { border-radius: 28px; }
-    #touch .small { height: 54px; padding: 0 14px; font-size: 17px; border-radius: 18px; } #touch #tpause { min-width: 112px; } #touch #treset { left: calc(var(--x) + 124px); }
+    #touch { --wheel: min(30vw, 240px); --col: min(19vw, 156px); --ped: 156px; --gap: 14px; --x: 24px; --y: 44px; --font: 23px; --icon: 58px; } #touch button { border-radius: 28px; } #touch #tmusic { display: grid; }
+    #touch #treset { height: 58px; font-size: 20px; }
     #touch #trace { padding: 18px 34px; font-size: 26px; }
   }
   @media (min-width: 600px) and (min-height: 600px) {
@@ -182,8 +180,9 @@ if (window === window.top && Math.min(screen.width, screen.height) < 600 && (mat
 <div id="overlay" hidden></div>
 <div id="touch">
   <div id="steer" role="img"><svg viewBox="0 0 120 120"><path class="in" d="M12 52h96v14H78c-2 8-6 13-11 15v27H53V81c-5-2-9-7-11-15H12z"/><circle class="rim" cx="60" cy="60" r="50"/><path class="mark" d="M50.5 10.9a50 50 0 0 1 19 0"/><circle class="edge" cx="60" cy="60" r="57.5"/><circle class="edge" cx="60" cy="60" r="42.5"/><circle class="hub" cx="60" cy="62" r="9"/></svg></div>
-  <div id="pads"><button type="button" tabindex="-1" id="tnitro" data-hold="KeyN">NİTRO</button><button type="button" tabindex="-1" id="tbrake" data-hold="ArrowDown">FREN</button><button type="button" tabindex="-1" id="tgas" data-hold="ArrowUp">GAZ</button></div>
-  <button type="button" id="tpause" class="small" data-tap="Escape">Duraklat</button><button type="button" id="treset" class="small" data-tap="KeyR">Yola dön</button>
+  <div id="pads"><button type="button" tabindex="-1" id="tnitro" data-hold="KeyN">NİTRO</button><button type="button" tabindex="-1" id="tbrake" data-hold="ArrowDown">FREN</button></div>
+  <button type="button" id="tpause" class="icon" data-tap="Escape"><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button><button type="button" id="tmusic" class="icon" data-tap="KeyU"><svg viewBox="0 0 24 24"><path d="M9 3l12-2v15a3.6 3.6 0 1 1-2.4-3.4V6.2L11.4 7.4V19A3.6 3.6 0 1 1 9 15.6z"/><path class="no" d="M2.2 1l20.8 20.8-1.7 1.7L.5 2.7z"/></svg></button>
+  <button type="button" id="treset" data-tap="KeyR" hidden>Yola dön</button>
   <button type="button" id="trace" data-tap="Enter" hidden>Yarışı başlat</button>
 </div>
 <script>
@@ -195,7 +194,7 @@ addEventListener('error', e => {
 });
 </script>
 <script src="vendor/three.js?v=05a2ff32"></script>
-<script src="config.js?v=7254eee3"></script>
+<script src="config.js?v=09a6f6e0"></script>
 <script>
 'use strict';
 // ---- Built to be checked ----------------------------------------------------------------
@@ -231,8 +230,8 @@ pickLang(navigator.language);
 const T = (tr, en) => lang === 'tr' ? tr : en;
 function label() {
   document.documentElement.lang = lang; document.title = 'Kebab Drift';
-  for (const [id, a, b] of [['tbrake', 'FREN', 'BRAKE'], ['tnitro', 'NİTRO', 'NITRO'], ['tgas', 'GAZ', 'GAS'], ['tpause', 'Duraklat', 'Pause'], ['treset', 'Yola dön', 'Reset'], ['trace', 'Yarışı başlat', 'Start race']]) document.getElementById(id).textContent = T(a, b);
-  document.getElementById('steer').setAttribute('aria-label', T('Direksiyon', 'Steering wheel'));
+  for (const [id, a, b] of [['tbrake', 'FREN', 'BRAKE'], ['tnitro', 'NİTRO', 'NITRO'], ['treset', 'Yola dön', 'Reset'], ['trace', 'Yarışı başlat', 'Start race']]) document.getElementById(id).textContent = T(a, b);
+  for (const [id, a, b] of [['steer', 'Direksiyon', 'Steering wheel'], ['tpause', 'Duraklat', 'Pause'], ['tmusic', 'Müzik', 'Music']]) document.getElementById(id).setAttribute('aria-label', T(a, b));
 }
 label();
 
@@ -269,19 +268,25 @@ const root = document.documentElement;
 let touch = false;
 function setTouch(on) { touch = on; root.classList.toggle('touch', on); }
 const releases = [];
+let rolling = false; // a phone: from the first touch the car drives by itself, until a menu opens
 let wheel = 0, wheelSlide = false; // the wheel on the screen, -1 (left) to 1 (right); with it turned, the brake throws the car into a slide
 {
-  const steer = document.getElementById('steer'), face = steer.firstElementChild; let finger = null, turned = 0, lastX = 0, lastY = 0, grip = 0;
+  const steer = document.getElementById('steer'), face = steer.firstElementChild; let finger = null, turned = 0, lastX = 0;
   const show = () => { face.style.transform = `rotate(${turned}deg)`; const a = Math.abs(turned) / tune.wheel_lock; wheel = Math.sign(turned) * clamp((a - 0.04) / 0.96, 0, 1); };
-  const off = () => { finger = null; turned = 0; steer.classList.remove('on'); show(); };
-  // The thumb goes down anywhere on the left and slides to the side. Held by its left or right rim, pulling it up or down turns it too.
-  steer.addEventListener('pointerdown', e => { if (finger !== null) return; e.preventDefault(); finger = e.pointerId; try { steer.setPointerCapture(finger); } catch (_) { /* the finger already left */ } const b = face.parentElement.querySelector('svg').getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 2 - 1, y = (e.clientY - b.top) / b.height * 2 - 1; grip = Math.abs(x) > 0.6 && Math.hypot(x, y) < 1.2 ? Math.sign(x) * 0.7 : 0; lastX = e.clientX; lastY = e.clientY; steer.classList.add('on'); });
+  const off = () => { finger = null; turned = 0; steer.classList.remove('on'); face.style.left = face.style.top = ''; show(); };
+  // The thumb goes down anywhere on the left half, the wheel comes to it, and a slide to the side turns it.
+  steer.addEventListener('pointerdown', e => {
+    if (finger !== null) return; e.preventDefault(); finger = e.pointerId; try { steer.setPointerCapture(finger); } catch (_) { /* the finger already left */ }
+    const b = steer.getBoundingClientRect(), d = face.clientWidth || face.getBoundingClientRect().width; lastX = e.clientX; steer.classList.add('on');
+    face.style.left = clamp(e.clientX - b.left - d / 2, 4, Math.max(4, b.width - d * 0.8)) + 'px'; face.style.top = clamp(e.clientY - b.top - d / 2, 4, b.height - d - 4) + 'px';
+  });
   steer.addEventListener('pointermove', e => {
-    if (e.pointerId !== finger) return; const d = (e.clientX - lastX + (e.clientY - lastY) * grip) / (tune.wheel_travel * (pad() ? 1.35 : 1)) * tune.wheel_lock;
-    lastX = e.clientX; lastY = e.clientY; turned = clamp(turned + d, -tune.wheel_lock, tune.wheel_lock); show();
+    if (e.pointerId !== finger) return; const d = (e.clientX - lastX) / (tune.wheel_travel * (pad() ? 1.35 : 1)) * tune.wheel_lock;
+    lastX = e.clientX; turned = clamp(turned + d, -tune.wheel_lock, tune.wheel_lock); show();
   });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) steer.addEventListener(t, e => { if (e.pointerId === finger) off(); });
   releases.push(off);
+  document.getElementById('touch').addEventListener('pointerdown', e => { if (scene === 'play' && !e.target.closest('[data-tap]')) rolling = true; });
   const pads = document.getElementById('pads'), on = new Map(); // finger -> the button under it
   const sync = () => { for (const b of pads.children) { const now = [...on.values()].includes(b); if (now !== b.classList.contains('on')) { b.classList.toggle('on', now); now ? down.add(b.dataset.hold) : down.delete(b.dataset.hold); } } };
   const under = e => { const b = document.elementFromPoint(e.clientX, e.clientY); return b && b.closest('[data-hold]'); };
@@ -387,11 +392,25 @@ function buildEngine() {
   };
   audio.engine = { takes, lp, eg, buf, rpm: 1100, gear: 0, cut: 0, gas: false, skid: noise('bandpass', 1500, 3), wind: noise('lowpass', 700, 0.5), jet: noise('bandpass', 420, 0.8) };
 }
+// ---- Music: written for this game (evidence/muzik-kaynak.html makes it). The file carries 0.25 s of the loop on either side, so it repeats without a gap. ----
+const SONG = 32 * 4 * 60 / 118; // seconds in one loop: 32 bars at 118 beats a minute
+const own = {
+  on: store('neon-surus-muzik') !== '0', song: null, gain: null, wanted: false,
+  play() { this.wanted = true; this.start(); },
+  start() { // when the player has pressed Play and the song is ready, whichever comes last
+    if (this.gain || !this.wanted || !this.song || !audio) return;
+    const src = audio.ac.createBufferSource(); src.buffer = this.song; src.loop = true; src.loopStart = 0.2; src.loopEnd = 0.2 + SONG;
+    this.gain = audio.ac.createGain(); this.gain.gain.value = 0; src.connect(this.gain).connect(audio.ac.destination); src.start(0, 0.2); this.level();
+  },
+  level() { if (this.gain) this.gain.gain.setTargetAtTime(this.on && !quiet() && !(scene !== 'play' && music.clip) ? tune.music_volume / 100 * (scene === 'play' ? 1 : 0.45) : 0, audio.ac.currentTime, 0.12); }, // softer behind a menu
+  set(on) { this.on = on; store('neon-surus-muzik', on ? '1' : '0'); this.level(); },
+};
+if (touch && !CHEAP && params.get('manual') !== '1') fetch('assets/music.mp3').then(r => r.arrayBuffer()).then(d => new Promise((ok, no) => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 44100).decodeAudioData(d, ok, no))).then(b => { own.song = b; own.start(); }).catch(() => { /* no song: the game plays on */ });
 // ---- Music: YouTube's official player (IFrame API). The game never waits for it. ----------
 const music = (() => {
   const ID = 'rNRpCgaTmow', el = id => document.getElementById(id), box = el('ytbox'), btn = el('mute'), shut = el('mclose'), vol = el('mvol'), panel = el('music');
   let player = null, ready = false, want = false, hush = false, closed = false, failed = false, retries = 0, wait = 0, on = store('neon-surus-muzik') !== '0';
-  closed = touch && store('neon-surus-sarki') !== '1'; // on a phone the song waits for its button
+  closed = touch; // on a phone the clip waits for its button
   vol.value = tune.music_volume;
   function message(s) {
     box.innerHTML = '<div id="ytmsg"><span></span><a target="_blank" rel="noopener"></a></div>';
@@ -405,24 +424,25 @@ const music = (() => {
   }
   function apply() {
     btn.textContent = on ? T('Şarkıyı sustur', 'Mute the song') : T('Şarkıyı aç', 'Unmute the song');
-    shut.textContent = closed ? T('Şarkıyı aç', 'Open the song') : T('Kapat', 'Close');
+    shut.textContent = closed ? T('Klibi aç', 'Open the clip') : T('Kapat', 'Close');
     panel.classList.toggle('closed', closed); root.classList.toggle('video', touch && !closed);
     if (!ready) return;
     on && !hush ? player.unMute() : player.mute();
     player.setVolume(Number(vol.value));
   }
   const api = {
-    get on() { return touch ? !closed : on; }, get open() { return !closed; },
-    play() { if (closed) return; want = true; if (ready) player.playVideo(); },
-    level() { hush = quiet(); apply(); },
-    set(v) { if (touch) return show(v); on = v; store('neon-surus-muzik', v ? '1' : '0'); apply(); },
+    get on() { return touch ? own.on : on; }, get open() { return !closed; }, get clip() { return want && !closed && !failed; },
+    play() { if (touch) return own.play(); want = true; if (ready) player.playVideo(); }, // a clip in the menus starts only by hand
+    level() { hush = quiet(); if (touch) { if (scene === 'play') { want = false; if (ready) player.pauseVideo(); } own.level(); } apply(); },
+    set(v) { if (touch) return own.set(v); on = v; store('neon-surus-muzik', v ? '1' : '0'); apply(); },
   };
   btn.addEventListener('click', () => { api.set(!api.on); btn.blur(); });
   vol.addEventListener('input', () => { if (!api.on) api.set(true); apply(); });
   vol.addEventListener('pointerup', () => vol.blur());
   function show(open) { // closing the player stops the song: it never plays out of sight
     closed = !open; on = true; store('neon-surus-sarki', open ? '1' : '0'); apply(); fit();
-    if (closed) { want = false; if (ready) player.pauseVideo(); } else { load(); api.play(); }
+    if (closed) { want = false; if (ready) player.pauseVideo(); } else { want = true; load(); if (ready) player.playVideo(); }
+    if (touch) own.level();
   }
   shut.addEventListener('click', () => { shut.blur(); show(closed); });
   shut.addEventListener('touchend', e => { e.preventDefault(); show(closed); }); // while driving the game holds touches back from becoming clicks; this also stops a second one
@@ -438,8 +458,8 @@ const music = (() => {
       player = new YT.Player('yt', {
         width: 200, height: 200, videoId: ID, playerVars: { playsinline: 1, rel: 0, origin: location.origin },
         events: {
-          onReady: () => { ready = true; clearTimeout(wait); apply(); if (want) player.playVideo(); },
-          onStateChange: e => { if (e.data === YT.PlayerState.ENDED) { player.seekTo(0, true); player.playVideo(); } },
+          onReady: () => { ready = true; clearTimeout(wait); apply(); if (want && !(touch && scene === 'play')) player.playVideo(); },
+          onStateChange: e => { if (touch) { if (e.data === YT.PlayerState.PLAYING) want = true; else if (e.data === YT.PlayerState.PAUSED) want = false; own.level(); } if (e.data === YT.PlayerState.ENDED) { player.seekTo(0, true); player.playVideo(); } },
           onError: e => e.data === 5 && retries++ < 4 ? player[want ? 'loadVideoById' : 'cueVideoById']({ videoId: ID, startSeconds: player.getCurrentTime() || 0 }) : fail( // 5: the player tripped; load it again where it stopped
             e.data === 101 || e.data === 150 ? T('Şarkının sahibi başka sitede çalmasına izin vermiyor.', 'The owner does not let the song play on other sites.') : T('Şarkı açılamadı (hata ', 'The song could not open (error ') + e.data + ').'),
         },
@@ -724,8 +744,10 @@ function driveCar(p, dt, locked) {
   const keys = (held('ArrowRight', 'KeyD') ? 1 : 0) - (held('ArrowLeft', 'KeyA') ? 1 : 0), right = locked ? 0 : keys || Math.sign(wheel) * Math.abs(wheel) ** tune.wheel_curve;
   wheelSlide = !locked && slideReady(p) && held('ArrowDown'); // on a phone: the brake in a corner is the drift, and it keeps the gas on
   p.braking = held('ArrowDown', 'KeyS') && !wheelSlide;
-  p.gas = held('ArrowUp', 'KeyW') || (touch && !p.braking && held('Space', 'KeyN')) || wheelSlide; // on a phone nitro keeps the gas on: one thumb is enough
+  p.gas = held('ArrowUp', 'KeyW') || (touch && !p.braking && (rolling || state.phase === 'race' || held('Space', 'KeyN'))) || wheelSlide; // on a phone the gas is always on, except under the brake
   if (locked) { p.v = 0; p.boost = false; p.drifting = false; return; }
+  const bend = state.phase === 'job' && state.turn; // the automatic gas lets off for the next corner of the route, so that one thumb can make it
+  if (touch && rolling && !p.braking && !wheelSlide && !p.air && !held('KeyN') && !held('ArrowUp') && bend && bend.d < tune.auto_lift && bend.d > -6 && p.v > tune.auto_corner) { p.gas = false; p.v = Math.max(tune.auto_corner, p.v - tune.brake * 0.45 * dt); }
   p.steer += (right - p.steer) * damp(keys || !touch ? tune.steer_smooth : tune.wheel_smooth, dt);
   const speed = Math.abs(p.v), sliding = (held('Space') || wheelSlide) && p.v > 9 && !p.air;
 
@@ -988,7 +1010,7 @@ function flyGain(label, name) {
   for (const e of document.querySelectorAll('.gain')) if (e.dataset.name === name && e.getAnimations().some(a => a.currentTime < 380)) e.remove(); // the newer one takes over
   const e = document.createElement('div'); e.className = 'gain ' + name; e.dataset.name = name; e.textContent = label; document.body.append(e);
   const at = (x, y, k) => `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${k})`, cx = (v.x + 1) / 2 * innerWidth, half = e.offsetWidth / 2, side = to[0] < cx ? -1 : 1;
-  const x = clamp(cx + side * (innerHeight * 0.13 + half), half + 8, innerWidth - half - 8 - (videoUp() && !tall ? 212 : 0)), y = clamp((1 - v.y) / 2, 0.3, touch && !tall && !pad() ? 0.55 : 0.75) * innerHeight + (name === 'cash' ? e.offsetHeight + 8 : 0);
+  const x = clamp(cx + side * (innerHeight * 0.13 + half), half + 8, innerWidth - half - 8 - (videoUp() && !tall ? 212 : 0)), y = clamp((1 - v.y) / 2, 0.3, touch && !tall && !pad() ? 0.5 : 0.75) * innerHeight + (name === 'cash' ? e.offsetHeight + 8 : 0);
   e.animate([{ transform: at(x, y + 14, 0.4), opacity: 0 }, { transform: at(x, y, 1), opacity: 1, offset: 0.14 }, { transform: at(x, y, 0.9), opacity: 1, offset: 0.45, easing: 'cubic-bezier(.5,0,.8,.5)' }, { transform: at(to[0], to[1], 0.5), opacity: 0.6 }], { duration: 850, fill: 'forwards' }).onfinish = () => e.remove();
 }
 function eatKebabs() {
@@ -2081,7 +2103,8 @@ function fit() {
   if (touch && !tall && !pad()) W = Math.max(1280, Math.round(sw / 0.56)); // a phone on its side: the browser's bars may leave very little height, the text must not shrink with it
   const s = hudScale = touch && !tall && !pad() ? sw / W : Math.min(sw / W, h / H), r = s * Math.min(devicePixelRatio || 1, CHEAP ? 2 : touch ? 3 : q.hud);
   const HH = touch && scene !== 'figures' ? (tall ? videoUp() ? sideLow() + (pad() ? 80 : sideMap() + 70) : 330 : 300) : H; // a phone's HUD is a strip along the top: sharp text, few pixels
-  if (touch && !tall && !pad()) root.style.setProperty('--map', Math.round(sideways() * s) + 'px'); // the two small buttons stand beside the map
+  if (touch && !tall && !pad()) root.style.setProperty('--map', Math.round(sideways() * s) + 'px');
+  root.style.setProperty('--icontop', (tall && pad() ? Math.round((12 + padMap()) * s) + 10 : 8) + 'px'); // on an upright tablet the icons stand under the map
   canvas.width = Math.round(W * r); canvas.height = Math.round(HH * r);
   canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(HH * s) + 'px';
   ctx.setTransform(r, 0, 0, r, 0, 0); 
@@ -2115,14 +2138,14 @@ if (window.ResizeObserver) new ResizeObserver(() => { if (touch) fit(); }).obser
 
 const overlay = document.getElementById('overlay'); let shown = '';
 const clockText = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
-const KEYS = () => T(`<p class="ontouch">Virajda direksiyon çevrikken FREN'e bas: araba kayar, nitro dolar.</p><div class="keys onkeys"><b>Yön tuşları / WASD</b><span>sür, fren yap, dön</span><b>Space</b><span>basılı tut, drift at (nitroyu doldurur)</span>
+const KEYS = () => T(`<p class="ontouch">Araba kendi gider. Ekranın soluna dokun, parmağını sağa sola kaydırarak dön. Virajda FREN'e bas: araba kayar, nitro dolar.</p><div class="keys onkeys"><b>Yön tuşları / WASD</b><span>sür, fren yap, dön</span><b>Space</b><span>basılı tut, drift at (nitroyu doldurur)</span>
   <b>N</b><span>nitro</span><b>R</b><span>yola geri dön</span><b>P / M</b><span>duraklat / bütün sesi kapat</span></div>`,
-  `<p class="ontouch">Press BRAKE with the wheel turned to drift, which fills the nitro.</p><div class="keys onkeys"><b>Arrows / WASD</b><span>drive, brake, steer</span><b>Space</b><span>hold to drift (fills the nitro)</span>
+  `<p class="ontouch">The car drives by itself. Touch the left of the screen and slide to steer. Press BRAKE in a corner to drift, which fills the nitro.</p><div class="keys onkeys"><b>Arrows / WASD</b><span>drive, brake, steer</span><b>Space</b><span>hold to drift (fills the nitro)</span>
   <b>N</b><span>nitro</span><b>R</b><span>back to the road</span><b>P / M</b><span>pause / all sound off</span></div>`);
 const LOCK = '<svg viewBox="0 0 20 24"><path d="M5 11V7a5 5 0 0 1 10 0v4"/><path d="M2 11h16v11H2z" fill="currentColor"/></svg>';
 let sceneWas = '';
 function drawOverlay() {
-  if (scene !== sceneWas) { if (scene === 'play' || sceneWas === 'play') portal.drive(scene === 'play'); sceneWas = scene; music.level(); }
+  if (scene !== sceneWas) { if (scene === 'play' || sceneWas === 'play') portal.drive(scene === 'play'); sceneWas = scene; if (scene !== 'play') rolling = false; music.level(); }
   root.classList.toggle('driving', scene === 'play');
   const key = scene + mode + hard + quality() + fixed + lang + music.on + muted + wallet.cash + track + wallet.won + (scene === 'shop' || scene === 'title' ? wallet.br + ':' + waiting() : '') + (scene === 'garage' ? shownCar + ':' + wallet.car + ':' + wallet.owned : '') + (scene === 'results' ? state.raceT + ':' + state.count + ':' + state.earned + ':' + state.offer + state.noAd : '');
   if (key === shown) return; shown = key;
@@ -2182,8 +2205,8 @@ let mapPic = null, mapKey = '';
 // A tablet has room for a real map. Upright it takes the top right corner and the cards move left; sideways it stands over the wheel.
 const pad = () => touch && innerWidth >= 600 && innerHeight >= 600, padMap = () => clamp(Math.round(W * 0.35), 170, 210), padCards = () => (W - padMap() - 34) / 560;
 // A phone upright: right of the money and the jobs, or under the open video. Sideways: over the wheel, as big as fits.
-const sideways = () => clamp((innerHeight - clamp(innerHeight - 188, 92, 112) - 24) / hudScale - 88, 104, 200);
-const upMap = () => { const job = state.phase === 'job', s = Math.min(136, W - 266); return !job ? { x: W - 132, y: 12, s: 120 } : s > 104 ? { x: W - 12 - s, y: 68, s } : { x: W - 12 - Math.min(106, W - 233), y: 100, s: Math.min(106, W - 233) }; }, sideMap = () => 112 / hudScale;
+const sideways = () => clamp((innerHeight - 14) / hudScale - 88, 104, 200);
+const upMap = () => { const job = state.phase === 'job', s = Math.min(136, W - 266); return !job ? { x: W - 132, y: 62, s: 120 } : s > 104 ? { x: W - 12 - s, y: 68, s } : { x: W - 12 - Math.min(106, W - 233), y: 100, s: Math.min(106, W - 233) }; }, sideMap = () => 112 / hudScale;
 function drawMap() {
   if (pad()) Object.assign(MAP, tall ? side() ? { x: 200, y: 10, s: clamp((innerWidth - 216) / hudScale - 212, 76, 155) } : { x: W - padMap() - 12, y: 12, s: padMap() } : { x: 24, y: 88, s: clamp((innerHeight - 408) / hudScale - 88, 104, 200) });
   else if (tall) Object.assign(MAP, side() ? { x: W - 12 - sideMap(), y: sideLow() + 62, s: sideMap() } : upMap());
@@ -2234,7 +2257,7 @@ function drawTurn() { // race: the next corner
   const z = tall ? 0.7 : 1, x = W / 2, y = tall ? side() ? sideLow() : 104 : touch ? 142 : 20;
   ctx.save(); ctx.translate(x, y); ctx.scale(z, z); card(-88, 0, 176, 72, 20); turnIcon(-78, 10, 52, c); text(metres(Math.max(0, c.d)), 24, 37, 28, '#fff', 'center'); ctx.restore();
 }
-const videoUp = () => touch && music.open; // the friends' version can have a video in a phone's top right corner
+const videoUp = () => false; // the friends' version can have a video in a phone's top right corner
 const side = () => tall && videoUp(), sideZ = () => Math.min(1, ((innerWidth - 216) / hudScale - 12) / 172), sideLow = () => 252 / hudScale; // upright with the video: everything in a column on its left, the road stays clear
 const pillTop = () => side() ? sideLow() : 210; // upright: the shift on top, then money, speed and map, then the jobs, then the news
 const hudLow = () => !touch ? 136 : tall ? side() ? sideLow() + 28 : state.phase === 'job' ? 240 : 160 : 136; // labels in the city stay below this line
@@ -2249,8 +2272,8 @@ function drawJobs(mid) { // today's jobs and the next branch, beside the map or 
   ctx.restore();
 }
 function drawShift(x) { // three cards in a row: what the order pays, where to go, how long the shift still lasts
-  const st = state, corner = tall && pad() && !side(), z = corner ? padCards() : tall ? Math.min(0.68, (W - 16) / 560) : 1, y = touch ? 10 : 20, pill = tall ? (pillTop() - y) / z : 82, o = st.order, left = Math.max(0, Math.ceil(st.clock)), low = st.clock < 10;
-  if (corner) x = 12 + 275 * z; // the cards stand left of the map
+  const st = state, corner = tall && pad() && !side(), z = corner ? padCards() : tall ? Math.min(0.68, (W - 72) / 560) : 1, y = touch ? 10 : 20, pill = tall ? (pillTop() - y) / z : 82, o = st.order, left = Math.max(0, Math.ceil(st.clock)), low = st.clock < 10;
+  if (tall && !side()) x = 12 + 275 * z; // the cards stand left of the map, or of the pause button
   ctx.save(); ctx.translate(x, y); ctx.scale(z, z);
   const t = st.turn && st.turn.d < 260 ? st.turn : null, wide = tall && !o ? 142 : 0, far = t ? metres(Math.max(0, t.d)) : T('Düz git', 'Straight on'), to = (o ? T('Müşteri ', 'Customer ') : T('Sipariş ', 'Order ')) + metres(st.len), soon = st.turn && st.turn.d < 70 ? 'rgba(47,124,255,.95)' : undefined, alarm = st.plusT > 0 ? 'rgba(34,165,91,.95)' : low && Math.floor(st.t * 3) % 2 ? 'rgba(214,48,40,.85)' : undefined, big = 34 + 10 * clamp(st.plusT - 0.8, 0, 1), end = st.worked >= tune.job_shift ? T('son siparişler', 'last orders') : T('saniye', 'seconds');
   const pay = (x, y, w) => { text(money(worth()), x + w / 2, y + 29, 29, '#fff', 'center'); card(x + 18, y + 53, w - 36, 6, 3, 'rgba(255,255,255,.22)'); card(x + 18, y + 53, Math.max(6, (w - 36) * st.warm), 6, 3, st.warm > 0.55 ? '#ff7a45' : st.warm > 0.2 ? '#ffc062' : '#7db6ff'); };
@@ -2266,7 +2289,7 @@ function drawShift(x) { // three cards in a row: what the order pays, where to g
     text(String(left), 209, 28, big, '#fff', 'center'); markCard('clock', 209, 36); text(end, 209, 54, 15, '#c6ced6', 'center', 500);
     if (st.plusT > 0) toast(st.plus, 209, 98, 20, 'rgba(46,160,90,.92)');
   }
-  if (corner) ctx.translate((W / 2 - x) / z, 0);
+  if (tall && !side()) ctx.translate((W / 2 - x) / z, 0);
   if (st.duel && !st.duel.bye && !st.duel.paid) { const d = Math.round(st.duel.len - st.len), front = d >= 0; card(-133, pill, 266, 34, 17, front ? 'rgba(46,160,90,.92)' : 'rgba(224,110,30,.95)'); text(Math.abs(d) < 4 ? T('Yan yanasınız', 'Side by side') : front ? T(`Öndesin, ${d} m`, `You lead by ${d} m`) : T(`Rakip ${-d} m önde`, `Rival leads by ${-d} m`), 0, pill + 18, 17, '#fff', 'center', 600); }
   if (st.held > 0.05) { card(-133, pill, 266, 34, 17); card(-133, pill, Math.max(34, 266 * st.held), 34, 17, 'rgba(224,49,40,.95)'); text(T('Yakalanıyorsun, kaç!', 'Get away!'), 0, pill + 18, 17, '#fff', 'center', 600); }
   ctx.restore();
@@ -2278,7 +2301,7 @@ function drawHud() {
   drawMap();
   // speed and nitro
   const kmh = String(Math.round(Math.abs(p.v) * 3.6)), unit = T('km/sa', 'km/h');
-  const mid = touch && !tall && videoUp() ? W * 0.4 : W / 2;
+  const mid = W / 2;
   const bar = (x, y, w, h) => { card(x, y, w, h, h / 2, 'rgba(14,18,25,.45)'); card(x, y, Math.max(h, w * st.nitro), h, h / 2, p.boost ? '#fff' : '#2f7cff'); };
   const boxTop = tall ? side() ? 10 + (job ? 112 : 0) * sideZ() : !job ? 12 : 70 : touch ? 10 : 20, speedTall = (x, y, q = 1) => { ctx.save(); ctx.translate(x, y); ctx.scale(q, q); text(kmh, 0, 0, 28, '#fff'); ctx.font = `700 28px ${FONT}`; text(unit, 5 + ctx.measureText(kmh).width, 4, 12, '#fff', 'left', 500); bar(0, 20, 80, 6); ctx.restore(); };
   if (tall) { /* beside the money, below */ }
@@ -2295,7 +2318,8 @@ function drawHud() {
   if (st.chain > 30 && !touch) text('Drift  +' + Math.round(st.chain), W / 2, row + 76, 30, '#fff', 'center');
   if (st.msgT > 0 && !touch) toast(st.msg, W / 2, row + 24, 22);
   if (st.phase === 'count') { const n = Math.ceil(st.count - 0.6); if (n > 0 && n < 4) text(String(n), W / 2, tall ? 285 : touch ? 205 : 270, tall ? 70 : touch ? 96 : 150, '#fff', 'center'); }
-  if (touch) { const b = document.getElementById('tbrake'), on = slideReady(p); document.getElementById('steer').classList.toggle('slide', wheelSlide); if (on !== b.classList.contains('slide')) { b.classList.toggle('slide', on); b.textContent = on ? 'DRIFT' : T('FREN', 'BRAKE'); } }
+  if (touch) { const b = document.getElementById('tbrake'), on = slideReady(p); document.getElementById('steer').classList.toggle('slide', wheelSlide); document.getElementById('tmusic').classList.toggle('off', !music.on || muted);
+    if (Math.abs(p.v) > 4 || !rolling && st.phase !== 'race' || !(st.slowAt <= st.t)) st.slowAt = st.t; document.getElementById('treset').hidden = !(st.t - st.slowAt > 1.2 || st.phase === 'race' && (st.offT > 1.2 || st.wrongT > 1)); if (on !== b.classList.contains('slide')) { b.classList.toggle('slide', on); b.textContent = on ? 'DRIFT' : T('FREN', 'BRAKE'); } }
   document.getElementById('trace').hidden = !nearGate();
   if (st.phase === 'race') drawTurn();
   if (st.phase === 'job') drawShift(touch && !tall ? mid : W / 2);
@@ -2305,11 +2329,11 @@ function drawHud() {
   if (st.phase === 'race' && st.offT > 1.2) tip = touch ? T('Rotadan çıktın: Yola dön\'e bas', 'Off the route: tap Reset') : T('Rotadan çıktın: R ile dön', 'Off the route: press R');
   else if (st.phase === 'race' && st.wrongT > 1) tip = T('Ters yöndesin', 'Wrong way');
   warn = tip;
-  if (job && !warn) tip = Math.abs(st.p.v) < 6 && st.count < 2 ? touch ? T('GAZ\'a basılı tut, dönüşler yukarıda yazar', 'Hold GAS, the turns are shown at the top') : T('Yukarı ok ya da W: gaz. Dönüşler yukarıda yazar', 'Up arrow or W: gas. The turns are shown at the top') : jobRecord < 600 && st.count < 5 ? (!st.order ? T('Fiyatı yazan halkalardan birinden geç', 'Drive through a ring with a price') : st.count < 1 ? touch ? T('Direksiyon: sol parmağını sağa sola kaydır', 'Steer: slide your left thumb sideways') : T('Müşteriye sıcak yetiştir, bahşişi kap', 'Get it there hot for a tip') : st.count < 3 ? (touch ? T('Virajda direksiyonu çevir, FREN\'e bas: drift', 'Corners: turn the wheel and press BRAKE to drift') : T('Virajda Space: drift. Düz yolda N: nitro', 'Space in corners: drift. N on straights: nitro')) : T('Yoldaki dönerler süre kazandırır', 'Kebabs on the road give you time')) : '';
+  if (job && !warn) tip = Math.abs(st.p.v) < 6 && st.count < 2 ? touch ? T('Sola dokun: araba kendi gider, sen çevir', 'Touch the left: the car drives, you steer') : T('Yukarı ok ya da W: gaz. Dönüşler yukarıda yazar', 'Up arrow or W: gas. The turns are shown at the top') : jobRecord < 600 && st.count < 5 ? (!st.order ? T('Fiyatı yazan halkalardan birinden geç', 'Drive through a ring with a price') : st.count < 1 ? touch ? T('Sol parmağını sağa sola kaydırarak dön', 'Slide your left thumb sideways to steer') : T('Müşteriye sıcak yetiştir, bahşişi kap', 'Get it there hot for a tip') : st.count < 3 ? (touch ? T('Virajda direksiyonu çevir, FREN\'e bas: drift', 'Corners: turn the wheel and press BRAKE to drift') : T('Virajda Space: drift. Düz yolda N: nitro', 'Space in corners: drift. N on straights: nitro')) : T('Yoldaki dönerler süre kazandırır', 'Kebabs on the road give you time')) : '';
   if (warn) { /* nothing else to say now */ }
   else if (nearGate()) tip = touch ? '' : T('Enter: yarışı başlat', 'Enter: start the race');
   else if (st.phase === 'roam' || st.phase === 'free' || first) {
-    if (st.hint === 0) { tip = first ? (touch ? T('GAZ\'a basılı tut', 'Hold GAS') : T('Yukarı ok ya da W: gaz', 'Up arrow or W: gas')) : touch ? T('GAZ\'a basılı tut, rampaya sür', 'Hold GAS, hit the ramp') : T('Yukarı ok ya da W: gaz, rampaya sür', 'Up arrow or W: gas, hit the ramp'); if (p.v > 14) st.hint = 1; }
+    if (st.hint === 0) { tip = first ? (touch ? T('Sola dokun, sağa sola kaydır', 'Touch the left and slide') : T('Yukarı ok ya da W: gaz', 'Up arrow or W: gas')) : touch ? T('Sola dokun, rampaya sür', 'Touch the left, hit the ramp') : T('Yukarı ok ya da W: gaz, rampaya sür', 'Up arrow or W: gas, hit the ramp'); if (p.v > 14) st.hint = 1; }
     else if (st.hint === 1) { tip = touch ? T('Virajda direksiyonu çevir, FREN\'e bas: drift', 'Corners: turn the wheel and press BRAKE to drift') : T('Virajda Space\'e basılı tut: drift, nitroyu doldurur', 'Hold Space in corners: drift fills the nitro'); if (st.total + st.chain > 60) st.hint = 2; }
     else if (st.hint === 2) { tip = touch ? T('Şimdi NİTRO\'ya bas', 'Now press NITRO') : 'N: nitro'; if (p.boost) st.hint = 3; }
     else if (st.phase === 'roam') tip = T('Yarış için okları izle', 'Follow the arrows to race');
@@ -2369,6 +2393,7 @@ function step() {
   if (portal.busy) { hit.clear(); return; } // an ad is on its way or on the screen
   if (pressed('KeyG') && (scene === 'title' || scene === 'pause')) { nextQuality(); hit.delete('KeyG'); }
   if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  if (scene === 'play' && pressed('KeyU')) { if (muted) { setMuted(false); music.set(true); } else music.set(!music.on); hit.delete('KeyU'); }
   if (scene === 'title' || scene === 'pause') {
     if (pressed('KeyU')) { if (muted) { setMuted(false); music.set(true); } else music.set(!music.on); hit.delete('KeyU'); }
     if (pressed('KeyL')) { lang = T('en', 'tr'); store('neon-surus-dil', lang); label(); music.level(); hit.delete('KeyL'); }

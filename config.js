@@ -16,7 +16,7 @@ window.CONFIG = {
   brake_turn: { value: 1.35, min: 1, max: 2, step: 0.05 },      // turn multiplier while braking
   steer_smooth: { value: 9, min: 2, max: 25, step: 0.5 },       // how fast the wheel follows the key, 1/s
   wheel_lock: { value: 75, min: 45, max: 180, step: 5 },        // degrees of the wheel on the screen for full lock
-  wheel_travel: { value: 58, min: 25, max: 140, step: 1 },      // pixels the thumb slides for full lock, a third more on a tablet
+  wheel_travel: { value: 62, min: 25, max: 140, step: 1 },      // pixels the thumb slides for full lock, a third more on a tablet
   wheel_curve: { value: 1.5, min: 1, max: 3, step: 0.1 },       // above 1: small movements turn the car gently, full lock stays full
   wheel_turn: { value: 1.5, min: 1, max: 2, step: 0.05 },       // times sharper than with keys at full lock, so that a corner fits in the street
   wheel_smooth: { value: 14, min: 4, max: 40, step: 1 },        // how fast the car follows that wheel, 1/s
@@ -24,6 +24,8 @@ window.CONFIG = {
   wheel_ease: { value: 40, min: 0, max: 60, step: 1 },          // m/s2 the car slows by itself at full lock, so that it makes the corner
   wheel_ease_speed: { value: 16, min: 10, max: 60, step: 1 },   // down to this speed, m/s
   wheel_hold: { value: 0.7, min: 0, max: 2, step: 0.05 },      // s the nose waits in line with the new street when the thumb is late; hold on for a U-turn
+  auto_lift: { value: 45, min: 0, max: 120, step: 5 },          // m before a corner of the route where a phone's automatic gas lets off; 0: never
+  auto_corner: { value: 20, min: 12, max: 60, step: 1 },        // m/s it comes down to there
   wheel_slide: { value: 0.55, min: 0.1, max: 1, step: 0.05 },   // turned past this part of the lock, the brake makes the car slide
   wheel_slide_brake: { value: 0.6, min: 0, max: 1, step: 0.05 }, // part of the brake that still works in that slide
   wheel_slide_speed: { value: 14, min: 9, max: 40, step: 1 },   // m/s it needs for that
