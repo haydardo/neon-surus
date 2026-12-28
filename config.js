@@ -24,8 +24,17 @@ window.CONFIG = {
   wheel_ease: { value: 40, min: 0, max: 60, step: 1 },          // m/s2 the car slows by itself at full lock, so that it makes the corner
   wheel_ease_speed: { value: 16, min: 10, max: 60, step: 1 },   // down to this speed, m/s
   wheel_hold: { value: 0.7, min: 0, max: 2, step: 0.05 },      // s the nose waits in line with the new street when the thumb is late; hold on for a U-turn
-  auto_lift: { value: 45, min: 0, max: 120, step: 5 },          // m before a corner of the route where a phone's automatic gas lets off; 0: never
-  auto_corner: { value: 20, min: 12, max: 60, step: 1 },        // m/s it comes down to there
+  arrow_tap: { value: 0.4, min: 0.1, max: 0.49, step: 0.01 },   // an arrow counts as the wheel turned this far at once: a tap changes lanes
+  arrow_hold: { value: 0.2, min: 0.05, max: 0.8, step: 0.01 },  // s after which it counts as fully turned: held, it takes the next corner
+  help_on: { value: 1, min: 0, max: 1, step: 1 },               // 1: on a phone the car keeps to its street and takes the corner the wheel asks for; 0: the wheel alone
+  help_lean: { value: 0.42, min: 0.1, max: 0.8, step: 0.02 },   // rad the nose turns off the street at most between corners
+  help_follow: { value: 7, min: 2, max: 15, step: 0.5 },        // how fast the nose goes where the wheel points, 1/s
+  help_ask: { value: 0.5, min: 0.2, max: 0.95, step: 0.05 },    // turned past this part of the lock, the wheel asks for the next corner
+  help_turn: { value: 2.3, min: 1, max: 4, step: 0.1 },         // rad/s in that corner
+  help_speed: { value: 19, min: 10, max: 40, step: 1 },         // m/s it takes the corner at
+  help_wait: { value: 2, min: 0.3, max: 5, step: 0.1 },       // s the wheel must be held on after a corner before it asks for another
+  help_late: { value: 9, min: 0, max: 14, step: 1 },            // m past the middle of the crossing where a late thumb is still heard
+  help_far: { value: 60, min: 15, max: 90, step: 1 },           // m before the corner where it starts to slow down for it
   wheel_slide: { value: 0.55, min: 0.1, max: 1, step: 0.05 },   // turned past this part of the lock, the brake makes the car slide
   wheel_slide_brake: { value: 0.6, min: 0, max: 1, step: 0.05 }, // part of the brake that still works in that slide
   wheel_slide_speed: { value: 14, min: 9, max: 40, step: 1 },   // m/s it needs for that
