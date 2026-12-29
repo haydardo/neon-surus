@@ -187,7 +187,7 @@ addEventListener('error', e => {
 });
 </script>
 <script src="vendor/three.js?v=05a2ff32"></script>
-<script src="config.js?v=2be6fea8"></script>
+<script src="config.js?v=1805b81d"></script>
 <script>
 'use strict';
 // ---- Built to be checked ----------------------------------------------------------------
@@ -714,7 +714,7 @@ function driveCar(p, dt, locked) {
   p.braking = held('ArrowDown', 'KeyS') && !wheelSlide;
   p.gas = held('ArrowUp', 'KeyW') || (touch && !p.braking && held('Space', 'KeyN')) || wheelSlide; // on a phone nitro keeps the gas on: one thumb is enough
   if (locked) { p.v = 0; p.boost = false; p.drifting = false; return; }
-  p.steer += (right - p.steer) * damp(tune.steer_smooth, dt);
+  p.steer += (right - p.steer) * damp(touch ? tune.arrow_smooth : tune.steer_smooth, dt);
   const speed = Math.abs(p.v), sliding = (held('Space') || wheelSlide) && p.v > 9 && !p.air;
 
   p.boost = held('KeyN') && state.nitro > 0.01 && !p.air && p.v > -1;
